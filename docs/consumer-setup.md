@@ -1,0 +1,103 @@
+# Consumer setup
+
+Applies identically to monorepos, published libraries and standalone
+apps — the preset handles the differences (peerDependencies stay
+ranges via `:pinAllExceptPeerDependencies`; pnpm `workspace:` packages
+are ignored by Renovate automatically; known-monorepo third-party
+packages are grouped by `config:recommended`).
+
+## 1. Renovate config (the only required file)
+
+```jsonc
+// renovate.jsonc — repo root
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>theodrosyimer/renovate-config#v1"],
+}
+```
+
+Use `renovate.jsonc`, not `.json`: config-migration PRs preserve
+comments in jsonc files (json5 comments get stripped).[^1]
+
+Repo-specific overrides go after the extends — later entries win:
+
+```jsonc
+{
+  "extends": ["github>theodrosyimer/renovate-config#v1"],
+  "packageRules": [
+    // repo-specific rules here, applied after the preset's
+  ],
+}
+```
+
+Temporarily pinning a consumer to an immutable ref
+(`#v1.2.3`) is the bisection tool if a preset change ever misbehaves.
+
+## 2. Enable the Mend Renovate App for the repo
+
+GitHub App → configure → add the repo. If the repo predates the
+preset, close the onboarding PR's suggested config and use the file
+above instead.
+
+## 3. Branch protection — required status checks (automerge gate)
+
+Automerge is only as safe as the required checks. On the default
+branch, mark the CI jobs (lint + test) as **required** status checks.
+Without required checks, automerge means "merge broken things
+automatically".
+
+Lint running on Renovate branches is the smoke test for the exact
+failure mode of a config bump: a new rule breaking flat-config parsing
+or flooding errors keeps the PR open for review instead of merging.
+
+## 4. pnpm layer — REQUIRED, not optional
+
+Two reasons, one file (`pnpm-workspace.yaml`):
+
+**a) Unblock own packages.** pnpm 11 enables `minimumReleaseAge:
+1440` (1 day) **by default**.[^2] Renovate opens the `@thyi/*` PR
+instantly (the preset removes Renovate's cooldown for the scope), but
+pnpm in CI would then refuse to resolve the minutes-old version — the
+lockfile update fails and instant propagation silently dies at the
+package-manager layer. Exclude the scope:
+
+```yaml
+# pnpm-workspace.yaml
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@thyi/*"
+```
+
+**b) Cover transitives.** Renovate's cooldown checks direct
+dependencies; lockfile resolution can introduce transitive versions
+Renovate never age-checked. The pnpm setting applies to all
+dependencies including transitive ones, closing that gap.[^3]
+
+Keep the two layers aligned: Renovate's npm cooldown (3 days, from
+`config:best-practices`) governs when PRs open; pnpm's (1 day,
+default) governs what installs. Raising pnpm above Renovate's value
+would make fresh third-party PRs fail their lockfile step.
+
+## 5. Verify (first run)
+
+- Dependency Dashboard issue appears — this is also where "why is
+  nothing happening" gets answered: hit concurrency limits show as
+  queued items, and majors wait there for approval.
+- Publish a patch of any `@thyi/*` package → a grouped PR appears on
+  the next run (or trigger immediately via the Dashboard's
+  "Check now" checkbox) → CI green → automerged.
+
+## Optional
+
+- Add the validator to consumer CI (hand edits happen in consumer
+  configs): `npx --yes --package renovate -- renovate-config-validator
+--strict renovate.jsonc`
+- Nested-monorepo caveat: Renovate updates every `package.json` that
+  references a dependency within one PR per dependency — no
+  per-package PRs to fear.
+
+[^1]: https://www.augmentedmind.de/2026/08/12/renovate-bot-cheat-sheet/
+
+[^2]: https://pnpm.io/blog/releases/11.0
+
+[^3]: https://docs.renovatebot.com/key-concepts/minimum-release-age/

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for all thyi projects (monorepos, published libraries, apps). Consumers extend: github>theodrosyimer/renovate-config#v1",
+  "extends": [
+    "config:best-practices",
+    ":pinAllExceptPeerDependencies",
+    ":semanticCommits",
+    "schedule:weekly"
+  ],
+  "timezone": "Europe/Paris",
+  "packageRules": [
+    {
+      "description": "Own packages: instant propagation — grouped, no cooldown (I published them), automerged once required checks pass",
+      "matchPackageNames": ["@thyi/**"],
+      "groupName": "thyi packages",
+      "minimumReleaseAge": null,
+      "schedule": ["at any time"],
+      "automerge": true
+    },
+    {
+      "description": "Third-party dev tooling: automerge patch/minor — CI (lint + test) is the gate",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

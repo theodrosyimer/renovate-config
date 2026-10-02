@@ -1,0 +1,36 @@
+# Validates the preset on every push and PR.
+# Second layer behind the release-it before:init gate — this one also
+# covers direct pushes to main and PRs from Renovate itself.
+# Action refs are pinned to full commit SHAs (immutable), never tags
+# (mutable — a repointed tag is the tj-actions/changed-files attack).
+# Renovate (helpers:pinGitHubActionDigests via config:best-practices)
+# MAINTAINS these digests; it must never be relied on to introduce
+# them. The trailing comment names the release and is what Renovate
+# reads/updates alongside the SHA.
+name: validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # No git operations in this workflow — never persist the token.
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install (pinned validator)
+        run: pnpm ci
+      - name: Check formatting (oxfmt)
+        run: pnpm fmt:check
+      - name: Validate preset
+        run: pnpm exec renovate-config-validator --strict default.json
+      - name: Validate own renovate.jsonc
+        run: pnpm exec renovate-config-validator --strict renovate.jsonc
