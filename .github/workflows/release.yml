@@ -1,0 +1,67 @@
+# Releases run HERE, never locally — chained off green CI on main,
+# matching the release flow of the other repos, MINUS the npm surface:
+# this repo publishes nothing, so there is no id-token/OIDC, no
+# registry-url, no npm-CLI version gate, no publish step.
+name: Release
+on:
+  workflow_run:
+    workflows: ["validate"]
+    types: [completed]
+    branches:
+      - main
+concurrency:
+  # Serializes releases — this ENFORCES the single-writer premise of
+  # the floating-tag --force safety argument (docs/decision-log.md
+  # D-2), it is not just an optimization.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: write # Git operations, create releases — the entire surface here
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # conventional-changelog derives the bump from all commits
+          # since the last tag — a shallow clone breaks it silently.
+          fetch-depth: 0
+          # ❌ checkout@v6+ no longer persists the token by default.
+          # release-it's commit/tag/push and the floating-tag
+          # force-push need it. Security trade-off accepted and
+          # reviewed periodically — same caveat as the other repos.
+          persist-credentials: true
+      - name: Set Git User
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+      - name: Install pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - name: Install Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm ci
+      # ✅ Re-verification at the RELEASE commit. The validate run that
+      # triggered this workflow validated `workflow_run.head_sha`, but
+      # this checkout is main's CURRENT HEAD — commits may have landed
+      # in between. The release-it `before:init` hook re-runs
+      # `renovate-config-validator --strict default.json` at this HEAD,
+      # closing that race before anything is tagged (the preset-repo
+      # equivalent of the oxc re-gate in the package repos).
+      - name: Verify dependency integrity
+        # [VERIFIED pnpm 11.22.0] Native pnpm subcommand — verifies
+        # ECDSA registry signatures for installed packages via the
+        # registry's /-/npm/v1/keys (proven in authoring sandbox:
+        # "736 packages have verified registry signatures"). Unlike
+        # `npm audit signatures`, needs no npm CLI and no Sigstore
+        # TUF CDN access.
+        run: pnpm audit signatures
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm release --ci
