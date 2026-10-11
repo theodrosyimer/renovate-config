@@ -96,8 +96,14 @@ release = re-run the workflow run from the Actions UI. Locally, only
 the dry run is ever used:
 
 ```bash
-pnpm run release -- --dry-run
+pnpm release:dry
 ```
+
+Never `pnpm run release -- --dry-run`: pnpm drops the `--dry-run` token
+after a script name, `--` or not, so the release would run for real
+(measured 2026-10-11 on pnpm 11.22.0, 12.8.1 and 12.11.2).
+`release:dry` holds `--dry-run` in its own body, which pnpm does not
+parse.
 
 What a CI release does:
 
