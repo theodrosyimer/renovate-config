@@ -8,6 +8,7 @@
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
     "release": "release-it",
+    "release:dry": "release-it --dry-run",
     "validate": "renovate-config-validator --strict default.json"
   },
   "devDependencies": {
