@@ -54,8 +54,8 @@ or flooding errors keeps the PR open for review instead of merging.
 
 Two reasons, one file (`pnpm-workspace.yaml`):
 
-**a) Unblock own packages.** pnpm 11 enables `minimumReleaseAge:
-1440` (1 day) **by default**.[^2] Renovate opens the `@thyi/*` PR
+**a) Unblock own packages.** pnpm 11 and 12 enable `minimumReleaseAge:
+1440` (1 day) **by default**.[^2][^4] Renovate opens the `@thyi/*` PR
 instantly (the preset removes Renovate's cooldown for the scope), but
 pnpm in CI would then refuse to resolve the minutes-old version — the
 lockfile update fails and instant propagation silently dies at the
@@ -67,6 +67,10 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@thyi/*"
 ```
+
+On pnpm 12.3 and later, writing `minimumReleaseAge` out like this also
+turns `minimumReleaseAgeStrict` on; the built-in default stays
+non-strict.[^4]
 
 **b) Cover transitives.** Renovate's cooldown checks direct
 dependencies; lockfile resolution can introduce transitive versions
@@ -101,3 +105,5 @@ would make fresh third-party PRs fail their lockfile step.
 [^2]: https://pnpm.io/blog/releases/11.0
 
 [^3]: https://docs.renovatebot.com/key-concepts/minimum-release-age/
+
+[^4]: https://github.com/pnpm/pnpm/releases/tag/v12.3.0
