@@ -183,8 +183,8 @@ first run.
       (package rules, `matchPackageNames`) vs GitHub owner
       `theodrosyimer` (`github>` preset refs — derived from the
       published `@thyi/eslint-config` repository URL). If the GitHub
-      owner ever differs: `grep -rn 'github>' --include='*.json*'
-    --include='*.md' .`
+      owner ever differs, find every preset ref with
+      `grep -rn 'github>' --include='*.json*' --include='*.md' .`
 - [ ] `pnpm install` (`packageManager` with SHA and `pnpm-lock.yaml`
       already committed; CI uses `pnpm ci`)
 - [ ] Install the Mend Renovate GitHub App and include this repo
