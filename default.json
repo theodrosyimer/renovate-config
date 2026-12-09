@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared Renovate preset for all thyi projects (monorepos, published libraries, apps). Consumers extend: github>theodrosyimer/renovate-config#v1",
+  "description": "Shared Renovate preset for all thyi projects (monorepos, published libraries, apps). Consumers extend: github>theodrosyimer/renovate-setup#v1",
   "extends": [
     "config:best-practices",
     ":pinAllExceptPeerDependencies",
