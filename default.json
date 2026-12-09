@@ -12,6 +12,7 @@
   "platformAutomerge": false,
   "automergeStrategy": "squash",
   "lockFileMaintenance": { "automerge": true },
+  "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
       "description": "Own packages, listed one by one (a new one joins by adding its name here): instant propagation — grouped, no cooldown (I published them), automerged once required checks pass. A name only acts where a project declares the package and a registry serves it",
@@ -22,8 +23,8 @@
       "automerge": true
     },
     {
-      "description": "Third-party dev tooling: automerge patch/minor — CI (lint + test) is the gate",
-      "matchDepTypes": ["devDependencies"],
+      "description": "Third-party dev tooling, and every pnpm catalog entry (a catalog does not tell development dependencies apart): automerge patch/minor — CI (lint + test) is the gate",
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.*"],
       "matchUpdateTypes": ["patch", "minor"],
       "automerge": true
     },

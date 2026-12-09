@@ -46,6 +46,12 @@ branch, mark the CI jobs (lint + test) as **required** status checks.
 Without required checks, automerge means "merge broken things
 automatically".
 
+Also require branches to be **up to date** before merging. The preset
+keeps every Renovate branch up to date with `main`
+(`rebaseWhen: behind-base-branch`), so a pull request is merged only
+once it passed its checks against the current `main`. Each push to
+`main` then costs one more CI run per open Renovate pull request.
+
 Lint running on Renovate branches is the smoke test for the exact
 failure mode of a config bump: a new rule breaking flat-config parsing
 or flooding errors keeps the PR open for review instead of merging.
