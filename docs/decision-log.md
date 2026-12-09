@@ -24,7 +24,7 @@ localhost service.
 pushed to GitHub. Escape hatch until then: a shell loop
 (`for dir in …; pnpm up "@thyi/*"`), not a product.
 
-## D-2 — Floating major tag + `--force`, not a branch
+## D-2 — Floating major tag + `--force`, not a branch — **superseded by D-9**
 
 **Decision.** Consumers pin `#v1`, a floating tag moved by the
 release hook with `git tag --force` + `git push --force` onto each
@@ -53,6 +53,9 @@ is the honest tool.
 **Reopens when.** A second release writer appears (team, bot other
 than the release hook), or the scoped-refspec workaround becomes a
 recurring annoyance across many clones.
+
+**Superseded.** Consumers pin an exact release instead (owner,
+2026-12-10), so nothing reads a floating tag: D-9 removes it.
 
 ## D-3 — release-it 21 here, despite 19 elsewhere
 
@@ -199,3 +202,36 @@ costs one more CI run per open Renovate pull request.
 **Reopens when.** A runtime package's minor or patch update breaks a
 project although its checks passed, or the extra CI runs become a
 real cost.
+
+## D-9 — Consumers pin an exact release; no floating tag, supersedes D-2
+
+**Decision** (owner, 2026-12-10). A project extends one exact
+release, `github>theodrosyimer/renovate-config#vX.Y.Z`, always. The
+release no longer moves a floating major tag: the `after:release`
+hook that ran `git tag --force` and `git push --force` is gone, and
+the tag ruleset protects every `v*` tag. This repository's own
+`renovate.jsonc` is the one reference with no tag.
+
+**Why.** A project's preset changes only through a pull request its
+checks test, as any other dependency's does. Renovate's
+`renovate-config` manager proposes each release: it reads the
+`extends` of every Renovate configuration file and updates a
+`github>`, `gitlab>` or `gitea>` preset whose tag is set, through the
+matching tags datasource; a preset with no tag is skipped
+(`unspecified-version`), and so is a `local>` one
+(`unsupported-datasource`) (renovate 44.39.2 and 45.16.3,
+`lib/modules/manager/renovate-config/extract.ts`;
+docs.renovatebot.com/modules/manager/renovate-config).
+
+**This repository, with no tag.** Pinned to its own release, each
+merged bump is a `chore` push to `main`, which cuts another release
+(D-5), which Renovate proposes again: one release per merge, without
+end. With no tag, Renovate reads the preset from `main`, the version
+the validator just checked, and never proposes a bump.
+
+**Consequence for D-5.** D-5 accepted chore-only releases as harmless
+to consumers. Under exact pins each of them is one more pull request
+and CI run in every project, the cost D-5's "Reopens when" names.
+
+**Reopens when.** A project needs to follow a major without a pull
+request per release.

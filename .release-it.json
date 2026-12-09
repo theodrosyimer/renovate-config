@@ -8,12 +8,7 @@
     "requireCleanWorkingDir": false
   },
   "hooks": {
-    "before:init": ["pnpm exec renovate-config-validator --strict default.json"],
-    "after:release": [
-      "git tag --force v$(echo '${version}' | cut -d . -f 1) v${version}",
-      "git push origin --force v$(echo '${version}' | cut -d . -f 1)",
-      "echo '🎉 Released v${version} — floating tag v'$(echo '${version}' | cut -d . -f 1)' moved'"
-    ]
+    "before:init": ["pnpm exec renovate-config-validator --strict default.json"]
   },
   "github": {
     "release": true,

@@ -2,7 +2,7 @@
   "name": "@thyi/renovate-config",
   "version": "0.0.0",
   "private": true,
-  "description": "Shared Renovate preset. Not an npm package — consumed via github>theodrosyimer/renovate-config#v1. package.json exists only as the version anchor for release-it.",
+  "description": "Shared Renovate preset. Not an npm package — consumed via github>theodrosyimer/renovate-config#vX.Y.Z, one exact release. package.json exists only as the version anchor for release-it.",
   "type": "module",
   "scripts": {
     "fmt": "oxfmt .",

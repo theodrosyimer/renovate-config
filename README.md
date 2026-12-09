@@ -2,16 +2,17 @@
 
 Shared Renovate preset for all thyi projects — monorepos, published
 libraries, standalone apps. Update dependency policy **here, once**;
-every consumer picks it up on its next Renovate run.
+every consumer receives each release as a Renovate pull request.
 
 Consumers need exactly one file (see
-[docs/consumer-setup.md](docs/consumer-setup.md)):
+[docs/consumer-setup.md](docs/consumer-setup.md)), extending one exact
+release (`v1.0.0` stands for the latest):
 
 ```jsonc
 // renovate.jsonc
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>theodrosyimer/renovate-config#v1"],
+  "extends": ["github>theodrosyimer/renovate-config#v1.0.0"],
 }
 ```
 
@@ -61,51 +62,22 @@ Consumers need exactly one file (see
 
 ## Versioning
 
-Two kinds of tags, following the GitHub Actions convention
-(actions/toolkit `action-versioning.md`[^3]):
+One kind of tag: `vX.Y.Z`, **immutable**, created by release-it on
+every release; the bump is derived from conventional commits
+(`@release-it/conventional-changelog`). Protected by a GitHub tag
+ruleset matching `v*`. Never moved, never deleted.
 
-- `vX.Y.Z` — **immutable**. Created by release-it on every release;
-  the bump is derived from conventional commits
-  (`@release-it/conventional-changelog`). Protected by a GitHub tag
-  ruleset matching `v[0-9]*.[0-9]*.[0-9]*`. Never moved, never
-  deleted.
-- `v1`, `v2`, … — **floating**. Moved by the `after:release` hook onto
-  the latest release of that major (`git tag --force` +
-  `git push --force`). Deliberately excluded from the ruleset — it
-  must move.
+A project extends one exact release,
+`github>theodrosyimer/renovate-config#vX.Y.Z`, never a floating major
+tag (docs/decision-log.md D-9). Renovate's `renovate-config` manager
+proposes each later release as a pull request that changes the tag:
+it updates a `github>` preset only when its tag is set.[^3]
 
-### Why `--force` is safe here
-
-- Tags are pointers: every commit `v1` ever pointed to stays reachable
-  through the immutable `vX.Y.Z` tags. Nothing becomes unreachable.
-- Single writer: only the release hook writes `v1`. The races that
-  force-push protects against cannot occur.
-- `--force-with-lease` is deliberately **not** used: its bare form
-  leases against remote-tracking refs, which do not exist for tags —
-  it would be safety theater, not safety.
-- Breaking changes never reach `#v1` consumers: a `feat!:` commit
-  bumps to `v2.0.0` and the hook creates `v2` instead of moving `v1`.
-  Opting into a new major is an explicit one-line consumer edit.
-- Renovate resolves `#v1` through the GitHub API on every run — no
-  clone, no stale-tag risk on the consumer side.
-
-### Clones of this repo
-
-`git fetch` refuses to update a moved tag by default (client-side
-protection against _someone else_ moving tags — here the mover is us).
-In each clone of **this repo only**, allow force-updates for the
-floating tag alone:
-
-```bash
-git config --add remote.origin.fetch '+refs/tags/v1:refs/tags/v1'
-```
-
-Scoped to `v1`; all other tags keep the default clobber protection.
-Add a matching line when `v2` exists (refspec patterns allow a single
-`*` and no character classes, so bare major tags cannot be matched
-generically). `--add` is load-bearing — without it the default branch
-refspec is _replaced_ and fetch stops updating branches. Verify:
-`git config --get-all remote.origin.fetch` must show two lines.
+This repository is the one exception: its own `renovate.jsonc`
+extends the preset with no tag, so Renovate reads it from `main` and
+never proposes a bump. Pinned to its own release, every merged bump
+would be a `chore` push to `main`, which cuts another release
+(docs/decision-log.md D-5), without end.
 
 ## Release flow
 
@@ -134,22 +106,11 @@ What a CI release does:
    the workflow because a shallow clone silently breaks the bump
    computation), writes `CHANGELOG.md`, commits, tags `v${version}`,
    pushes, creates the GitHub release via `GITHUB_TOKEN`.
-3. `after:release` — moves the floating major tag:
-   `git tag --force vN v${version}` + `git push origin --force vN`.
-   `--force` creates the tag when absent, so the first release needs
-   no special case, and reruns are idempotent (both commands converge
-   to the same state for the same version).
-
-Major extraction uses `$(echo '${version}' | cut -d . -f 1)` rather
-than shell parameter expansion: release-it interpolates `${...}`
-placeholders itself before the shell runs, so `${version%%.*}` would
-collide with release-it's templating.
 
 CI-specific gotchas:
 
-- The `concurrency: release` group serializes runs — it is what
-  _enforces_ the single-writer premise of the `--force` safety
-  argument (docs/decision-log.md D-2), not just an optimization.
+- The `concurrency` group serializes release runs, so two runs never
+  compute and tag the same version.
 - `GITHUB_TOKEN`-created pushes and tags do **not** trigger other
   workflows: `validate.yml` will not run on the release commit. That
   is fine — the same validator already gated the release in
@@ -209,19 +170,13 @@ first run.
 - [ ] `pnpm install` (`packageManager` with SHA and `pnpm-lock.yaml`
       already committed; CI uses `pnpm ci`)
 - [ ] Install the Mend Renovate GitHub App and include this repo
-- [ ] GitHub tag ruleset protecting `v[0-9]*.[0-9]*.[0-9]*`
-      (block update + deletion). **Do not** use a blanket `v*`
-      pattern — it would block the floating-tag move and every release
-      would fail in `after:release`.
-- [ ] Never create a GitHub release on a bare major tag (`v1`): with
-      release immutability enabled, a release would lock the tag and
-      make it unmovable. Releases exist only on `vX.Y.Z`.
+- [ ] GitHub tag ruleset protecting `v*` (block update + deletion):
+      every tag is an immutable release.
 - [ ] First release: push to `main` → `validate` green →
-      `release.yml` fires (bootstraps `v1` automatically —
-      `git tag --force` creates when absent)
+      `release.yml` fires and tags the first `vX.Y.Z`
 
 [^1]: https://docs.renovatebot.com/presets-config/#configbest-practices
 
 [^2]: https://safeguard.sh/resources/blog/renovate-bot-config-recipes-2026
 
-[^3]: https://github.com/actions/toolkit/blob/main/docs/action-versioning.md
+[^3]: https://docs.renovatebot.com/modules/manager/renovate-config/

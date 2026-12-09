@@ -12,9 +12,16 @@ packages are grouped by `config:recommended`).
 // renovate.jsonc — repo root
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>theodrosyimer/renovate-config#v1"],
+  "extends": ["github>theodrosyimer/renovate-config#v1.0.0"],
 }
 ```
+
+`v1.0.0` stands for the latest release
+(github.com/theodrosyimer/renovate-config/releases). A project always
+extends one exact release, never a floating major tag
+(docs/decision-log.md D-9): Renovate's `renovate-config` manager
+proposes each later release as a pull request that changes the tag,
+and it updates a `github>` preset only when its tag is set.[^5]
 
 Use `renovate.jsonc`, not `.json`: config-migration PRs preserve
 comments in jsonc files (json5 comments get stripped).[^1]
@@ -23,15 +30,15 @@ Repo-specific overrides go after the extends — later entries win:
 
 ```jsonc
 {
-  "extends": ["github>theodrosyimer/renovate-config#v1"],
+  "extends": ["github>theodrosyimer/renovate-config#v1.0.0"],
   "packageRules": [
     // repo-specific rules here, applied after the preset's
   ],
 }
 ```
 
-Temporarily pinning a consumer to an immutable ref
-(`#v1.2.3`) is the bisection tool if a preset change ever misbehaves.
+If a preset release ever misbehaves, setting the tag back to an
+earlier release is the bisection tool.
 
 ## 2. Enable the Mend Renovate App for the repo
 
@@ -114,3 +121,5 @@ would make fresh third-party PRs fail their lockfile step.
 [^3]: https://docs.renovatebot.com/key-concepts/minimum-release-age/
 
 [^4]: https://github.com/pnpm/pnpm/releases/tag/v12.3.0
+
+[^5]: https://docs.renovatebot.com/modules/manager/renovate-config/

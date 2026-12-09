@@ -10,9 +10,8 @@ on:
     branches:
       - main
 concurrency:
-  # Serializes releases — this ENFORCES the single-writer premise of
-  # the floating-tag --force safety argument (docs/decision-log.md
-  # D-2), it is not just an optimization.
+  # Serializes releases, so two runs never compute and tag the same
+  # version.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
@@ -29,8 +28,7 @@ jobs:
           # since the last tag — a shallow clone breaks it silently.
           fetch-depth: 0
           # ❌ checkout@v6+ no longer persists the token by default.
-          # release-it's commit/tag/push and the floating-tag
-          # force-push need it. Security trade-off accepted and
+          # release-it's commit/tag/push needs it. Security trade-off accepted and
           # reviewed periodically — same caveat as the other repos.
           persist-credentials: true
       - name: Set Git User
