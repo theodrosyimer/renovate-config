@@ -1,0 +1,132 @@
+# renovate-setup — plan
+
+This file MUST contain the work not done yet — the goal, the steps still open with their status,
+the order of work and which item is next, their design, the owner's rulings — and it MUST NOT
+contain a step that is done, its design, or what one run or session leaves for the next, which is
+`handoff.md`'s.
+
+## The goal
+
+One source of truth for how every one of the owner's projects keeps its dependencies current with
+Renovate, the same for every project (owner, 2026-12-09): the shared Renovate preset, and one
+simple way to set Renovate up in a new project. Most of the owner's projects are pnpm monorepos
+(owner, 2026-12-09), so the preset is written for them first.
+
+The local npm registry is a repository of its own, `~/dev/projects/personal/verdaccio-setup`
+(owner, 2026-12-09): this one holds what Renovate reads, that one a service that runs.
+
+## Next
+
+1. Step 1: move the preset here.
+2. Step 2: assess the preset against alchemy-setup's `renovate.json`, monorepos first.
+3. Step 3: the owner rules on each line of the assessment; then the preset, and alchemy-setup's
+   `renovate.json`, change as ruled.
+4. Step 4: one way to set Renovate up in a new project.
+5. Step 5: the GitHub repository and the first release.
+
+## The steps
+
+| #   | Step | Status |
+| --- | ---- | ------ |
+| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept | not started |
+| 2   | **The assessment**: every setting of the preset and of alchemy-setup's `renovate.json`, side by side | not started |
+| 3   | **The owner's rulings applied**, to the preset and to alchemy-setup | waits on step 2 |
+| 4   | **A new project set up in one step** | not started |
+| 5   | **On GitHub, released** | not started |
+
+## Step 1 in detail
+
+The preset is `@thyi/renovate-config` in `~/dev/templates/dev-config/renovate/` (the templates
+repository, `git@github.com:theodrosyimer/templates.git`): `default.json`, `renovate.jsonc` (it
+consumes its own preset), `README.md`, `docs/consumer-setup.md`, `docs/decision-log.md` (D-1 to
+D-5), `.release-it.json`, `.github/workflows/validate.yml` and `release.yml`, `package.json`,
+`pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.oxfmtrc.json`, `.nvmrc`.
+
+- **Its history comes with it**: `git subtree split --prefix=dev-config/renovate` in
+  `~/dev/templates`, then that branch pulled here; the folder then leaves the templates
+  repository, with a pointer to this one.
+- **The name changes**: every project extends the preset by its repository's name. The files say
+  `github>theodrosyimer/renovate-config#v1` (`default.json`'s description, `README.md`,
+  `docs/consumer-setup.md`, `renovate.jsonc`); they become
+  `github>theodrosyimer/renovate-setup#v1`. Find each with
+  `rg -n 'renovate-config' --hidden` here after the move. No project extends it yet: the only
+  configuration that names it is its own `renovate.jsonc` (searched 2026-12-09 under
+  `~/dev/projects` and `~/dev/templates`), and the GitHub repository does not exist
+  (`gh repo view theodrosyimer/renovate-config`: "Could not resolve to a Repository",
+  2026-12-09).
+- **What it holds today, measured 2026-12-09**: its own packages are a list,
+  `"matchPackageNames": ["@thyi/eslint-config", "@thyi/oxc-config"]` (templates `4d6d2e7`),
+  the two published on npm (3.2.0 and 4.2.0, `pnpm view`); a package joins by adding its name.
+  `renovate-config-validator --strict default.json` (renovate 44.39.2) passes.
+
+## Step 2 in detail
+
+Nothing is removed from alchemy-setup's `renovate.json` before this assessment (owner,
+2026-12-09). For each setting of either file: what it does, its reason where one is recorded
+(alchemy-setup's: `infra/ansible/docs/agents/renovate-automerge.md` in alchemy-setup, the owner's
+rulings of 2026-12-07 and 2026-12-08; the preset's: `docs/decision-log.md`), and whether the
+preset should take it, alchemy-setup should keep it as its own, or it goes. Best practices the
+two may both have missed are part of it.
+
+The settings alchemy-setup has and the preset lacks (read 2026-12-09):
+`osvVulnerabilityAlerts`, `platformAutomerge: false`, `rebaseWhen: behind-base-branch`,
+`automergeStrategy: squash`, automerged lock file maintenance, a top-level `minimumReleaseAge`
+of 3 days (the preset's comes from `config:best-practices`, for npm only), `group:allNonMajor`,
+the group "the gate and CI", and a custom manager for versions under a `# renovate:` comment.
+The preset has, and alchemy-setup lacks: `:pinAllExceptPeerDependencies`, `:semanticCommits`,
+`schedule:weekly`, the rule for the owner's own packages, and automerged patch and minor updates
+of third-party development dependencies.
+
+### Monorepos first
+
+From Renovate's own pages (read 2026-12-09):
+
+- **A catalog entry has its own dependency type**, `pnpm.catalog.<name>`, never `devDependencies`
+  (docs.renovatebot.com/modules/manager/npm, "Dependency types"). The preset's rule for
+  third-party development dependencies matches on `matchDepTypes: ["devDependencies"]`, so it
+  matches nothing a project declares through `catalog:`, which the owner's monorepos do
+  (alchemy-setup: `"zod": "catalog:"`). What `<name>` is for the default catalog is not
+  verified.
+- **Renovate hands pnpm the cooldown of the repository's configuration, never one set in
+  `packageRules`**, and pnpm refuses a version younger than it unless the workspace's
+  `minimumReleaseAgeExclude` names the package
+  (docs.renovatebot.com/key-concepts/minimum-release-age): the owner's packages reach a monorepo
+  the day they are published only with that key in its `pnpm-workspace.yaml`, which
+  `docs/consumer-setup.md` already asks for.
+- **Lock file maintenance regenerates the whole `pnpm-lock.yaml`** with the larger cooldown and
+  no exclusion (same page).
+- **Renovate reads the registries a `pnpm-workspace.yaml` declares** (`registry`, `registries`,
+  pnpm 11 and later) for member `package.json` files and for catalogs; the token still comes from
+  `.npmrc` or `hostRules` (docs.renovatebot.com/getting-started/private-packages, "pnpm"). This
+  is how a project reaches `verdaccio-setup`'s registry.
+
+## Step 4 in detail
+
+What a new project needs, which Renovate itself cannot write: its `renovate.jsonc` extending the
+preset, and the `pnpm-workspace.yaml` keys `docs/consumer-setup.md` requires
+(`minimumReleaseAgeExclude` for the owner's packages).
+
+## Open before it is written
+
+1. **How a new project is set up**: a command this repository ships, or the Mend app's inherited
+   config. Inherited config needs a repository named exactly `renovate-config` holding
+   `org-inherited-config.json`, and the app installed on it
+   (docs.renovatebot.com/mend-hosted/hosted-apps-config, "Inherited config"); this repository is
+   `renovate-setup`, so it would take a second, small repository. Whether it applies to a
+   personal account and not only to an organization is not verified.
+2. **Where the owner's own tools are published**, so Renovate keeps `@thyi/glossary` and
+   `@thyi/note-copies` current like `@thyi/eslint-config` and `@thyi/oxc-config`: npm, the
+   owner's Verdaccio (`verdaccio-setup`), or not at all. Today `@thyi/glossary` is on no
+   registry (`pnpm view`: 404) and in no project's `package.json`; it is installed globally on
+   the Mac and run by alchemy-setup's pre-commit hook. Published and declared, each project would
+   pin its version, a new version would arrive as a pull request its checks test, and
+   `glossary check` could run in CI.
+
+## The owner's rulings
+
+- The preset and the registry are two repositories, `renovate-setup` and `verdaccio-setup`
+  (2026-12-09).
+- The preset's own packages are an explicit list, not the whole `@thyi` scope; any package may
+  join it (2026-12-09).
+- Nothing is removed from a project's Renovate configuration before it is assessed against the
+  preset (2026-12-09).
