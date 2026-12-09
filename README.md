@@ -40,6 +40,14 @@ Consumers need exactly one file (see
 - Weekly schedule (Europe/Paris) for everything third-party;
   vulnerability alerts bypass the schedule (from
   `config:recommended`).
+- `osvVulnerabilityAlerts` — vulnerability alerts from `osv.dev` as
+  well as GitHub's (an option Renovate marks experimental).
+- Renovate merges, not GitHub (`platformAutomerge: false`): it merges
+  only a branch whose every check passed, and needs no repository
+  setting for GitHub's own auto-merge. It merges by squash
+  (`automergeStrategy: squash`): one commit per update, a linear
+  history, the commit signed by GitHub. Both from alchemy-setup
+  (docs/decision-log.md D-6).
 
 ## Versioning
 
