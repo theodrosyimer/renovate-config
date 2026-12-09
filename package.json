@@ -1,0 +1,24 @@
+{
+  "name": "@thyi/renovate-config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared Renovate preset. Not an npm package — consumed via github>theodrosyimer/renovate-config#v1. package.json exists only as the version anchor for release-it.",
+  "type": "module",
+  "scripts": {
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "release": "release-it",
+    "release:dry": "release-it --dry-run",
+    "validate": "renovate-config-validator --strict default.json"
+  },
+  "devDependencies": {
+    "@release-it/conventional-changelog": "12.0.0",
+    "oxfmt": "0.64.0",
+    "release-it": "21.0.2",
+    "renovate": "44.39.2"
+  },
+  "engines": {
+    "node": "24.14.1"
+  },
+  "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9"
+}

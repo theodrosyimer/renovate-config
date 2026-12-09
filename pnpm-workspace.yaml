@@ -1,0 +1,10 @@
+allowBuilds:
+  # Minimal audited allowlist: nothing builds without evidence.
+  # re2: ALLOWED — denied, renovate-config-validator falls back to JS
+  # RegExp and warns "regex validation may be inaccurate"; accurate
+  # regex validation is this repo's whole gate, so the build earns
+  # its place. core-js-pure/dtrace-provider: denied — validator proven
+  # to run clean without them.
+  core-js-pure: false
+  dtrace-provider: false
+  re2: true
