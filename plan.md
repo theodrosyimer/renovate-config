@@ -143,10 +143,11 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
 
 ## Open before it is written
 
-1. **How the contract reference is generated here.** The record is small: the script's command
-   line and the preset's promises (each package rule's `description`). alchemy-setup's generator
-   (`packages/gates/src/traceability/generate-contract-reference/` there) renders a record of
-   JSON Schemas and plain data; whether it is reused or this repository has its own is open.
+1. **What the record holds, for `@thyi/contract` to render**: the script's command line and the
+   preset's promises (each package rule's `description`). The tool `@thyi/contract`
+   (`contract generate`, `contract check`; owner, 2026-12-09) is extracted from alchemy-setup's
+   generator, which renders a record of JSON Schemas and plain data (alchemy-setup's plan,
+   step 7); this repository uses it once it exists.
 2. **Where the owner's own tools are published**: npm, or the owner's Verdaccio on the server
    (`verdaccio-setup`); the Mac's Verdaccio alone is reached neither by the Mend-hosted app nor
    by GitHub's runners. Each tool is a development dependency of each project that uses it,
@@ -169,7 +170,7 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
   entry is one script; what a project can do with it, never how it works, is its contract,
   recorded and documented as a package's is (2026-12-09).
 - What a project does by hand is documented and routed from `AGENTS.md` (2026-12-09).
-- The owner's tools (`@thyi/glossary`, `@thyi/note-copies`, the contract reference's tool) are
+- The owner's tools (`@thyi/glossary`, `@thyi/note-copies`, `@thyi/contract`) are
   installed per project, as development dependencies Renovate keeps current, never globally
   on the Mac: each project pins the version that checked it, a new version is a pull request
   its checks test, and CI runs the same version as the hook (`pnpm exec <tool>`) (2026-12-09).
