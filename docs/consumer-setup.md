@@ -55,8 +55,9 @@ or flooding errors keeps the PR open for review instead of merging.
 Two reasons, one file (`pnpm-workspace.yaml`):
 
 **a) Unblock own packages.** pnpm 11 and 12 enable `minimumReleaseAge:
-1440` (1 day) **by default**.[^2][^4] Renovate opens the `@thyi/*` PR
-instantly (the preset removes Renovate's cooldown for the scope), but
+1440` (1 day) **by default**.[^2][^4] Renovate opens the own-packages PR
+instantly (the preset removes Renovate's cooldown for the packages it
+lists), but
 pnpm in CI would then refuse to resolve the minutes-old version — the
 lockfile update fails and instant propagation silently dies at the
 package-manager layer. Exclude the scope:
@@ -87,7 +88,7 @@ would make fresh third-party PRs fail their lockfile step.
 - Dependency Dashboard issue appears — this is also where "why is
   nothing happening" gets answered: hit concurrency limits show as
   queued items, and majors wait there for approval.
-- Publish a patch of any `@thyi/*` package → a grouped PR appears on
+- Publish a patch of a package the preset lists → a grouped PR appears on
   the next run (or trigger immediately via the Dashboard's
   "Check now" checkbox) → CI green → automerged.
 
