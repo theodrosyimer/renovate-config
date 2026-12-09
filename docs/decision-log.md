@@ -235,3 +235,26 @@ and CI run in every project, the cost D-5's "Reopens when" names.
 
 **Reopens when.** A project needs to follow a major without a pull
 request per release.
+
+## D-10 — The preset's own releases arrive at once
+
+**Decision** (owner, 2026-12-10). The first package rule, the owner's
+own packages, lists `theodrosyimer/renovate-config` beside the npm
+packages: a new release of the preset reaches each project at once,
+grouped with them, and merges by itself once the project's required
+checks pass. A major still waits for approval on the Dependency
+Dashboard: the majors rule comes later in `packageRules`, and a later
+rule wins.
+
+**Why.** Under exact pins (D-9) each release is a pull request in
+every project. Renovate's `renovate-config` manager names the
+dependency after the preset's repository, `theodrosyimer/renovate-config`,
+and gives it no dependency type (renovate 45.16.3,
+`lib/modules/manager/renovate-config/extract.ts`); `matchPackageNames`
+compares the package name, which defaults to that name
+(`lib/workers/repository/extract/manager-files.ts`). So before this it
+matched no automerge rule: it waited for the weekly schedule and the
+owner's merge in each project.
+
+**Reopens when.** A preset release breaks a project although its
+checks passed.
