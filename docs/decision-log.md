@@ -117,3 +117,33 @@ accept.
 **Reopens when.** Release noise becomes a real cost — then gate the
 release job on commits since the last tag touching `default.json`,
 or on commit types, before the release-it step.
+
+## D-6 — Three settings taken from alchemy-setup
+
+**Decision.** The preset sets `osvVulnerabilityAlerts: true`,
+`platformAutomerge: false` and `automergeStrategy: squash`, which
+alchemy-setup's `renovate.json` set first (its
+`infra/ansible/docs/agents/renovate-automerge.md`, owner's rulings of
+2026-12-07 and 2026-12-08). Every project extends this preset (owner,
+2026-12-09), so a practice one project proved belongs here.
+
+**Why.** `osv.dev` adds vulnerability data GitHub's alerts may lack.
+Renovate merging by itself needs no per-repository setting for
+GitHub's auto-merge, which a one-time setup cannot switch on, and it
+merges only a branch whose every check passed. A squash merge gives a
+linear history of commits GitHub signs; GitHub cannot sign the
+commits of a rebase merge (GitHub's "About commit signature
+verification").
+
+**Not taken.** alchemy-setup's top-level `minimumReleaseAge: "3 days"`:
+it applies to every datasource, while Renovate ships its cooldown
+presets only for datasources whose releases carry a timestamp
+(`security:minimumReleaseAge{Crate,Npm,Pypi}`, renovate 44.39.2,
+`lib/config/presets/internal/security.preset.ts`), whose comment says
+a cooldown on update types without one "results in updates that will
+never come". Its `rebaseWhen: behind-base-branch`, its lock file
+automerge and its group "the gate and CI" stay alchemy-setup's own.
+
+**Reopens when.** `osvVulnerabilityAlerts` leaves Renovate's
+experimental options with a changed behaviour, or a project needs
+GitHub's own auto-merge.
