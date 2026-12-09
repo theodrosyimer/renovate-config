@@ -10,8 +10,8 @@
   "timezone": "Europe/Paris",
   "packageRules": [
     {
-      "description": "Own packages: instant propagation — grouped, no cooldown (I published them), automerged once required checks pass",
-      "matchPackageNames": ["@thyi/**"],
+      "description": "Own packages, listed one by one (a new one joins by adding its name here): instant propagation — grouped, no cooldown (I published them), automerged once required checks pass. A name only acts where a project declares the package and a registry serves it",
+      "matchPackageNames": ["@thyi/eslint-config", "@thyi/oxc-config"],
       "groupName": "thyi packages",
       "minimumReleaseAge": null,
       "schedule": ["at any time"],

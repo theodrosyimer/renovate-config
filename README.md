@@ -26,10 +26,13 @@ Consumers need exactly one file (see
   (supply-chain policy) while keeping `peerDependencies` as ranges,
   which published libraries require. Safe across monorepos, libraries
   and apps.
-- `@thyi/**` packages — grouped into one PR, **no cooldown** (we
-  published them), no schedule, automerged once required checks pass.
-  This is the "publish a config → consumers are updated within one
-  Renovate run" path.
+- Own packages, **listed by name** in `default.json`'s first package
+  rule (`@thyi/eslint-config`, `@thyi/oxc-config`) — grouped into one
+  PR, **no cooldown** (we published them), no schedule, automerged once
+  required checks pass. This is the "publish a config → consumers are
+  updated within one Renovate run" path. A package joins by adding its
+  name to the list; a name acts only where a project declares the
+  package and a registry serves it.
 - Third-party `devDependencies` patch/minor — automerged; CI is the
   gate.
 - Majors — routed through Dependency Dashboard approval: a deliberate
