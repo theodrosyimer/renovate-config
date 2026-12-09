@@ -23,6 +23,7 @@ The local npm registry is a repository of its own, `~/dev/projects/personal/verd
    `renovate.json`, change as ruled.
 4. Step 4: one way to set Renovate up in a new project.
 5. Step 5: the GitHub repository and the first release.
+6. Step 6: every project uses it, edec first.
 
 ## The steps
 
@@ -33,6 +34,7 @@ The local npm registry is a repository of its own, `~/dev/projects/personal/verd
 | 3   | **The owner's rulings applied**, to the preset and to alchemy-setup | waits on step 2 |
 | 4   | **A new project set up in one step** | not started |
 | 5   | **On GitHub, released** | not started |
+| 6   | **Every project uses it**: edec, alchemy-setup, then each of the owner's projects | waits on steps 4 and 5 |
 
 ## Step 1 in detail
 
@@ -106,6 +108,18 @@ What a new project needs, which Renovate itself cannot write: its `renovate.json
 preset, and the `pnpm-workspace.yaml` keys `docs/consumer-setup.md` requires
 (`minimumReleaseAgeExclude` for the owner's packages).
 
+## Step 6 in detail
+
+The preset is the Renovate part of the owner's process, used by edec and every other project
+(owner, 2026-12-09), each set up by step 4's one way:
+
+- **edec first**: `github.com/theodrosyimer/edec`, a pnpm monorepo whose `pnpm-workspace.yaml`
+  declares a catalog, with no Renovate configuration today (no `renovate.json*` or
+  `.renovaterc*` in its first three folder levels, 2026-12-09). The monorepo findings of step 2
+  apply to it whole.
+- **alchemy-setup** once step 3 has applied the owner's rulings to its `renovate.json`.
+- **Then each of the owner's projects on GitHub**, as it is next worked on.
+
 ## Open before it is written
 
 1. **How a new project is set up**: a command this repository ships, or the Mend app's inherited
@@ -130,3 +144,5 @@ preset, and the `pnpm-workspace.yaml` keys `docs/consumer-setup.md` requires
   join it (2026-12-09).
 - Nothing is removed from a project's Renovate configuration before it is assessed against the
   preset (2026-12-09).
+- The preset is the Renovate part of the owner's process: edec and every other project use it
+  (2026-12-09).
