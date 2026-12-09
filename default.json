@@ -11,6 +11,7 @@
   "osvVulnerabilityAlerts": true,
   "platformAutomerge": false,
   "automergeStrategy": "squash",
+  "lockFileMaintenance": { "automerge": true },
   "packageRules": [
     {
       "description": "Own packages, listed one by one (a new one joins by adding its name here): instant propagation — grouped, no cooldown (I published them), automerged once required checks pass. A name only acts where a project declares the package and a registry serves it",

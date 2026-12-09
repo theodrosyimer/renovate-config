@@ -48,6 +48,9 @@ Consumers need exactly one file (see
   (`automergeStrategy: squash`): one commit per update, a linear
   history, the commit signed by GitHub. Both from alchemy-setup
   (docs/decision-log.md D-6).
+- The weekly lock file maintenance (`config:best-practices`) is
+  automerged once required checks pass, as alchemy-setup's is
+  (docs/decision-log.md D-7).
 
 ## Versioning
 
