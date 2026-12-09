@@ -15,6 +15,32 @@ simple way to set Renovate up in a new project. Most of the owner's projects are
 The local npm registry is a repository of its own, `~/dev/projects/personal/verdaccio-setup`
 (owner, 2026-12-09): this one holds what Renovate reads, that one a service that runs.
 
+## Its contract
+
+What this repository lets a project do is its contract, explicit for agents and humans alike
+(owner, 2026-12-09), as the owner's convention for a package's contract says
+(`programming/20261209185732-package-contract-and-its-reference.md` in the notes vault, copied to
+claude-code's `rules/package-contract-and-its-reference.md`): one contract, recorded as data,
+every part described in the record itself, a test that refuses a change nobody meant, and a
+contract reference (`docs/contract-reference.md`) generated from the record alone. What it holds:
+
+- **The presets a project can extend**, each by the reference it is extended with
+  (`github>theodrosyimer/renovate-setup#v1`), and what each promises: which updates are grouped,
+  which wait, which merge by themselves.
+- **The owner's packages** the preset keeps current without a cooldown (the list of
+  `matchPackageNames`).
+- **The setup of a new project** (step 4): its command line, its options, the files it writes,
+  its exit codes.
+- **The versions**: what `v1` follows, and what a new major means for a project.
+
+What a project does by hand is not the contract, and the reference links to it: installing the
+Mend app, marking the required status checks (`docs/consumer-setup.md`, parts 2 and 3).
+
+The generator and the check are alchemy-setup's today
+(`packages/gates/src/traceability/generate-contract-reference/` and
+`packages/gates/src/modularity/package-contract/` there); used here, they become a tool both
+repositories call, as `@thyi/note-copies` is for the vault copies: how is open below.
+
 ## Next
 
 1. Step 1: move the preset here.
@@ -122,13 +148,20 @@ The preset is the Renovate part of the owner's process, used by edec and every o
 
 ## Open before it is written
 
-1. **How a new project is set up**: a command this repository ships, or the Mend app's inherited
+1. **A project extends the preset, or the setup copies the configuration into it.** Extending:
+   one change here reaches every project on Renovate's next run, and Renovate reads this
+   repository on every run. Copying: no project reads this repository after its setup, and each
+   drifts from the next change on. The preset's README promises the first ("Update dependency
+   policy here, once; every consumer picks it up on its next Renovate run").
+2. **How the contract's generator and check reach this repository**: extracted from
+   alchemy-setup's `packages/gates` into a tool of their own, or another way.
+3. **How a new project is set up**: a command this repository ships, or the Mend app's inherited
    config. Inherited config needs a repository named exactly `renovate-config` holding
    `org-inherited-config.json`, and the app installed on it
    (docs.renovatebot.com/mend-hosted/hosted-apps-config, "Inherited config"); this repository is
    `renovate-setup`, so it would take a second, small repository. Whether it applies to a
    personal account and not only to an organization is not verified.
-2. **Where the owner's own tools are published**, so Renovate keeps `@thyi/glossary` and
+4. **Where the owner's own tools are published**, so Renovate keeps `@thyi/glossary` and
    `@thyi/note-copies` current like `@thyi/eslint-config` and `@thyi/oxc-config`: npm, the
    owner's Verdaccio (`verdaccio-setup`), or not at all. Today `@thyi/glossary` is on no
    registry (`pnpm view`: 404) and in no project's `package.json`; it is installed globally on
@@ -145,4 +178,7 @@ The preset is the Renovate part of the owner's process, used by edec and every o
 - Nothing is removed from a project's Renovate configuration before it is assessed against the
   preset (2026-12-09).
 - The preset is the Renovate part of the owner's process: edec and every other project use it
+  (2026-12-09).
+- This repository is the one-time setup that configures Renovate in every project, and what it
+  lets a project do is an explicit contract, recorded and documented as a package's is
   (2026-12-09).
