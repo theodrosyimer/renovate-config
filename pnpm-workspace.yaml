@@ -4,7 +4,10 @@ allowBuilds:
   # RegExp and warns "regex validation may be inaccurate"; accurate
   # regex validation is this repo's whole gate, so the build earns
   # its place. core-js-pure/dtrace-provider: denied — validator proven
-  # to run clean without them.
+  # to run clean without them. protobufjs (7.6.6, under renovate's
+  # OpenTelemetry gRPC exporter): denied — its postinstall only warns
+  # when a dependent declares it with another version scheme.
   core-js-pure: false
   dtrace-provider: false
+  protobufjs: false
   re2: true
