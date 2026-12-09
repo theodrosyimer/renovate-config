@@ -147,13 +147,13 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
    line and the preset's promises (each package rule's `description`). alchemy-setup's generator
    (`packages/gates/src/traceability/generate-contract-reference/` there) renders a record of
    JSON Schemas and plain data; whether it is reused or this repository has its own is open.
-2. **Where the owner's own tools are published**, so Renovate keeps `@thyi/glossary` and
-   `@thyi/note-copies` current like `@thyi/eslint-config` and `@thyi/oxc-config`: npm, the
-   owner's Verdaccio (`verdaccio-setup`), or not at all. Today `@thyi/glossary` is on no
-   registry (`pnpm view`: 404) and in no project's `package.json`; it is installed globally on
-   the Mac and run by alchemy-setup's pre-commit hook. Published and declared, each project would
-   pin its version, a new version would arrive as a pull request its checks test, and
-   `glossary check` could run in CI.
+2. **Where the owner's own tools are published**: npm, or the owner's Verdaccio on the server
+   (`verdaccio-setup`); the Mac's Verdaccio alone is reached neither by the Mend-hosted app nor
+   by GitHub's runners. Each tool is a development dependency of each project that uses it,
+   kept current by Renovate (the owner's ruling below), so it must be on a registry both reach.
+   Today `@thyi/glossary` is on no registry (`pnpm view`: 404) and in no project's
+   `package.json`; it is installed globally on the Mac and run by alchemy-setup's pre-commit
+   hook. Each tool joins the preset's list of own packages once published.
 
 ## The owner's rulings
 
@@ -169,3 +169,7 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
   entry is one script; what a project can do with it, never how it works, is its contract,
   recorded and documented as a package's is (2026-12-09).
 - What a project does by hand is documented and routed from `AGENTS.md` (2026-12-09).
+- The owner's tools (`@thyi/glossary`, `@thyi/note-copies`, the contract reference's tool) are
+  installed per project, as development dependencies Renovate keeps current, never globally
+  on the Mac: each project pins the version that checked it, a new version is a pull request
+  its checks test, and CI runs the same version as the hook (`pnpm exec <tool>`) (2026-12-09).
