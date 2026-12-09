@@ -34,7 +34,9 @@ Consumers need exactly one file (see
   name to the list; a name acts only where a project declares the
   package and a registry serves it.
 - Third-party `devDependencies` patch/minor — automerged; CI is the
-  gate.
+  gate. So is every pnpm catalog entry (`pnpm.catalog.*`), runtime
+  packages included, since a catalog does not tell development
+  dependencies apart (docs/decision-log.md D-8).
 - Majors — routed through Dependency Dashboard approval: a deliberate
   planning step, not a stream of PRs.[^2]
 - Weekly schedule (Europe/Paris) for everything third-party;
@@ -51,6 +53,11 @@ Consumers need exactly one file (see
 - The weekly lock file maintenance (`config:best-practices`) is
   automerged once required checks pass, as alchemy-setup's is
   (docs/decision-log.md D-7).
+- Every Renovate branch is kept up to date with its base
+  (`rebaseWhen: behind-base-branch`), so it is tested against the
+  current `main` before it merges; every project's `main` requires
+  up-to-date branches (docs/consumer-setup.md part 3,
+  docs/decision-log.md D-8).
 
 ## Versioning
 

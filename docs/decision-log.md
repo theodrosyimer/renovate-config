@@ -169,3 +169,33 @@ requests only on a conflict. It joins the preset if every project's
 
 **Reopens when.** A lock file update breaks a project although its
 checks passed.
+
+## D-8 — Catalog entries automerge, and branches stay up to date
+
+**Decision** (owner, 2026-12-09). Two rulings for monorepos, most of
+the owner's projects:
+
+1. The automerge rule for patch and minor updates matches
+   `pnpm.catalog.*` as well as `devDependencies`. Renovate gives a
+   catalog entry its own dependency type, `pnpm.catalog.default` for
+   the default catalog (renovate 44.39.2,
+   `lib/modules/manager/npm/extract/common/catalogs.ts`), and
+   `matchDepTypes` takes a pattern (`matchRegexOrGlobList`), so
+   before this the rule matched nothing a project declares through
+   `catalog:`.
+2. `rebaseWhen: behind-base-branch`, and every project's `main`
+   requires up-to-date branches (docs/consumer-setup.md part 3).
+
+**Why.** In a monorepo almost every dependency is a catalog entry, so
+without it the preset automerged almost nothing. A catalog does not
+say whether an entry is a development dependency: runtime packages
+automerge too, gated by the required checks, the three-day npm
+cooldown, and majors still waiting for the owner. A branch tested
+against the current `main` is what an up-to-date requirement
+guarantees; Renovate's `auto` did not keep the waiting pull requests
+up to date on alchemy-setup (D-7, "Not yet"). Each push to `main`
+costs one more CI run per open Renovate pull request.
+
+**Reopens when.** A runtime package's minor or patch update breaks a
+project although its checks passed, or the extra CI runs become a
+real cost.
