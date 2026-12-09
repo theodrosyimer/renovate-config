@@ -65,7 +65,7 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 The preset is `@thyi/renovate-config` in `~/dev/templates/dev-config/renovate/` (the templates
 repository, `git@github.com:theodrosyimer/templates.git`): `default.json`, `renovate.jsonc` (it
 consumes its own preset), `README.md`, `docs/consumer-setup.md`, `docs/decision-log.md` (D-1 to
-D-6), `.release-it.json`, `.github/workflows/validate.yml` and `release.yml`, `package.json`,
+D-7), `.release-it.json`, `.github/workflows/validate.yml` and `release.yml`, `package.json`,
 `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.oxfmtrc.json`, `.nvmrc`.
 
 - **Its history comes with it**: `git subtree split --prefix=dev-config/renovate` in
@@ -82,7 +82,8 @@ D-6), `.release-it.json`, `.github/workflows/validate.yml` and `release.yml`, `p
 - **What it holds today, measured 2026-12-09**: its own packages are a list,
   `"matchPackageNames": ["@thyi/eslint-config", "@thyi/oxc-config"]` (templates `4d6d2e7`); it
   took `osvVulnerabilityAlerts`, `platformAutomerge: false` and `automergeStrategy: squash` from
-  alchemy-setup (templates `b932421`, D-6). `renovate-config-validator --strict default.json`
+  alchemy-setup (templates `b932421`, D-6), and automerges lock file maintenance (templates
+  `c70d743`, D-7). `renovate-config-validator --strict default.json`
   (renovate 44.39.2) passes.
 
 ## Step 2 in detail
@@ -99,12 +100,17 @@ every project (D-6). Left, each the owner's to rule on:
    whether an entry is a development dependency: a rule for catalogs automerges every package
    it lists, as alchemy-setup's group "the gate and CI" does for every npm package. What
    `<name>` is for the default catalog is not verified.
-2. **What alchemy-setup keeps as its own once it extends the preset**: `rebaseWhen:
-   behind-base-branch`, automerged lock file maintenance, `group:allNonMajor`, the group "the
-   gate and CI" (never the Ansible side), the custom manager for `# renovate:` comments, its
-   top-level three-day `minimumReleaseAge` (not taken by the preset, D-6). Its reasons:
-   `infra/ansible/docs/agents/renovate-automerge.md` in alchemy-setup.
-3. **Two of the preset's settings to check against alchemy-setup before it extends it**:
+2. **Whether every project's `main` requires up-to-date branches**: if so, `rebaseWhen:
+   behind-base-branch` joins the preset (D-7, "Not yet") and `docs/consumer-setup.md` part 3
+   asks for that protection. Without it, Renovate's `auto` rebases a pull request that waits
+   for the owner only on a conflict, as alchemy-setup measured.
+3. **What alchemy-setup keeps as its own once it extends the preset**: `group:allNonMajor`, the
+   group "the gate and CI" (never the Ansible side), the custom manager for `# renovate:`
+   comments, its top-level three-day `minimumReleaseAge` (not taken by the preset, D-6), and
+   `rebaseWhen` unless item 2 moves it. Its reasons:
+   `infra/ansible/docs/agents/renovate-automerge.md` in alchemy-setup. Lock file automerge
+   moved to the preset (templates `c70d743`, D-7).
+4. **Two of the preset's settings to check against alchemy-setup before it extends it**:
    whether `schedule:weekly` also holds back the rebases `rebaseWhen: behind-base-branch` asks
    for, which alchemy-setup's landing script waits on (not verified; alchemy-setup would then set
    its own schedule); and whether `:pinAllExceptPeerDependencies` pins its
@@ -129,7 +135,7 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
 
 - **alchemy-setup right after the first release**: until then its `renovate.json` is a separate
   copy that can drift, for a short time only (owner, 2026-12-09); it then extends the preset and
-  keeps only its own rules (step 2, item 2).
+  keeps only its own rules (step 2, item 3).
 - **edec**: `github.com/theodrosyimer/edec`, a pnpm monorepo whose `pnpm-workspace.yaml`
   declares a catalog, with no Renovate configuration today (no `renovate.json*` or
   `.renovaterc*` in its first three folder levels, 2026-12-09).
