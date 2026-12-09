@@ -1,4 +1,4 @@
-# renovate-setup — plan
+# renovate-config — plan
 
 This file MUST contain the work not done yet — the goal, the steps still open with their status,
 the order of work and which item is next, their design, the owner's rulings — and it MUST NOT
@@ -11,6 +11,9 @@ The one-time setup that configures Renovate in every one of the owner's projects
 every project (owner, 2026-12-09): a shared Renovate preset every project extends, and one script
 that sets a project up to extend it. Most of the owner's projects are pnpm monorepos (owner,
 2026-12-09), so the preset is written for them first.
+
+The repository is `github.com/theodrosyimer/renovate-config` (renamed from `renovate-setup`,
+owner, 2026-12-10); its clone on the Mac is still `~/dev/projects/personal/renovate-setup`.
 
 The npm registry is a repository of its own, `~/dev/projects/personal/verdaccio-setup` (owner,
 2026-12-09): this one holds what Renovate reads, that one a service that runs, on the Mac now and
@@ -30,18 +33,14 @@ The script is the only entry a project uses (owner, 2026-12-09); no other comman
 What a project can do:
 
 - **Set itself up, once**, by running the script: its command line, its options, the files it
-  writes (the project's `renovate.jsonc`, extending the preset at an exact version, and the
+  writes (the project's `renovate.jsonc`, extending the preset at an exact release, and the
   `pnpm-workspace.yaml` keys `docs/consumer-setup.md` requires), its exit codes. It installs
   nothing: Renovate reads the preset from GitHub.
-- **Follow the preset at an exact version, always**: `github>theodrosyimer/renovate-setup#vX.Y.Z`,
-  never a floating `#v1` (owner, 2026-12-10). Renovate itself proposes each new release as a
-  pull request that changes that tag: its `renovate-config` manager reads the `extends` of
-  every Renovate configuration file and updates a `github>` preset whose tag is set, through
-  the `github-tags` datasource (renovate 44.39.2,
-  `lib/modules/manager/renovate-config/extract.ts`; docs.renovatebot.com/modules/manager/renovate-config,
-  "The preset versions are only updated if the version is already pinned"). A `local>` preset is
-  never updated (`skipReason: "unsupported-datasource"`, same file), so the script writes
-  `github>`.
+- **Follow the preset at an exact release, always**:
+  `github>theodrosyimer/renovate-config#vX.Y.Z` (decision log D-9). Each new release arrives as
+  a pull request that merges by itself once the project's checks pass, a major waiting for the
+  Dependency Dashboard (D-10). The script writes `github>`, never `local>`, which Renovate never
+  updates.
 - **Then receive the updates the preset promises**: which are grouped, which wait and how long,
   which merge by themselves, and which of the owner's packages arrive the day they are published
   (the list of `matchPackageNames`).
@@ -53,20 +52,19 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 ## Next
 
 1. Step 1: the folder leaves the templates repository (the owner's commands, below).
-2. Step 7: exact versions only.
+2. Step 5's first part: the history without the owner's personal email, then public.
 3. Step 4: the setup script.
 4. Step 5: the first release.
 5. Step 6: every project uses it; alchemy-setup right after the release.
 
 ## The steps
 
-| #   | Step                                                                                                   | Status                                              |
-| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept                | here, renamed; the templates folder still to remove |
-| 7   | **Exact versions only**: the floating major tag leaves the release, the documents and the decision log | not started                                         |
-| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference            | not started                                         |
-| 5   | **Released**: the first `v1.0.0`, and Renovate able to read the preset                                 | waits on the owner's ruling on visibility           |
-| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects                      | waits on steps 4 and 5                              |
+| #   | Step                                                                                        | Status                                                       |
+| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept     | here; the templates folder still to remove                   |
+| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference | not started                                                  |
+| 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset              | private; waits on the history rewrite and the owner's switch |
+| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects           | waits on steps 4 and 5                                       |
 
 ## Step 1 in detail
 
@@ -79,53 +77,30 @@ from `~/dev/templates`, staging nothing else (that tree holds unrelated changes 
 git rm -r -q dev-config/renovate
 rm -rf dev-config/renovate
 mkdir dev-config/renovate
-printf '# Moved\n\nThe Renovate preset lives in github.com/theodrosyimer/renovate-setup.\n' > dev-config/renovate/README.md
+printf '# Moved\n\nThe Renovate preset lives in github.com/theodrosyimer/renovate-config.\n' > dev-config/renovate/README.md
 git add dev-config/renovate/README.md
-git commit -m 'chore(renovate): the preset moves to renovate-setup' -- dev-config/renovate
+git commit -m 'chore(renovate): the preset moves to its own repository, renovate-config' -- dev-config/renovate
 git branch -D renovate-setup-split
 ```
 
 The last line deletes the branch `git subtree split` made there, which this repository merged.
 
-## Step 7 in detail
-
-Consumers pin an exact `#vX.Y.Z` (owner, 2026-12-10), so nothing reads a floating `v1`:
-
-- **`.release-it.json`**: the `after:release` hook that moves `vN` with `git tag --force` and
-  `git push --force` goes.
-- **`README.md`**: "Versioning" keeps only the immutable `vX.Y.Z`; "Why `--force` is safe here",
-  "Clones of this repo" and the checklist lines on the floating tag go; every example extends
-  `#vX.Y.Z`.
-- **`docs/consumer-setup.md`**: the examples extend an exact version, and "Temporarily pinning a
-  consumer to an immutable ref" becomes how every project follows the preset.
-- **`docs/decision-log.md`**: a new entry supersedes D-2 (entries are superseded, never amended).
-- **`default.json`'s and `package.json`'s descriptions**: no `#v1`.
-- **This repository's own `renovate.jsonc`** extends `#v1` today, a tag that does not exist yet.
-  Pinned to its own `#vX.Y.Z`, each release opens a Renovate pull request here, and merging it
-  is a `chore` push to `main`, which cuts another release (D-5): one release per merge, without
-  end. Which way out is open (below).
-
 ## Step 5 in detail
 
-`github.com/theodrosyimer/renovate-setup` is private, created by `ginit` (2026-12-09).
-Verified 2026-12-10:
+The repository becomes public (owner, 2026-12-10): a public project cannot extend a private
+preset ("If you have a preset in a private repo but reference ("extend") it from a public
+repository then it will not work", docs.renovatebot.com/getting-started/private-packages), and
+`eslint-config` and `oxc-config`, two of the owner's own packages, are public.
 
-- **A private repository extending it works once the Mend app is installed on this
-  repository**: "Make sure you install Renovate into the preset repository so that it has
-  credentials to access it from other private repos" (docs.renovatebot.com/getting-started/private-packages,
-  "Private Config Presets"). On github.com, `github>` and `local>` read the preset through the
-  same request, GitHub's contents API with the run's token (renovate 44.39.2,
-  `lib/config/presets/local/index.ts` resolves the `github` platform to
-  `lib/config/presets/github/index.ts`).
-- **A public repository extending it does not work**: "If you have a preset in a private repo
-  but reference ("extend") it from a public repository then it will not work. This is because
-  public repositories are provided with a token scoped to only that particular repository" (same
-  page, "Private presets with public repositories"). The page's advice: "If your preset does not
-  have secrets then you should make it public".
-- **The owner's public repositories** (`gh repo list theodrosyimer`, 2026-12-10) include
-  `eslint-config` and `oxc-config`, the two packages the preset lists as its own.
-
-So the repository's visibility is the owner's to rule (below) before the first release.
+- **Before it is public, the history loses the owner's personal email.** Four commits moved from
+  the templates repository (`92c6bd4`, `ba912e8`, `c156ee5`, `6016e77`, the oldest of the split)
+  carry it as their committer (`git log --all --format='%h %ce'`); every later commit carries
+  the GitHub `noreply` address. Rewriting them changes every commit after them, so `main` is
+  force-pushed.
+- **The first release must be `v1.0.0`**: release-it starts from `package.json`'s `0.0.0`, and
+  the bump comes from the conventional commits since then, which hold a `feat!`; check the
+  computed version with `pnpm release:dry` before the first push that releases.
+- **Release noise** (open, below) is settled before projects extend it.
 
 ## Step 6 in detail
 
@@ -144,25 +119,14 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
    (`contract generate`, `contract check`; owner, 2026-12-09) is extracted from alchemy-setup's
    generator (`~/dev/projects/oss/contract/plan.md`); the owner publishes it when it is done
    (2026-12-10), and this repository uses it then.
-2. **This repository's visibility** (step 5): public, which every project can extend, the
-   owner's public ones included, and which Renovate's docs advise for a preset with no secrets;
-   or private, which only the owner's private projects can extend, the Mend app installed here.
-   Public also publishes `plan.md` and the decision log.
-3. **How a new release of the preset reaches a project**: its pull request has the package name
-   `theodrosyimer/renovate-setup` and no dependency type, so today it matches none of the
-   preset's automerge rules: it waits for the weekly schedule and the owner's merge, and a major
-   waits for the dependency dashboard's approval. It could join the own-packages rule's
-   `matchPackageNames`, arriving at once and merging by itself once checks pass.
-4. **How this repository follows its own preset** (step 7): pinned to its own `#vX.Y.Z` with its
-   bumps cutting no release (the release job skipping a push that changes only
-   `renovate.jsonc`), or extending its own default branch with no tag
-   (`github>theodrosyimer/renovate-setup`), which Renovate never bumps
-   (`skipReason: "unspecified-version"`, renovate 44.39.2) — the one exception to exact versions.
+2. **Release noise**: a push to `main` with only `chore` commits (a Renovate update of this
+   repository's own tools) cuts a release whose preset is unchanged (D-5), and under exact pins
+   each such release is one more pull request and CI run in every project (D-9). D-5 names the
+   way out: the release job runs only when a commit since the last tag touched `default.json`.
 
 ## The owner's rulings
 
-- The preset and the registry are two repositories, `renovate-setup` and `verdaccio-setup`
-  (2026-12-09).
+- The preset and the registry are two repositories, this one and `verdaccio-setup` (2026-12-09).
 - The preset's own packages are an explicit list, not the whole `@thyi` scope; any package may
   join it (2026-12-09).
 - Nothing is removed from a project's Renovate configuration before it is assessed against the
@@ -180,9 +144,12 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
   installed per project, as development dependencies Renovate keeps current, never globally
   on the Mac: each project pins the version that checked it, a new version is a pull request
   its checks test, and CI runs the same version as the hook (`pnpm exec <tool>`) (2026-12-09).
-- A project extends the preset at an exact `#vX.Y.Z`, always; Renovate proposes each new one
-  (2026-12-10).
 - The owner's tools are published to npm and to the owner's Verdaccio, most of them to both;
   the Verdaccio on a server (verdaccio-setup's step 3) is the one the Mend-hosted app and
   GitHub's runners reach, the Mac's reaching neither. Each tool joins the preset's list of own
   packages once published (2026-12-10).
+- The repository is public and named `renovate-config` (2026-12-10).
+- A project extends the preset at an exact `#vX.Y.Z`, always (D-9); this repository's own
+  `renovate.jsonc` alone extends it with no tag (2026-12-10).
+- The preset's own releases join the own-packages rule: at once, automerged (D-10, 2026-12-10).
+- Node is the latest LTS, 26.15.0 (2026-12-10).
