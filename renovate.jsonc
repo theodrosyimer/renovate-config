@@ -1,0 +1,8 @@
+// Dogfooding: this repo consumes its own preset.
+// Renovate keeps the pinned `renovate` devDependency current (so the
+// validator always matches what the Mend app runs) and pins the GitHub
+// Action digests in .github/workflows/.
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>theodrosyimer/renovate-config#v1"],
+}

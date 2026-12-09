@@ -1,0 +1,201 @@
+# Decision log
+
+Immutable entries, Fowler-style: superseded, never amended. Each
+records the decision, the rejected alternative, and the condition
+that would reopen it.
+
+## D-1 — Renovate over a custom update tool
+
+**Decision.** Dependency propagation for own packages
+(`@thyi/eslint-config`, `@thyi/oxc-config`) runs through Renovate
+(Mend-hosted app) with this shared preset — not through the
+originally planned local web tool (path registry + deterministic
+walk + per-project/batch update buttons served by a localhost
+command runner).
+
+**Why.** Renovate already provides the diffing, grouping,
+scheduling, automerge gating, dashboard, and security cooldowns the
+custom tool would have had to rebuild, for zero code. The custom
+tool's only unmatched niche — updating _uncommitted, local-only_
+consumers — did not justify building and maintaining an RCE-sensitive
+localhost service.
+
+**Reopens when.** A recurring need to update consumers that are not
+pushed to GitHub. Escape hatch until then: a shell loop
+(`for dir in …; pnpm up "@thyi/*"`), not a product.
+
+## D-2 — Floating major tag + `--force`, not a branch
+
+**Decision.** Consumers pin `#v1`, a floating tag moved by the
+release hook with `git tag --force` + `git push --force` onto each
+release — the GitHub Actions convention (actions/toolkit
+`action-versioning.md`).
+
+**Rejected alternative.** A `v1` _branch_, updated by fast-forward
+push with no force anywhere (history is linear, so every move is a
+fast-forward; git fetch updates branches unconditionally, so clones
+never go stale).
+
+**Why tags won.** Symmetry with the ecosystem-standard convention;
+the force is provably harmless in this topology (tags are pointers —
+old targets stay reachable via immutable `vX.Y.Z` tags; single
+writer — the race force-push guards against cannot occur; Renovate
+resolves refs via the GitHub API, so consumer staleness is
+impossible). The branch's one advantage (no stale local `v1` in
+clones) is neutralized by a per-clone scoped refspec — see README
+"Clones of this repo".
+
+**Deliberately not used.** `--force-with-lease`: its bare form
+leases against remote-tracking refs, which do not exist for tags —
+it would be safety theater. Plain `--force` on a single-writer tag
+is the honest tool.
+
+**Reopens when.** A second release writer appears (team, bot other
+than the release hook), or the scoped-refspec workaround becomes a
+recurring annoyance across many clones.
+
+## D-3 — release-it 21 here, despite 19 elsewhere
+
+**Decision.** This repo pins `release-it 21.0.2` +
+`@release-it/conventional-changelog 12.0.0` (registry-verified:
+engines `^22.21.0 || >=24.0.0`, plugin peers `^21`), while existing
+npm-package repos remain on 19.
+
+**Why.** New repo, current major, no npm-publish surface here (the
+`npm` plugin is disabled), so none of the 19→21 npm-related changes
+apply. Both pins downgrade cleanly if fleet-wide uniformity on 19 is
+ever preferred (plugin peers back to `^19`).
+
+**Reopens when.** The other repos migrate off 19 (converge then), or
+a 21.x behavior difference surfaces in the git/github/hooks path.
+
+## D-4 — Releases run in CI, trigger is manual — **superseded by D-5**
+
+**Decision.** release-it executes only in
+`.github/workflows/release.yml` (`workflow_dispatch`), matching the
+CD-pipeline release flow of the other repos. Local usage is
+dry-run only. No npm/OIDC surface here — this repo publishes
+nothing, so `contents: write` is the entire permission set.
+
+**Rejected alternative.** Auto-release on every push to `main`
+(trunk-based-CD-coherent). Rejected for now because
+conventional-changelog would still cut a patch release from
+chore-only histories, and a config-preset release propagates to all
+consumers — a deliberate act fits better than an ambient one.
+
+**Superseded.** D-4 was written against an assumed local/manual
+release habit. The actual package-repo pipeline (shared afterward)
+releases via `workflow_run` chained off green CI — D-5 aligns with
+it. The chore-noise concern D-4 raised is carried into D-5 as an
+accepted trade-off, not silently dropped.
+
+## D-5 — Releases chain off green CI (`workflow_run`), supersedes D-4
+
+**Decision.** `release.yml` triggers on
+`workflow_run: ["validate"] / completed / main` with a
+`conclusion == 'success'` guard — the same shape as the package
+repos' "Release and Publish" workflow, minus every npm/OIDC step
+(nothing publishes here). `persist-credentials: true` on checkout is
+required (v6+ stopped persisting the token; release-it pushes need
+it) and carries the same periodic-review caveat as the package
+repos. The validate workflow sets `persist-credentials: false` — no
+git operations there.
+
+**Race handled.** The triggering validate run checked
+`workflow_run.head_sha`; the release checks out main's _current_
+HEAD. The `before:init` validator run re-gates at the release
+commit — the preset-repo equivalent of the package repos' oxc
+re-verification.
+
+**Accepted trade-off (from D-4).** Renovate automerges and other
+chore-only pushes to main cut patch releases with no consumer-visible
+preset change: release + changelog entry + floating-tag move, content
+identical. Harmless to consumers (the preset body is unchanged),
+noisy in the release history — same property the package repos
+accept.
+
+**Reopens when.** Release noise becomes a real cost — then gate the
+release job on commits since the last tag touching `default.json`,
+or on commit types, before the release-it step.
+
+## D-6 — Three settings taken from alchemy-setup
+
+**Decision.** The preset sets `osvVulnerabilityAlerts: true`,
+`platformAutomerge: false` and `automergeStrategy: squash`, which
+alchemy-setup's `renovate.json` set first (its
+`infra/ansible/docs/agents/renovate-automerge.md`, owner's rulings of
+2026-12-07 and 2026-12-08). Every project extends this preset (owner,
+2026-12-09), so a practice one project proved belongs here.
+
+**Why.** `osv.dev` adds vulnerability data GitHub's alerts may lack.
+Renovate merging by itself needs no per-repository setting for
+GitHub's auto-merge, which a one-time setup cannot switch on, and it
+merges only a branch whose every check passed. A squash merge gives a
+linear history of commits GitHub signs; GitHub cannot sign the
+commits of a rebase merge (GitHub's "About commit signature
+verification").
+
+**Not taken.** alchemy-setup's top-level `minimumReleaseAge: "3 days"`:
+it applies to every datasource, while Renovate ships its cooldown
+presets only for datasources whose releases carry a timestamp
+(`security:minimumReleaseAge{Crate,Npm,Pypi}`, renovate 44.39.2,
+`lib/config/presets/internal/security.preset.ts`), whose comment says
+a cooldown on update types without one "results in updates that will
+never come". Its `rebaseWhen: behind-base-branch`, its lock file
+automerge and its group "the gate and CI" stay alchemy-setup's own.
+
+**Reopens when.** `osvVulnerabilityAlerts` leaves Renovate's
+experimental options with a changed behaviour, or a project needs
+GitHub's own auto-merge.
+
+## D-7 — Lock file maintenance is automerged
+
+**Decision.** `lockFileMaintenance.automerge: true`, as alchemy-setup
+set it (owner, 2026-12-07); D-6 had left it to alchemy-setup, for no
+reason specific to it (owner, 2026-12-09).
+
+**Why.** `config:best-practices` already runs it weekly
+(`:maintainLockFilesWeekly`); it changes only the lock file, and the
+required checks gate its merge as they gate the development
+dependencies this preset already automerges.
+
+**Not yet.** `rebaseWhen: behind-base-branch`: Renovate's `auto` turns
+into it only for an automerged update, a keep-updated label, or a
+platform that reports up-to-date branches as required (renovate
+44.39.2, `lib/workers/repository/update/branch/reuse.ts`), and on
+alchemy-setup, whose `main` requires them, `auto` rebased its pull
+requests only on a conflict. It joins the preset if every project's
+`main` requires up-to-date branches, which is the owner's to rule.
+
+**Reopens when.** A lock file update breaks a project although its
+checks passed.
+
+## D-8 — Catalog entries automerge, and branches stay up to date
+
+**Decision** (owner, 2026-12-09). Two rulings for monorepos, most of
+the owner's projects:
+
+1. The automerge rule for patch and minor updates matches
+   `pnpm.catalog.*` as well as `devDependencies`. Renovate gives a
+   catalog entry its own dependency type, `pnpm.catalog.default` for
+   the default catalog (renovate 44.39.2,
+   `lib/modules/manager/npm/extract/common/catalogs.ts`), and
+   `matchDepTypes` takes a pattern (`matchRegexOrGlobList`), so
+   before this the rule matched nothing a project declares through
+   `catalog:`.
+2. `rebaseWhen: behind-base-branch`, and every project's `main`
+   requires up-to-date branches (docs/consumer-setup.md part 3).
+
+**Why.** In a monorepo almost every dependency is a catalog entry, so
+without it the preset automerged almost nothing. A catalog does not
+say whether an entry is a development dependency: runtime packages
+automerge too, gated by the required checks, the three-day npm
+cooldown, and majors still waiting for the owner. A branch tested
+against the current `main` is what an up-to-date requirement
+guarantees; Renovate's `auto` did not keep the waiting pull requests
+up to date on alchemy-setup (D-7, "Not yet"). Each push to `main`
+costs one more CI run per open Renovate pull request.
+
+**Reopens when.** A runtime package's minor or patch update breaks a
+project although its checks passed, or the extra CI runs become a
+real cost.

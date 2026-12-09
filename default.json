@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for all thyi projects (monorepos, published libraries, apps). Consumers extend: github>theodrosyimer/renovate-config#v1",
+  "extends": [
+    "config:best-practices",
+    ":pinAllExceptPeerDependencies",
+    ":semanticCommits",
+    "schedule:weekly"
+  ],
+  "timezone": "Europe/Paris",
+  "osvVulnerabilityAlerts": true,
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
+  "lockFileMaintenance": { "automerge": true },
+  "rebaseWhen": "behind-base-branch",
+  "packageRules": [
+    {
+      "description": "Own packages, listed one by one (a new one joins by adding its name here): instant propagation — grouped, no cooldown (I published them), automerged once required checks pass. A name only acts where a project declares the package and a registry serves it",
+      "matchPackageNames": ["@thyi/eslint-config", "@thyi/oxc-config"],
+      "groupName": "thyi packages",
+      "minimumReleaseAge": null,
+      "schedule": ["at any time"],
+      "automerge": true
+    },
+    {
+      "description": "Third-party dev tooling, and every pnpm catalog entry (a catalog does not tell development dependencies apart): automerge patch/minor — CI (lint + test) is the gate",
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.*"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
