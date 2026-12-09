@@ -147,3 +147,25 @@ automerge and its group "the gate and CI" stay alchemy-setup's own.
 **Reopens when.** `osvVulnerabilityAlerts` leaves Renovate's
 experimental options with a changed behaviour, or a project needs
 GitHub's own auto-merge.
+
+## D-7 — Lock file maintenance is automerged
+
+**Decision.** `lockFileMaintenance.automerge: true`, as alchemy-setup
+set it (owner, 2026-12-07); D-6 had left it to alchemy-setup, for no
+reason specific to it (owner, 2026-12-09).
+
+**Why.** `config:best-practices` already runs it weekly
+(`:maintainLockFilesWeekly`); it changes only the lock file, and the
+required checks gate its merge as they gate the development
+dependencies this preset already automerges.
+
+**Not yet.** `rebaseWhen: behind-base-branch`: Renovate's `auto` turns
+into it only for an automerged update, a keep-updated label, or a
+platform that reports up-to-date branches as required (renovate
+44.39.2, `lib/workers/repository/update/branch/reuse.ts`), and on
+alchemy-setup, whose `main` requires them, `auto` rebased its pull
+requests only on a conflict. It joins the preset if every project's
+`main` requires up-to-date branches, which is the owner's to rule.
+
+**Reopens when.** A lock file update breaks a project although its
+checks passed.
