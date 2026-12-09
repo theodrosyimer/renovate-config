@@ -1,4 +1,4 @@
-# renovate-setup
+# renovate-config
 
 Shared Renovate preset for all thyi projects — monorepos, published
 libraries, standalone apps. Update dependency policy **here, once**;
@@ -11,7 +11,7 @@ Consumers need exactly one file (see
 // renovate.jsonc
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>theodrosyimer/renovate-setup#v1"],
+  "extends": ["github>theodrosyimer/renovate-config#v1"],
 }
 ```
 

@@ -12,7 +12,7 @@ packages are grouped by `config:recommended`).
 // renovate.jsonc — repo root
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>theodrosyimer/renovate-setup#v1"],
+  "extends": ["github>theodrosyimer/renovate-config#v1"],
 }
 ```
 
@@ -23,7 +23,7 @@ Repo-specific overrides go after the extends — later entries win:
 
 ```jsonc
 {
-  "extends": ["github>theodrosyimer/renovate-setup#v1"],
+  "extends": ["github>theodrosyimer/renovate-config#v1"],
   "packageRules": [
     // repo-specific rules here, applied after the preset's
   ],
