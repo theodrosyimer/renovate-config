@@ -20,8 +20,11 @@ status or order, the design or the owner's rulings, which are `plan.md`'s and `A
 
 ## Waits on the owner
 
-- **The first npm publish and the trusted publisher** (`plan.md`, step 8): until both, the release
-  workflow's publish step fails after the release is tagged.
+- **The owner's npm sign-in** (`plan.md`, step 8): the session then publishes the first version
+  and adds the trusted publisher; until both, the release workflow's publish step fails after
+  the release is tagged.
+- **edec's Renovate onboarding pull request #159** ("Configure Renovate") is still open; whether
+  Renovate closes it once `renovate.jsonc` reaches edec's `main` is not measured.
 - **The design choices the owner has not ruled on**, made while building the command:
   - "extends the preset" is a Renovate configuration's text holding
     `github>theodrosyimer/renovate-config`, at any release, a comment included;
