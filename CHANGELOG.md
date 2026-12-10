@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/theodrosyimer/renovate-config/compare/v1.4.0...v1.5.0) (2026-12-10)
+
+### ✨ Features
+
+* Renovate keeps .nvmrc on the latest LTS, merging by itself ([ea02925](https://github.com/theodrosyimer/renovate-config/commit/ea02925947f8f3f83aba8d6511f188b3fc0638a7))
+
+### 📚 Documentation
+
+* **handoff:** what the next session needs after the projects were set up ([150b384](https://github.com/theodrosyimer/renovate-config/commit/150b3847dd6b613883545434a1491b2f4ecf563b))
+* **plan:** thirteen projects extend the preset ([8faddf4](https://github.com/theodrosyimer/renovate-config/commit/8faddf4ca36a91c756a3084b2fe8db335ed108a6))
+* setting a project up comes first in README.md and AGENTS.md ([5213f13](https://github.com/theodrosyimer/renovate-config/commit/5213f13fd3106bc1bad0c1fb479b6857366effd9))
+* templates extends the preset; Notes, glossary and .dotfiles never do ([1af7072](https://github.com/theodrosyimer/renovate-config/commit/1af707255e3e040f753af080438c1f7eebb8e746))
+* vps-ansible stays out of the preset until it is archived ([94cedf3](https://github.com/theodrosyimer/renovate-config/commit/94cedf354179dc6a83a1e9527fe8308d41d99485))
+
 ## [1.4.0](https://github.com/theodrosyimer/renovate-config/compare/v1.3.1...v1.4.0) (2026-12-10)
 
 ### ✨ Features

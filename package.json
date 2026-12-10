@@ -1,6 +1,6 @@
 {
   "name": "@thyi/renovate-config",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "The owner's shared Renovate preset, read from github>theodrosyimer/renovate-config#vX.Y.Z, and the one-time setup that makes a project extend it: pnpm dlx @thyi/renovate-config setup.",
   "repository": {
     "type": "git",
