@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1](https://github.com/theodrosyimer/renovate-config/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* the formatter ignores CHANGELOG.md, which the release writes ([d45653d](https://github.com/theodrosyimer/renovate-config/commit/d45653db3f1baa67e206947fd8bec0aba91cb89c))
+
+### 📚 Documentation
+
+* **plan:** the setup script turns off Dependabot security updates; v1.0.0 is out ([a67a183](https://github.com/theodrosyimer/renovate-config/commit/a67a18391a364b36d43b55bd0f4661f99368076d))
+
 ## 1.0.0 (2026-12-10)
 
 ### ⚠ BREAKING CHANGES
