@@ -30,8 +30,8 @@ requests, then prints the steps left by hand (part 3). Its words are
 pnpm dlx @thyi/renovate-config setup
 ```
 
-Until its first version is on npm, run it from this repository's
-clone, in the project's root:
+It is on npm since 1.3.0. A change not released yet runs from this
+repository's clone, in the project's root:
 
 ```bash
 node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup

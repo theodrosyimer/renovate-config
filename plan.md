@@ -23,7 +23,7 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 
 ## Next
 
-1. Step 8: the first version on npm and its trusted publisher, after the owner signs in to npm.
+1. Step 8: the trusted publisher confirmed by the next release.
 2. Step 9: nothing left by hand after the setup.
 3. Step 6: each of the owner's other projects, as it is next worked on.
 4. Step 4: the command's contract recorded, once `@thyi/contract` is published.
@@ -37,7 +37,7 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 | 4   | **The setup command's contract**, recorded, and its contract reference generated               | waits on `@thyi/contract`                                           |
 | 6   | **Every project uses it**                                                                      | alchemy-setup and edec set up (2026-12-10); the others as worked on |
 | 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                                 |
-| 8   | **The setup command on npm**, then on the owner's Verdaccio                                    | the workflow publishes (D-12); waits on the owner's npm sign-in     |
+| 8   | **The setup command on npm**, then on the owner's Verdaccio                                    | 1.3.0 on npm; the trust to confirm                                  |
 | 9   | **Nothing left by hand**: the setup's two printed steps go                                     | not started                                                         |
 
 ## Step 4 in detail
@@ -50,25 +50,21 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 
 ## Step 8 in detail
 
-The release workflow publishes each release through OIDC trusted publishing (decision log D-12),
-which npm refuses for a package it does not hold yet (npm/cli#8544). What needs the owner is npm's
-sign-in alone, which an agent cannot do (this Mac is signed out: `pnpm whoami`, 401,
-2026-12-10): `! npx --yes npm@latest login` in the session. Then the session, in this repository at
-the release commit the next push cuts:
+1.3.0 is on npm, published by hand by the owner (2026-12-10; `pnpm view @thyi/renovate-config`:
+`latest` 1.3.0, 28 files). What is left:
 
-1. publishes the first version: `pnpm build`, then `pnpm publish --access public` (an account
-   with two-factor authentication on writes asks for its code: the owner runs that one line with
-   `!`);
-2. adds the workflow as the package's trusted publisher from the command line, which npm's CLI
-   now does (`npm trust`, "the command-line equivalent of managing trusted publisher
-   configurations on the npm website", npm/cli `docs/lib/content/commands/npm-trust.md`):
-   `npx --yes npm@latest trust github @thyi/renovate-config --file release.yml --repository
-theodrosyimer/renovate-config --allow-publish` (the flags of npm 12.2.3's `npm trust github --help`,
-   2026-12-10). This Mac's npm is 10.9.0, which has no `trust` (`npm help trust` lists none), hence
-   `npm@latest`.
-
-Until then the workflow's publish step fails after the release is tagged. The owner's Verdaccio
-follows once its server exists (verdaccio-setup's step 3).
+- **The trusted publisher is not confirmed.** `npm trust github @thyi/renovate-config --file
+release.yml --repository theodrosyimer/renovate-config --allow-publish` stops at two-factor
+  authentication (`EOTP`) for an agent, and so does `npm trust list`. The next release whose
+  publish step succeeds is the proof.
+- **The release workflow's publish step runs on every push**, a version npm already holds
+  included: a push that cuts no release would fail it, npm refusing a version it holds (the
+  owner's template, D-12; not yet seen in a run). It is
+  release-it-config's to settle, with its step 1.
+- **npm keeps `0.0.0-stage`**, "Temporary package placeholder for staged publishing", a stub the
+  registry made when the package came to exist; removing it is `npm unpublish
+@thyi/renovate-config@0.0.0-stage`, with two-factor authentication.
+- **The owner's Verdaccio** follows once its server exists (verdaccio-setup's step 3).
 
 ## Step 9 in detail
 
