@@ -50,20 +50,14 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 
 ## Step 8 in detail
 
-1.3.0 is on npm, published by hand by the owner (2026-12-10; `pnpm view @thyi/renovate-config`:
-`latest` 1.3.0, 28 files). What is left:
+1.3.0 is on npm, published by hand by the owner, and the owner set `release.yml` as its trusted
+publisher (2026-12-10). How a new package gets there is release-it-config's
+`docs/npm-first-publish-and-trusted-publisher.md`. What is left:
 
-- **The trusted publisher is not confirmed.** `npm trust github @thyi/renovate-config --file
-release.yml --repository theodrosyimer/renovate-config --allow-publish` stops at two-factor
-  authentication (`EOTP`) for an agent, and so does `npm trust list`. The next release whose
-  publish step succeeds is the proof.
-- **The release workflow's publish step runs on every push**, a version npm already holds
-  included: a push that cuts no release would fail it, npm refusing a version it holds (the
-  owner's template, D-12; not yet seen in a run). It is
-  release-it-config's to settle, with its step 1.
-- **npm keeps `0.0.0-stage`**, "Temporary package placeholder for staged publishing", a stub the
-  registry made when the package came to exist; removing it is `npm unpublish
-@thyi/renovate-config@0.0.0-stage`, with two-factor authentication.
+- **The trusted publisher is proven by the next release** whose publish step succeeds: reading it
+  back (`npm trust list`) needs the owner's two-factor code.
+- **npm keeps `0.0.0-stage`**, its placeholder stub; removing it is `npm unpublish
+@thyi/renovate-config@0.0.0-stage`, with the two-factor code.
 - **The owner's Verdaccio** follows once its server exists (verdaccio-setup's step 3).
 
 ## Step 9 in detail
