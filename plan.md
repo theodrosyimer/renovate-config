@@ -36,6 +36,9 @@ What a project can do:
   writes (the project's `renovate.jsonc`, extending the preset at an exact release, and the
   `pnpm-workspace.yaml` keys `docs/consumer-setup.md` requires), its exit codes. It installs
   nothing: Renovate reads the preset from GitHub.
+- **Have Renovate alone open its dependency pull requests**: the script turns off Dependabot's
+  security updates on the project's GitHub repository and closes the pull requests Dependabot
+  already opened (owner, 2026-12-10), so a vulnerability fix never arrives twice (step 4).
 - **Follow the preset at an exact release, always**:
   `github>theodrosyimer/renovate-config#vX.Y.Z` (decision log D-9). Each new release arrives as
   a pull request that merges by itself once the project's checks pass, a major waiting for the
@@ -51,54 +54,38 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 
 ## Next
 
-1. Step 1: the split branch leaves the templates repository (the owner's command, below).
-2. Step 5: the rebuilt history force-pushed, which releases `v1.0.0`, then public.
-3. Step 4: the setup script.
-4. Step 6: every project uses it; alchemy-setup right after the release.
-5. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
+1. Step 4: the setup script.
+2. Step 6: every project uses it; alchemy-setup first.
+3. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
    released.
 
 ## The steps
 
-| #   | Step                                                                                           | Status                                                    |
-| --- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept        | moved (templates `405cad5`); the split branch still there |
-| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference    | not started                                               |
-| 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset                 | private; the rebuilt history waits on the owner's push    |
-| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects              | waits on steps 4 and 5                                    |
-| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                       |
+| #   | Step                                                                                           | Status                              |
+| --- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference    | not started                         |
+| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects              | waits on step 4                     |
+| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release |
 
-## Step 1 in detail
+## Step 4 in detail
 
-What is left: the branch `git subtree split` made in the templates repository, which this
-repository merged. A hook refuses an agent's `git branch -D`, so the owner runs it:
+What the script does to the project's GitHub repository, beside the files it writes:
 
-```bash
-git -C ~/dev/templates branch -D renovate-setup-split
-```
-
-## Step 5 in detail
-
-The repository becomes public (owner, 2026-12-10): a public project cannot extend a private
-preset ("If you have a preset in a private repo but reference ("extend") it from a public
-repository then it will not work", docs.renovatebot.com/getting-started/private-packages), and
-`eslint-config` and `oxc-config`, two of the owner's own packages, are public.
-
-- **Before it is public, the history loses the owner's personal email** (owner, 2026-12-10).
-  Four commits moved from the templates repository (`92c6bd4`, `ba912e8`, `c156ee5`, `6016e77`,
-  the oldest of the split) carry it as their committer (`git log --all --format='%h %ce'`). The
-  rebuilt history, every tree, message, author and date unchanged, carries the GitHub `noreply`
-  address, and is force-pushed over `main` by the owner (a hook refuses an agent's `git push`).
-- **The release CI cut on the old history goes** (owner, 2026-12-10): `v0.1.0`, its GitHub
-  release, the floating `v0` and the four Dependabot branches all reached the old commits. The
-  rebuilt history leaves out its release commit.
-- **The force-push releases `v1.0.0`**: `release.yml` runs after `validate` on every push to
-  `main`, and the `feat!` commit bumps a major. The `conventionalcommits` preset's `whatBump`
-  (10.4.0) gives a breaking change level 0, a major, unless `preMajor` is set, which
-  `.release-it.json` does not set.
-- **Release noise**: a push of `chore` commits alone cuts a release with an unchanged preset,
-  under exact pins one more pull request and CI run in every project (D-5, D-9). It is
-  `release-it-config`'s step 2 (below).
+- **Turns off Dependabot's security updates** (owner, 2026-12-10):
+  `gh api -X DELETE repos/<owner>/<repo>/automated-security-fixes`. Done by hand on this
+  repository on 2026-12-10; reading the same endpoint back answered
+  `{"enabled":false,"paused":false}`. Left on, Dependabot opens its own pull request for each
+  vulnerability beside Renovate's (`osvVulnerabilityAlerts`): it opened four here before the
+  switch, and two more after it, from jobs already running (#7, #8).
+- **Closes the pull requests Dependabot already opened**, with a comment saying Renovate opens
+  them now, and deletes their branches (`gh pr close <n> --delete-branch --comment …`, as done
+  for #7 and #8).
+- **Leaves Dependabot's vulnerability alerts on**: Renovate reads them, through
+  `/repos/<owner>/<repo>/dependabot/alerts` (renovate 45.16.3,
+  `lib/modules/platform/github/index.ts`, `getVulnerabilityAlerts`).
+- **Reports a `.github/dependabot.yml`**, whose version updates would duplicate Renovate's too,
+  without removing it, as nothing is removed from a project's Renovate configuration before it
+  is assessed against the preset.
 
 ## Step 6 in detail
 
@@ -165,5 +152,7 @@ rebased or updated.
   release CI cut on the old history, its tags and the Dependabot branches go (2026-12-10).
 - Release matters use `release-it-config`'s setup, extracted from the templates repository
   (2026-12-10).
+- The setup script turns off Dependabot's security updates in every project it sets up, so they
+  never duplicate Renovate's pull requests again (2026-12-10).
 - The preset lists in `gitIgnoredAuthors` the App whose commits regenerate the contract
   references on Renovate's branches; the workflow is `@thyi/contract`'s (2026-12-10).
