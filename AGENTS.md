@@ -13,7 +13,7 @@ open is `plan.md`; what the last session left is `handoff.md`.
 | What                                                                      | Where                                                                            |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | What the preset does, how it is released and validated                    | [README.md](README.md)                                                           |
-| What a project does to use it, the steps by hand included (parts 2 and 3) | [docs/consumer-setup.md](docs/consumer-setup.md)                                 |
+| What a project does to use it, the steps left by hand included (part 3)   | [docs/consumer-setup.md](docs/consumer-setup.md)                                 |
 | Why the preset is as it is                                                | [docs/decision-log.md](docs/decision-log.md)                                     |
 | The setup command's blueprint: its scenarios                              | [src/renovate/prd.json](src/renovate/prd.json)                                   |
 | The setup command's words: its command, output, exit codes, steps by hand | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts) |
@@ -71,8 +71,12 @@ The owner's rulings, each dated:
   packages included, and keeps Renovate's branches up to date (D-8, 2026-12-09).
 - **The repository is public**, named `renovate-config` (2026-12-10).
 - **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=24.14.1`.
-- **Release matters use `release-it-config`'s setup**, and the release workflow is the owner's
-  template, never one written anew (2026-12-10; D-12).
+- **Release matters use `release-it-config`'s setup**, the source of truth of every project's
+  release configuration and release workflow; the workflow is never written anew. Until its setup
+  script exists, `release.yml` is the owner's npm-registry template it starts from (2026-12-10;
+  D-12).
+- **The Mend Renovate app is installed on every repository** of the account: a project needs no
+  step for it (2026-12-10).
 - **The setup command is built as `@thyi/contract` is**: a `prd.json` blueprint, one test per
   scenario, no `verify` round, no TDD (2026-12-10).
 - **The preset will list in `gitIgnoredAuthors`** the App whose commits regenerate contract

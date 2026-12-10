@@ -8,7 +8,8 @@ packages are grouped by `config:recommended`).
 
 The setup command does parts 1 and 4, removes Dependabot's
 `.github/dependabot.yml`, turns off Dependabot's security updates on
-the project's GitHub repository and closes Dependabot's pull requests, then prints parts 2 and 3, which stay by hand (README,
+the project's GitHub repository and closes Dependabot's pull requests,
+then prints part 3, which stays by hand; part 2 needs nothing (README,
 "The setup command"):
 
 ```bash
@@ -49,11 +50,14 @@ Repo-specific overrides go after the extends — later entries win:
 If a preset release ever misbehaves, setting the tag back to an
 earlier release is the bisection tool.
 
-## 2. Enable the Mend Renovate App for the repo
+## 2. The Mend Renovate App — nothing to do
 
-GitHub App → configure → add the repo. If the repo predates the
-preset, close the onboarding PR's suggested config and use the file
-above instead.
+The app is installed on every repository of the owner's account: it
+opened its onboarding pull request, "Configure Renovate", in 90 of
+them (`gh search prs --owner theodrosyimer --author app/renovate`,
+2026-12-10), edec included. A new repository gets it without a step.
+The onboarding pull request's suggested configuration is not used:
+the setup command writes the project's configuration instead.
 
 ## 3. Branch protection — required status checks (automerge gate)
 

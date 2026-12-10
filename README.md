@@ -23,7 +23,7 @@ file at its own release, adds the release age settings a pnpm
 project's `pnpm-workspace.yaml` needs (consumer setup, part 4), removes
 Dependabot's `.github/dependabot.yml`, turns off Dependabot's security
 updates on the project's GitHub repository and closes Dependabot's pull
-requests, then prints the steps left by hand (parts 2 and 3). Its words are
+requests, then prints the steps left by hand (part 3). Its words are
 `src/renovate/contracts/command-line.ts`.
 
 ```bash
@@ -210,7 +210,6 @@ first run.
       `grep -rn 'github>' --include='*.json*' --include='*.md' .`
 - [ ] `pnpm install` (`packageManager` with SHA and `pnpm-lock.yaml`
       already committed; CI uses `pnpm ci`)
-- [ ] Install the Mend Renovate GitHub App and include this repo
 - [ ] GitHub tag ruleset protecting `v*` (block update + deletion):
       every tag is an immutable release.
 - [ ] First release: push to `main` → `validate` green →

@@ -21,8 +21,6 @@ export const COMMAND_LINE = {
     "2": "A usage error: no command, an unknown one, or an option or argument the command does not take.",
   },
   byHand: {
-    installApp:
-      "Install the Mend Renovate app on the repository (github.com/apps/renovate, Configure).",
     requireChecks:
       "Mark the CI jobs that test the project (lint and tests) as required status checks on the default branch: automerge waits for them.",
     requireUpToDate:
