@@ -34,7 +34,7 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 | #   | Step                                                                                           | Status                                                               |
 | --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 4   | **The setup command's contract**, recorded, and its contract reference generated               | waits on `@thyi/contract`                                            |
-| 6   | **Every project uses it**                                                                      | alchemy-setup and edec set up (2026-12-10); the others as worked on  |
+| 6   | **Every project uses it**                                                                      | 13 projects set up (2026-12-10); the others as worked on             |
 | 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                                  |
 | 8   | **The setup command on npm**, then on the owner's Verdaccio                                    | on npm, the workflow publishing (1.3.1); Verdaccio waits on a server |
 
@@ -58,10 +58,12 @@ the workflow published 1.3.1 through it, with provenance (run 48476397681, 2026-
 
 ## Step 6 in detail
 
-Every project extends the preset (owner, 2026-12-09), each set up by the command. Done on
-2026-12-10: alchemy-setup (`9b5b6f0`, its own rules kept) and edec (`69568e80`, its Dependabot
-file and five Dependabot pull requests gone). Then each of the owner's projects on GitHub, as it
-is next worked on.
+Every project extends the preset (owner, 2026-12-09), each set up by the command. Set up on
+2026-12-10: alchemy-setup and edec (from the clone), then with `pnpm dlx @thyi/renovate-config@1.4.0
+setup`, which the owner chose from the most recently worked on: release-it-config, contract,
+verdaccio-setup, note-copies, claude-code, eslint-config, oxc-config, webcapt, claude-code-schemas
+(`claude-code-frontmatter` on GitHub), ty and better-date. It closed 20 Dependabot pull requests
+on the way (17 in claude-code). Left: each of the owner's other projects, as it is next worked on.
 
 ## Step 7 in detail
 
