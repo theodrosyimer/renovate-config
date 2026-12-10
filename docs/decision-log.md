@@ -383,3 +383,23 @@ release configuration and release workflow (AGENTS.md).
 
 **Reopens when.** This repository needs a release setting the shared
 configuration does not give.
+
+## D-16 — Renovate keeps `.nvmrc` on the latest LTS, merging by itself
+
+**Decision** (2026-12-11). A package rule merges the `nvm` manager's
+patch and minor updates of `.nvmrc` by themselves once every check of
+the branch passed; a new major waits for the Dependency Dashboard, as
+every major does. The owner's daily script stops writing the `.nvmrc`
+of a project that extends this preset, which left an uncommitted
+change in every repository (owner, 2026-12-11).
+
+**Why.** Renovate already reads `.nvmrc` (the `nvm` manager,
+`managerFilePatterns` `(^|/)\.nvmrc$`; the Dependency Dashboard listed
+`node v26.15.0` there), and its `node` versioning counts a version
+stable only once its major has reached LTS (renovate 45.16.3,
+`lib/modules/versioning/node/index.ts`, `isStable`): it proposes the
+latest LTS, the owner's Node policy. Without the rule its pull
+request matched no automerge rule and waited for the owner.
+
+**Reopens when.** A Node patch or minor breaks a project although its
+checks passed.

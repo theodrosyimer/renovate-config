@@ -33,6 +33,12 @@
       "automerge": true
     },
     {
+      "description": "Node.js in .nvmrc (the nvm manager): Renovate's node versioning proposes only releases whose major has reached LTS; patch and minor updates merge by themselves once every check of the branch passed, a new LTS major waits like every major",
+      "matchManagers": ["nvm"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
       "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
