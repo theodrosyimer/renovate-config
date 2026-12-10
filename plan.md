@@ -54,38 +54,42 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 
 ## Next
 
-1. Step 4: the setup script.
-2. Step 6: every project uses it; alchemy-setup first.
-3. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
+1. Step 6: every project uses it, alchemy-setup first, once the owner rules on what its
+   `renovate.json` keeps (alchemy-setup's plan, step 8): the command refuses a configuration that
+   does not extend the preset.
+2. Step 4: the command's contract recorded, once `@thyi/contract` is published.
+3. Step 8: the command published, through `release-it-config`'s setup.
+4. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
    released.
 
 ## The steps
 
-| #   | Step                                                                                           | Status                              |
-| --- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference    | not started                         |
-| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects              | waits on step 4                     |
-| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release |
+| #   | Step                                                                                           | Status                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 4   | **The setup command's contract**, recorded, and its contract reference generated               | the command is built (`src/renovate/prd.json`, every slice `done`); waits on `@thyi/contract` |
+| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects              | runnable from the clone; waits on the owner's rulings for alchemy-setup                       |
+| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                                                           |
+| 8   | **The setup command published** to npm and to the owner's Verdaccio                            | waits on `release-it-config`'s setup                                                          |
 
 ## Step 4 in detail
 
-What the script does to the project's GitHub repository, beside the files it writes:
+`@thyi/contract` is on no registry (`pnpm view @thyi/contract`: 404, 2026-12-10). Once it is, as
+claude-code's `rules/package-contract-and-its-reference.md` says: `contract setup` here,
+`src/index.ts`'s `getContractJsonSchemas` returning `COMMAND_LINE`, `PRESET` and
+`PROJECT_LAYOUT` (the contract's three files under `src/renovate/contracts/`) and the preset's
+promises (each package rule's `description`, open item 1 below), `pnpm contract:record`, the
+stability test, and `docs/contract-reference.md` generated, which `README.md` then links in place
+of `command-line.ts`.
 
-- **Turns off Dependabot's security updates** (owner, 2026-12-10):
-  `gh api -X DELETE repos/<owner>/<repo>/automated-security-fixes`. Done by hand on this
-  repository on 2026-12-10; reading the same endpoint back answered
-  `{"enabled":false,"paused":false}`. Left on, Dependabot opens its own pull request for each
-  vulnerability beside Renovate's (`osvVulnerabilityAlerts`): it opened four here before the
-  switch, and two more after it, from jobs already running (#7, #8).
-- **Closes the pull requests Dependabot already opened**, with a comment saying Renovate opens
-  them now, and deletes their branches (`gh pr close <n> --delete-branch --comment …`, as done
-  for #7 and #8).
-- **Leaves Dependabot's vulnerability alerts on**: Renovate reads them, through
-  `/repos/<owner>/<repo>/dependabot/alerts` (renovate 45.16.3,
-  `lib/modules/platform/github/index.ts`, `getVulnerabilityAlerts`).
-- **Reports a `.github/dependabot.yml`**, whose version updates would duplicate Renovate's too,
-  without removing it, as nothing is removed from a project's Renovate configuration before it
-  is assessed against the preset.
+## Step 8 in detail
+
+A project runs `pnpm dlx @thyi/renovate-config setup` (owner, 2026-12-10), so the package is
+published, its `bin` `renovate-config` pointing at `dist/cli.js`, built by `pnpm build`. Today
+`package.json` is `private: true`, and `.release-it.json`'s npm plugin bumps `package.json`'s
+version on each release (`publish: false`), so the command writes the release it is
+(`src/cli.ts` reads its own version). Publishing changes the release pipeline, whose setup is
+`release-it-config`'s (the owner's ruling below): `private` goes, `npm.publish` turns on, the
+workflow publishes the built `dist/`, to npm and to the owner's Verdaccio.
 
 ## Step 6 in detail
 
@@ -156,3 +160,8 @@ rebased or updated.
   never duplicate Renovate's pull requests again (2026-12-10).
 - The preset lists in `gitIgnoredAuthors` the App whose commits regenerate the contract
   references on Renovate's branches; the workflow is `@thyi/contract`'s (2026-12-10).
+- The setup script is a published npm package's command: a project runs
+  `pnpm dlx @thyi/renovate-config setup` once, as `@thyi/contract`'s `contract setup` (2026-12-10).
+- The script is built now as `@thyi/contract` was: a `prd.json` blueprint, one test per scenario,
+  no `verify` round and no TDD; its contract is recorded with `@thyi/contract` once that tool is
+  published (2026-12-10).
