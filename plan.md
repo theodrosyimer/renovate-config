@@ -51,39 +51,28 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 
 ## Next
 
-1. Step 1: the folder leaves the templates repository (the owner's commands, below).
-2. Step 5's first part: the history without the owner's personal email, then public.
+1. Step 1: the split branch leaves the templates repository (the owner's command, below).
+2. Step 5: the rebuilt history force-pushed, which releases `v1.0.0`, then public.
 3. Step 4: the setup script.
-4. Step 5: the first release.
-5. Step 6: every project uses it; alchemy-setup right after the release.
+4. Step 6: every project uses it; alchemy-setup right after the release.
 
 ## The steps
 
-| #   | Step                                                                                        | Status                                                       |
-| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept     | here; the templates folder still to remove                   |
-| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference | not started                                                  |
-| 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset              | private; waits on the history rewrite and the owner's switch |
-| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects           | waits on steps 4 and 5                                       |
+| #   | Step                                                                                        | Status                                                    |
+| --- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept     | moved (templates `405cad5`); the split branch still there |
+| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference | not started                                               |
+| 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset              | private; the rebuilt history waits on the owner's push    |
+| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects           | waits on steps 4 and 5                                    |
 
 ## Step 1 in detail
 
-What is left: the preset's folder leaves the templates repository, with a pointer to this one.
-An agent's `git rm` and `rm -rf` of the folder were refused (2026-12-10), so the owner runs it,
-from `~/dev/templates`, staging nothing else (that tree holds unrelated changes under
-`dev-config/prettier/` and `dev-config/ts/`):
+What is left: the branch `git subtree split` made in the templates repository, which this
+repository merged. A hook refuses an agent's `git branch -D`, so the owner runs it:
 
 ```bash
-git rm -r -q dev-config/renovate
-rm -rf dev-config/renovate
-mkdir dev-config/renovate
-printf '# Moved\n\nThe Renovate preset lives in github.com/theodrosyimer/renovate-config.\n' > dev-config/renovate/README.md
-git add dev-config/renovate/README.md
-git commit -m 'chore(renovate): the preset moves to its own repository, renovate-config' -- dev-config/renovate
-git branch -D renovate-setup-split
+git -C ~/dev/templates branch -D renovate-setup-split
 ```
-
-The last line deletes the branch `git subtree split` made there, which this repository merged.
 
 ## Step 5 in detail
 
@@ -92,15 +81,21 @@ preset ("If you have a preset in a private repo but reference ("extend") it from
 repository then it will not work", docs.renovatebot.com/getting-started/private-packages), and
 `eslint-config` and `oxc-config`, two of the owner's own packages, are public.
 
-- **Before it is public, the history loses the owner's personal email.** Four commits moved from
-  the templates repository (`92c6bd4`, `ba912e8`, `c156ee5`, `6016e77`, the oldest of the split)
-  carry it as their committer (`git log --all --format='%h %ce'`); every later commit carries
-  the GitHub `noreply` address. Rewriting them changes every commit after them, so `main` is
-  force-pushed.
-- **The first release must be `v1.0.0`**: release-it starts from `package.json`'s `0.0.0`, and
-  the bump comes from the conventional commits since then, which hold a `feat!`; check the
-  computed version with `pnpm release:dry` before the first push that releases.
-- **Release noise** (open, below) is settled before projects extend it.
+- **Before it is public, the history loses the owner's personal email** (owner, 2026-12-10).
+  Four commits moved from the templates repository (`92c6bd4`, `ba912e8`, `c156ee5`, `6016e77`,
+  the oldest of the split) carry it as their committer (`git log --all --format='%h %ce'`). The
+  rebuilt history, every tree, message, author and date unchanged, carries the GitHub `noreply`
+  address, and is force-pushed over `main` by the owner (a hook refuses an agent's `git push`).
+- **The release CI cut on the old history goes** (owner, 2026-12-10): `v0.1.0`, its GitHub
+  release, the floating `v0` and the four Dependabot branches all reached the old commits. The
+  rebuilt history leaves out its release commit.
+- **The force-push releases `v1.0.0`**: `release.yml` runs after `validate` on every push to
+  `main`, and the `feat!` commit bumps a major. The `conventionalcommits` preset's `whatBump`
+  (10.4.0) gives a breaking change level 0, a major, unless `preMajor` is set, which
+  `.release-it.json` does not set.
+- **Release noise**: a push of `chore` commits alone cuts a release with an unchanged preset,
+  under exact pins one more pull request and CI run in every project (D-5, D-9). It is
+  `release-it-config`'s step 2 (below).
 
 ## Step 6 in detail
 
@@ -119,10 +114,10 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
    (`contract generate`, `contract check`; owner, 2026-12-09) is extracted from alchemy-setup's
    generator (`~/dev/projects/oss/contract/plan.md`); the owner publishes it when it is done
    (2026-12-10), and this repository uses it then.
-2. **Release noise**: a push to `main` with only `chore` commits (a Renovate update of this
-   repository's own tools) cuts a release whose preset is unchanged (D-5), and under exact pins
-   each such release is one more pull request and CI run in every project (D-9). D-5 names the
-   way out: the release job runs only when a commit since the last tag touched `default.json`.
+2. **How this repository releases**: with `release-it-config`'s setup (owner, 2026-12-10;
+   `~/dev/projects/personal/release-it-config`, `github.com/theodrosyimer/release-it-config`),
+   whose step 2 is this repository's release noise. Until then its own `.release-it.json` and
+   `release.yml` release.
 
 ## The owner's rulings
 
@@ -153,3 +148,7 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
   `renovate.jsonc` alone extends it with no tag (2026-12-10).
 - The preset's own releases join the own-packages rule: at once, automerged (D-10, 2026-12-10).
 - Node is the latest LTS, 26.15.0 (2026-12-10).
+- The history is rebuilt without the owner's personal email before it is public; the `v0.1.0`
+  release CI cut on the old history, its tags and the Dependabot branches go (2026-12-10).
+- Release matters use `release-it-config`'s setup, extracted from the templates repository
+  (2026-12-10).
