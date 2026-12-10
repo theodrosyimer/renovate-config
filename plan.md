@@ -60,12 +60,12 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 
 ## The steps
 
-| #   | Step                                                                                        | Status                                                    |
-| --- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept     | moved (templates `405cad5`); the split branch still there |
-| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference | not started                                               |
-| 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset              | private; the rebuilt history waits on the owner's push    |
-| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects           | waits on steps 4 and 5                                    |
+| #   | Step                                                                                           | Status                                                    |
+| --- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1   | **The preset moves here** from `~/dev/templates/dev-config/renovate/`, its history kept        | moved (templates `405cad5`); the split branch still there |
+| 4   | **The setup script**, the only entry, with its recorded contract and its contract reference    | not started                                               |
+| 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset                 | private; the rebuilt history waits on the owner's push    |
+| 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects              | waits on steps 4 and 5                                    |
 | 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                       |
 
 ## Step 1 in detail
