@@ -51,7 +51,8 @@ The owner's rulings, each dated:
   the configuration lasts a short time only (2026-12-09). A project's own rules stay after the
   preset in its configuration; nothing of a project's Renovate configuration is removed before it
   is assessed against the preset (2026-12-09).
-- **Notes, glossary and .dotfiles do not use the preset** (owner, 2026-12-10).
+- **Notes, glossary, .dotfiles and vps-ansible do not use the preset** (owner, 2026-12-10);
+  vps-ansible keeps its own `renovate.json` until it is archived.
 - **One command is the only entry** a project uses, `pnpm dlx @thyi/renovate-config setup`, a
   published npm package's command (2026-12-10); what a project can do with it, never how it
   works, is its contract (2026-12-09), recorded with `@thyi/contract` once that tool is published

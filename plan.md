@@ -65,7 +65,7 @@ verdaccio-setup, note-copies, claude-code, eslint-config, oxc-config, webcapt, c
 (`claude-code-frontmatter` on GitHub), ty and better-date, then templates. It closed 20 Dependabot
 pull requests on the way (17 in claude-code). vps-ansible refuses (its own `renovate.json`; it is
 to be archived, alchemy-setup's plan). Left: the owner's other projects, as each is next worked
-on; Notes, glossary and .dotfiles never (AGENTS.md).
+on; Notes, glossary, .dotfiles and vps-ansible never (AGENTS.md).
 
 ## Step 7 in detail
 
