@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/theodrosyimer/renovate-config/compare/v1.3.1...v1.4.0) (2026-12-10)
+
+### ✨ Features
+
+* the setup leaves nothing to do by hand ([c916aee](https://github.com/theodrosyimer/renovate-config/commit/c916aeeeacd2c2110953b416a3ee674cc6e52e3e))
+
+### 📚 Documentation
+
+* **plan:** step 9 is done ([ddd107a](https://github.com/theodrosyimer/renovate-config/commit/ddd107a75b49231408f40f6ac4de82c22d540992))
+* **plan:** the trust is proven by 1.3.1; transitive vulnerabilities are open ([b65082b](https://github.com/theodrosyimer/renovate-config/commit/b65082b39315f2f5dc5ed639ddf02ebbbbc9a480))
+* **plan:** the trust is proven; step 9 is next ([b7a1818](https://github.com/theodrosyimer/renovate-config/commit/b7a1818558474928207def0738a8ee0d8d58bb38))
+* transitive vulnerabilities wait for Renovate's updates of their parents ([fb29ea4](https://github.com/theodrosyimer/renovate-config/commit/fb29ea49287a24ea65b9d427c0b02fd713ab8a99))
+
 ## [1.3.1](https://github.com/theodrosyimer/renovate-config/compare/v1.3.0...v1.3.1) (2026-12-10)
 
 ### 🐛 Bug Fixes
