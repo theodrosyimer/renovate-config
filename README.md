@@ -20,10 +20,10 @@ release (`v1.0.0` stands for the latest):
 
 One command sets a project up, once, from its root: it writes that
 file at its own release, adds the release age settings a pnpm
-project's `pnpm-workspace.yaml` needs (consumer setup, part 4), turns
-off Dependabot's security updates on the project's GitHub repository
-and closes Dependabot's pull requests, then prints the steps left by
-hand (parts 2 and 3). Its words are
+project's `pnpm-workspace.yaml` needs (consumer setup, part 4), removes
+Dependabot's `.github/dependabot.yml`, turns off Dependabot's security
+updates on the project's GitHub repository and closes Dependabot's pull
+requests, then prints the steps left by hand (parts 2 and 3). Its words are
 `src/renovate/contracts/command-line.ts`.
 
 ```bash

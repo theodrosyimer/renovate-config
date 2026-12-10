@@ -6,9 +6,9 @@ ranges via `:pinAllExceptPeerDependencies`; pnpm `workspace:` packages
 are ignored by Renovate automatically; known-monorepo third-party
 packages are grouped by `config:recommended`).
 
-The setup command does parts 1 and 4, turns off Dependabot's security
-updates on the project's GitHub repository and closes Dependabot's
-pull requests, then prints parts 2 and 3, which stay by hand (README,
+The setup command does parts 1 and 4, removes Dependabot's
+`.github/dependabot.yml`, turns off Dependabot's security updates on
+the project's GitHub repository and closes Dependabot's pull requests, then prints parts 2 and 3, which stay by hand (README,
 "The setup command"):
 
 ```bash

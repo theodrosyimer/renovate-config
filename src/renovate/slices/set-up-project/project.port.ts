@@ -4,4 +4,6 @@ export interface ProjectPort {
   readText(path: string): string | undefined;
   /** Writes a file's text, making its folders. */
   writeText(path: string, text: string): void;
+  /** Removes a file. */
+  removeFile(path: string): void;
 }

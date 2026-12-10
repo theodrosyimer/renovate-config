@@ -1,10 +1,11 @@
 /**
  * Sets a project up, once, from its root: writes `renovate.jsonc` extending the preset at the
  * given release, unless the project already extends the preset; in a pnpm project, adds the
- * release age settings `pnpm-workspace.yaml` lacks; on the project's GitHub repository, turns off
- * Dependabot's security updates and closes the pull requests Dependabot opened, and names a
- * Dependabot version-update file. A Renovate configuration that does not extend the preset is
- * refused before anything is written: nothing of it is removed before the owner assesses it.
+ * release age settings `pnpm-workspace.yaml` lacks; removes Dependabot's version-update file,
+ * whose updates Renovate makes; on the project's GitHub repository, turns off Dependabot's security
+ * updates and closes the pull requests Dependabot opened. A Renovate configuration that does not
+ * extend the preset is refused before anything is written or removed: nothing of it is removed
+ * before the owner assesses it.
  */
 import { z } from "zod";
 
@@ -30,16 +31,10 @@ export type SetUpProjectInput = {
 
 export type GitHubOutcome =
   | { _tag: "NoGitHubRepository" }
-  | {
-      _tag: "GitHubConfigured";
-      repository: string;
-      closedPullRequests: number[];
-      /** The Dependabot version-update file the project holds, kept for the owner to assess. */
-      dependabotConfigurationPath: string | undefined;
-    };
+  | { _tag: "GitHubConfigured"; repository: string; closedPullRequests: number[] };
 
 export type SetUpProjectAnswer =
-  | { _tag: "SetUp"; written: string[]; gitHub: GitHubOutcome }
+  | { _tag: "SetUp"; written: string[]; removed: string[]; gitHub: GitHubOutcome }
   | { _tag: "Refused"; error: ExistingRenovateConfigurationError };
 
 /** The comment each Dependabot pull request is closed with. */
@@ -119,7 +114,12 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       }
     }
 
-    return { _tag: "SetUp", written, gitHub: this.configureGitHub() };
+    const removed = DEPENDABOT_CONFIGURATION_PATHS.filter(
+      (path) => this.project.readText(path) !== undefined,
+    );
+    for (const path of removed) this.project.removeFile(path);
+
+    return { _tag: "SetUp", written, removed, gitHub: this.configureGitHub() };
   }
 
   configureGitHub(): GitHubOutcome {
@@ -130,15 +130,7 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
     const closedPullRequests = this.gitHub.listDependabotPullRequests(repository);
     for (const number of closedPullRequests)
       this.gitHub.closePullRequest(repository, number, DEPENDABOT_CLOSING_COMMENT);
-    const dependabotConfigurationPath = DEPENDABOT_CONFIGURATION_PATHS.find(
-      (path) => this.project.readText(path) !== undefined,
-    );
 
-    return {
-      _tag: "GitHubConfigured",
-      repository,
-      closedPullRequests,
-      dependabotConfigurationPath,
-    };
+    return { _tag: "GitHubConfigured", repository, closedPullRequests };
   }
 }

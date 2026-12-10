@@ -20,6 +20,8 @@ import {
 
 const RELEASE = "1.0.1";
 
+const DEPENDABOT_CONFIGURATION = "version: 2\nupdates: []\n";
+
 const scratches: ScratchProject[] = [];
 
 const setUp = (files: Record<string, string>, gitHub = new GitHubFake()) => {
@@ -61,6 +63,7 @@ describe("renovate-config/renovate/set-up-project", () => {
         answer: {
           _tag: "SetUp",
           written: ["renovate.jsonc", "pnpm-workspace.yaml"],
+          removed: [],
           gitHub: { _tag: "NoGitHubRepository" },
         },
         renovateConfiguration: createRenovateConfigurationFixture(RELEASE),
@@ -92,6 +95,7 @@ describe("renovate-config/renovate/set-up-project", () => {
         answer: {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
+          removed: [],
           gitHub: { _tag: "NoGitHubRepository" },
         },
         workspace: undefined,
@@ -122,7 +126,12 @@ describe("renovate-config/renovate/set-up-project", () => {
       });
 
       expect(result).toEqual({
-        answer: { _tag: "SetUp", written: [], gitHub: { _tag: "NoGitHubRepository" } },
+        answer: {
+          _tag: "SetUp",
+          written: [],
+          removed: [],
+          gitHub: { _tag: "NoGitHubRepository" },
+        },
         renovateConfiguration: createRenovateConfigurationFixture("1.0.0"),
         workspace,
       });
@@ -137,6 +146,7 @@ describe("renovate-config/renovate/set-up-project", () => {
           "package.json": createPackageJsonFixture(),
           "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
           "renovate.json": '{ "extends": ["config:recommended"] }\n',
+          ".github/dependabot.yml": DEPENDABOT_CONFIGURATION,
         },
         gitHub,
       );
@@ -145,12 +155,14 @@ describe("renovate-config/renovate/set-up-project", () => {
         answer,
         renovateConfiguration,
         workspace,
+        dependabotConfiguration: scratches.at(-1)?.project.readText(".github/dependabot.yml"),
         turnedOff: gitHub.securityUpdatesTurnedOff,
         closed: gitHub.closedPullRequests,
       }).toStrictEqual({
         answer: { _tag: "Refused", error: new ExistingRenovateConfigurationError("renovate.json") },
         renovateConfiguration: undefined,
         workspace: undefined,
+        dependabotConfiguration: DEPENDABOT_CONFIGURATION,
         turnedOff: [],
         closed: [],
       });
@@ -183,12 +195,8 @@ describe("renovate-config/renovate/set-up-project", () => {
         answer: {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
-          gitHub: {
-            _tag: "GitHubConfigured",
-            repository: "acme/tool",
-            closedPullRequests: [3, 4],
-            dependabotConfigurationPath: undefined,
-          },
+          removed: [],
+          gitHub: { _tag: "GitHubConfigured", repository: "acme/tool", closedPullRequests: [3, 4] },
         },
         turnedOff: ["acme/tool"],
         closed: [
@@ -200,29 +208,26 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A Dependabot version-update file", () => {
-    it("names .github/dependabot.yml, and keeps it", () => {
-      const dependabotConfiguration = "version: 2\nupdates: []\n";
-      const scratchFiles = {
-        "package.json": createPackageJsonFixture(),
-        ".github/dependabot.yml": dependabotConfiguration,
-      };
-      const { answer } = setUp(scratchFiles, createGitHubFixture("acme/tool"));
+    it("removes .github/dependabot.yml, whose updates Renovate makes", () => {
+      const { answer } = setUp(
+        {
+          "package.json": createPackageJsonFixture(),
+          ".github/dependabot.yml": DEPENDABOT_CONFIGURATION,
+        },
+        createGitHubFixture("acme/tool"),
+      );
 
       expect({
         answer,
-        kept: scratches.at(-1)?.project.readText(".github/dependabot.yml"),
+        dependabotConfiguration: scratches.at(-1)?.project.readText(".github/dependabot.yml"),
       }).toEqual({
         answer: {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
-          gitHub: {
-            _tag: "GitHubConfigured",
-            repository: "acme/tool",
-            closedPullRequests: [],
-            dependabotConfigurationPath: ".github/dependabot.yml",
-          },
+          removed: [".github/dependabot.yml"],
+          gitHub: { _tag: "GitHubConfigured", repository: "acme/tool", closedPullRequests: [] },
         },
-        kept: dependabotConfiguration,
+        dependabotConfiguration: undefined,
       });
     });
   });
@@ -236,6 +241,7 @@ describe("renovate-config/renovate/set-up-project", () => {
         answer: {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
+          removed: [],
           gitHub: { _tag: "NoGitHubRepository" },
         },
         turnedOff: [],

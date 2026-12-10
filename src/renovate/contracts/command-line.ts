@@ -10,7 +10,7 @@ export const COMMAND_LINE = {
     setup: {
       arguments: "",
       description:
-        "Sets the project up, once, from its root. Writes `renovate.jsonc` extending the preset at this command's own release, unless the project already extends the preset; in a pnpm project, adds the release age settings `pnpm-workspace.yaml` needs. On the project's GitHub repository (its `origin`), turns off Dependabot's security updates and closes the pull requests Dependabot opened, each with a comment, deleting its branch; names a Dependabot version-update file, which it keeps. Refused, writing nothing, when the project has a Renovate configuration that does not extend the preset. Prints what it did, then what the owner does by hand (`byHand`).",
+        "Sets the project up, once, from its root. Writes `renovate.jsonc` extending the preset at this command's own release, unless the project already extends the preset; in a pnpm project, adds the release age settings `pnpm-workspace.yaml` needs. Removes Dependabot's version-update file, whose updates Renovate makes. On the project's GitHub repository (its `origin`), turns off Dependabot's security updates and closes the pull requests Dependabot opened, each with a comment, deleting its branch. Refused, writing and removing nothing, when the project has a Renovate configuration that does not extend the preset. Prints what it did, then what the owner does by hand (`byHand`).",
     },
   },
   output:

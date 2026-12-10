@@ -40,11 +40,6 @@ const describeGitHub = (gitHub: GitHubOutcome): string[] => {
     ...gitHub.closedPullRequests.map(
       (number) => `closed Dependabot's pull request #${number}, and deleted its branch`,
     ),
-    ...(gitHub.dependabotConfigurationPath === undefined
-      ? []
-      : [
-          `kept ${gitHub.dependabotConfigurationPath}: its version updates duplicate Renovate's; assess it, then remove it`,
-        ]),
   ];
 };
 
@@ -65,10 +60,19 @@ const run = (): Outcome => {
     answer.written.length > 0
       ? answer.written.map((path) => `wrote ${path}`)
       : ["wrote nothing: the project already extends the preset"];
+  const removed = answer.removed.map(
+    (path) => `removed ${path}: Renovate makes the updates Dependabot made`,
+  );
   const byHand = Object.values(COMMAND_LINE.byHand).map((step) => `- ${step}`);
   return {
     code: 0,
-    lines: [...written, ...describeGitHub(answer.gitHub), "What to do by hand:", ...byHand],
+    lines: [
+      ...written,
+      ...removed,
+      ...describeGitHub(answer.gitHub),
+      "What to do by hand:",
+      ...byHand,
+    ],
     stream: "stdout",
   };
 };

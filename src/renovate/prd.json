@@ -87,7 +87,7 @@
             {
               "scenario": "A project with its own Renovate configuration",
               "given": [
-                "A project whose renovate.json does not extend the preset, with a GitHub repository"
+                "A project whose renovate.json does not extend the preset, holding .github/dependabot.yml, with a GitHub repository"
               ],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
@@ -119,7 +119,7 @@
               "given": ["A project with a GitHub repository that holds .github/dependabot.yml"],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
-                "entity": "the answer names .github/dependabot.yml, kept for the owner to assess"
+                "entity": ".github/dependabot.yml removed: Renovate makes the updates Dependabot made"
               }
             },
             {

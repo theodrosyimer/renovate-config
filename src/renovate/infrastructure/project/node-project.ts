@@ -1,5 +1,5 @@
 /** The project on the disk: every path from its root, the folder the setup runs in. */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import type { ProjectPort } from "#/renovate/slices/set-up-project/project.port";
@@ -20,5 +20,9 @@ export class NodeProject implements ProjectPort {
     const file = join(this.root, path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
+  }
+
+  removeFile(path: string): void {
+    rmSync(join(this.root, path));
   }
 }
