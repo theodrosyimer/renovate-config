@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0](https://github.com/theodrosyimer/renovate-config/compare/v1.2.0...v1.3.0) (2026-12-10)
+
+### ✨ Features
+
+* the setup prints no step for the Mend app, installed on every repository ([a32f1d0](https://github.com/theodrosyimer/renovate-config/commit/a32f1d0131cb86bfe72c59acc4cbbef71c508a20))
+
+### 📚 Documentation
+
+* **plan:** only the npm sign-in waits on the owner; the trust command ([4be20e8](https://github.com/theodrosyimer/renovate-config/commit/4be20e848f6603ec0dc840349fd742a42f7136ba))
+
 ## [1.2.0](https://github.com/theodrosyimer/renovate-config/compare/v1.1.0...v1.2.0) (2026-12-10)
 
 ### ✨ Features
