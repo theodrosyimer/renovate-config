@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.1](https://github.com/theodrosyimer/renovate-config/compare/v1.3.0...v1.3.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* publish only when release-it cut a release ([a3c74c2](https://github.com/theodrosyimer/renovate-config/commit/a3c74c29eaf275911b85e4509edf73422fb1f4b6))
+
+### 📚 Documentation
+
+* the setup command is on npm since 1.3.0 ([e03ec60](https://github.com/theodrosyimer/renovate-config/commit/e03ec603dc92e86a26dfceaef2fdaa9b6b17b49a))
+
 ## [1.3.0](https://github.com/theodrosyimer/renovate-config/compare/v1.2.0...v1.3.0) (2026-12-10)
 
 ### ✨ Features
