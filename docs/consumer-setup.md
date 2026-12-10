@@ -9,7 +9,7 @@ packages are grouped by `config:recommended`).
 The setup command does parts 1 and 4, removes Dependabot's
 `.github/dependabot.yml`, turns off Dependabot's security updates on
 the project's GitHub repository and closes Dependabot's pull requests;
-parts 2 and 3 need nothing (README, "The setup command"):
+parts 2 and 3 need nothing (README, "Set up a project"):
 
 ```bash
 pnpm dlx @thyi/renovate-config setup

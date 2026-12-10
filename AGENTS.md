@@ -10,6 +10,13 @@ up to extend it, `renovate-config setup`. The clone on the Mac is
 `~/dev/projects/personal/renovate-setup`, the repository's name before 2026-12-10. The work still
 open is `plan.md`; what the last session left is `handoff.md`.
 
+## Set up a project
+
+In the project's root, once: `pnpm dlx @thyi/renovate-config setup`. It leaves nothing to do by
+hand (README.md, "Set up a project"). Run it in a project, never in this repository.
+
+## Where to read
+
 | What                                                           | Where                                                                            |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | What the preset does, how it is released and validated         | [README.md](README.md)                                                           |

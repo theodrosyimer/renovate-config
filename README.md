@@ -4,9 +4,30 @@ Shared Renovate preset for all thyi projects — monorepos, published
 libraries, standalone apps. Update dependency policy **here, once**;
 every consumer receives each release as a Renovate pull request.
 
-Consumers need exactly one file (see
-[docs/consumer-setup.md](docs/consumer-setup.md)), extending one exact
-release (`v1.0.0` stands for the latest):
+## Set up a project
+
+In the project's root, once:
+
+```bash
+pnpm dlx @thyi/renovate-config setup
+```
+
+Nothing is left to do by hand. The command:
+
+- writes `renovate.jsonc`, extending the preset at one exact release, its own;
+- in a pnpm project, adds the release age settings `pnpm-workspace.yaml`
+  needs (docs/consumer-setup.md, part 4);
+- removes Dependabot's `.github/dependabot.yml`, turns off Dependabot's
+  security updates on the project's GitHub repository and closes
+  Dependabot's pull requests;
+- prints what it did.
+
+It refuses, writing nothing, a project whose Renovate configuration
+does not extend the preset: assess that configuration first. Run
+again, it writes nothing it already wrote. Its words are
+`src/renovate/contracts/command-line.ts`.
+
+The file it writes (`v1.0.0` stands for its release):
 
 ```jsonc
 // renovate.jsonc
@@ -16,30 +37,12 @@ release (`v1.0.0` stands for the latest):
 }
 ```
 
-## The setup command
-
-One command sets a project up, once, from its root: it writes that
-file at its own release, adds the release age settings a pnpm
-project's `pnpm-workspace.yaml` needs (consumer setup, part 4), removes
-Dependabot's `.github/dependabot.yml`, turns off Dependabot's security
-updates on the project's GitHub repository and closes Dependabot's pull
-requests. Nothing is left to do by hand. Its words are
-`src/renovate/contracts/command-line.ts`.
-
-```bash
-pnpm dlx @thyi/renovate-config setup
-```
-
-It is on npm since 1.3.0. A change not released yet runs from this
-repository's clone, in the project's root:
+A change not released yet runs from this repository's clone, in the
+project's root:
 
 ```bash
 node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup
 ```
-
-It refuses, writing nothing, a project whose Renovate configuration
-does not extend the preset: assess that configuration first. Run
-again, it writes nothing it already wrote.
 
 ## What the preset does
 
