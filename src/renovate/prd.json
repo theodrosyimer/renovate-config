@@ -1,0 +1,145 @@
+{
+  "product": "@thyi/renovate-config",
+  "version": "1.0.1",
+  "chapters": [
+    {
+      "id": "renovate-config/renovate/configure-renovate-in-every-project",
+      "name": "Configure Renovate the same way in every project",
+      "intent": "Every one of the owner's projects extends the shared Renovate preset at an exact release, set up once by one command, with Renovate alone opening its dependency pull requests.",
+      "domain": "dependency-updates",
+      "boundedContext": "renovate",
+      "slices": [
+        {
+          "id": "renovate-config/renovate/set-up-project",
+          "name": "Set a project up",
+          "sliceType": "state-change",
+          "complexity": "crud",
+          "priority": "P0",
+          "status": "done",
+          "actor": "owner",
+          "endpoint": "n/a — a command of the CLI",
+          "definitionOfDone": ["baseline"],
+          "applicationComponents": ["application", "infrastructure"],
+          "edgeCases": {
+            "broken-rule": "A project with its own Renovate configuration, A Renovate configuration in package.json",
+            "state-variant": "A project that already extends the preset (set up); a project with no Renovate configuration is the success scenarios'",
+            "boundary": "n/a — nothing the setup reads is measured against a limit",
+            "zero-one-many": "A project with no GitHub repository, The project's GitHub repository has Dependabot pull requests (two), The owner sets up a pnpm workspace with no Renovate configuration (none)",
+            "before-at-after-deadline": "n/a — the setup depends on no date or time",
+            "actor-and-permission": "n/a — the owner runs it in their own project, with their own GitHub CLI credentials",
+            "duplicate-command": "A project that already extends the preset",
+            "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
+            "rule-combination": "The workspace already holds its own release age settings, A Dependabot version-update file",
+            "invalid-input": "n/a — the command takes no argument; an unknown one is a usage error of the command line",
+            "format-at-the-boundary": "n/a in Gherkin — a package.json its Zod schema refuses is refused at the boundary"
+          },
+          "minimalDataSchema": {
+            "presetVersion": "string().regex(/^\\d+\\.\\d+\\.\\d+$/)"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "The owner sets up a pnpm workspace with no Renovate configuration",
+              "given": [
+                "A project whose pnpm-workspace.yaml declares packages apps/* under a comment, with no Renovate configuration and no GitHub repository",
+                "The setup command is release 1.0.1"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; pnpm-workspace.yaml keeps its packages and its comment, and gains minimumReleaseAge 1440 and minimumReleaseAgeExclude @thyi/*"
+              }
+            },
+            {
+              "scenario": "A pnpm project with no pnpm-workspace.yaml",
+              "given": ["A project that holds pnpm-lock.yaml and no pnpm-workspace.yaml"],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml written, holding minimumReleaseAge 1440 and minimumReleaseAgeExclude @thyi/*"
+              }
+            },
+            {
+              "scenario": "The owner sets up a project that is not a pnpm project",
+              "given": ["A project that holds package-lock.json and no pnpm file"],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "renovate.jsonc written; no pnpm-workspace.yaml written"
+              }
+            },
+            {
+              "scenario": "The workspace already holds its own release age settings",
+              "given": [
+                "A pnpm workspace with minimumReleaseAge 60 and minimumReleaseAgeExclude foo"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml keeps minimumReleaseAge 60, and its minimumReleaseAgeExclude lists foo then @thyi/*"
+              }
+            },
+            {
+              "scenario": "A project that already extends the preset",
+              "given": [
+                "A pnpm workspace whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.0 and whose pnpm-workspace.yaml holds both settings"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "nothing written: renovate.jsonc still extends v1.0.0, which Renovate updates"
+              }
+            },
+            {
+              "scenario": "A project with its own Renovate configuration",
+              "given": [
+                "A project whose renovate.json does not extend the preset, with a GitHub repository"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "error": "ExistingRenovateConfigurationError"
+              }
+            },
+            {
+              "scenario": "A Renovate configuration in package.json",
+              "given": [
+                "A project whose package.json holds a renovate key that does not extend the preset"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "error": "ExistingRenovateConfigurationError"
+              }
+            },
+            {
+              "scenario": "The project's GitHub repository has Dependabot pull requests",
+              "given": [
+                "A project whose origin is the GitHub repository acme/tool, where Dependabot opened pull requests 3 and 4"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "Dependabot's security updates turned off on acme/tool; pull requests 3 and 4 closed, each with the comment that Renovate opens them now, their branches deleted"
+              }
+            },
+            {
+              "scenario": "A Dependabot version-update file",
+              "given": ["A project with a GitHub repository that holds .github/dependabot.yml"],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "the answer names .github/dependabot.yml, kept for the owner to assess"
+              }
+            },
+            {
+              "scenario": "A project with no GitHub repository",
+              "given": ["A project whose git has no origin on GitHub"],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "the files written, and the answer says no GitHub repository was found, so nothing on GitHub changed"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "implementationOrder": [
+    {
+      "phase": 1,
+      "name": "The one-time setup",
+      "slices": ["renovate-config/renovate/set-up-project"]
+    }
+  ]
+}

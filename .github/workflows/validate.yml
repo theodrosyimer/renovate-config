@@ -34,3 +34,7 @@ jobs:
         run: pnpm exec renovate-config-validator --strict default.json
       - name: Validate own renovate.jsonc
         run: pnpm exec renovate-config-validator --strict renovate.jsonc
+      - name: Type check and test the setup command
+        run: pnpm check
+      - name: Build the setup command
+        run: pnpm build

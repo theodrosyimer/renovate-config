@@ -258,3 +258,21 @@ owner's merge in each project.
 
 **Reopens when.** A preset release breaks a project although its
 checks passed.
+
+## D-11 — The setup command writes its own release
+
+**Decision** (2026-12-10). `renovate-config setup` writes the preset
+at the release the command itself is, read from its own
+`package.json`'s `version`, never from the network. So
+`.release-it.json`'s npm plugin is on, with `publish: false`: each
+release bumps `package.json`'s version with its tag, which `npm: false`
+did not, and `package.json` starts at `1.0.1`, the latest tag.
+
+**Why.** A command and the preset it writes are then one release, and
+the setup works offline. With the npm plugin on, release-it reads the
+current version from `package.json` (`pnpm release:dry`: "Let's
+release @thyi/renovate-config (currently at 1.0.1)"), so it starts at
+the latest tag or the next release would be computed from `0.0.0`.
+
+**Reopens when.** The command is published (plan, step 8): the npm
+plugin then publishes too.

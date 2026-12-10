@@ -16,6 +16,31 @@ release (`v1.0.0` stands for the latest):
 }
 ```
 
+## The setup command
+
+One command sets a project up, once, from its root: it writes that
+file at its own release, adds the release age settings a pnpm
+project's `pnpm-workspace.yaml` needs (consumer setup, part 4), turns
+off Dependabot's security updates on the project's GitHub repository
+and closes Dependabot's pull requests, then prints the steps left by
+hand (parts 2 and 3). Its words are
+`src/renovate/contracts/command-line.ts`.
+
+```bash
+pnpm dlx @thyi/renovate-config setup
+```
+
+It is not published yet. Until it is, run it from this repository's
+clone, in the project's root:
+
+```bash
+node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup
+```
+
+It refuses, writing nothing, a project whose Renovate configuration
+does not extend the preset: assess that configuration first. Run
+again, it writes nothing it already wrote.
+
 ## What the preset does
 
 - `config:best-practices` — the Renovate maintainers' recommended
@@ -148,7 +173,8 @@ CI-specific gotchas:
 
 2. **Release gate** — `before:init` hook (above).
 3. **Pre-commit hook** — `.githooks/pre-commit` runs the formatting
-   check and both validator runs before a commit, so `validate` does
+   check, both validator runs, and the setup command's type check and
+   tests (`pnpm check`) before a commit, so `validate` does
    not fail on `main` and skip the release. A fresh `pnpm install`
    enables it (`prepare` sets `core.hooksPath`); in an existing clone,
    run `pnpm run prepare` once.
@@ -156,7 +182,8 @@ CI-specific gotchas:
    `--strict` on every push and PR, covering direct pushes to main and
    Renovate's own PRs. `--strict` fails on migrated/deprecated option
    names instead of warning — catching config-drift before it degrades
-   silently in consumers.
+   silently in consumers. It then type-checks and tests the setup
+   command (`pnpm check`) and builds it (`pnpm build`).
 5. The filename is passed **explicitly** in every place: the validator
    auto-detects standard config filenames only, and a preset's
    `default.json` is not one of them — without the argument it

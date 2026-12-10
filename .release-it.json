@@ -14,7 +14,10 @@
     "release": true,
     "releaseName": "v${version}"
   },
-  "npm": false,
+  "npm": {
+    "publish": false,
+    "skipChecks": true
+  },
   "plugins": {
     "@release-it/conventional-changelog": {
       "infile": "CHANGELOG.md",
