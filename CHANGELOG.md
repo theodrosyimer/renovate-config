@@ -1,0 +1,51 @@
+# Changelog
+
+## 1.0.0 (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+* [#v1](https://github.com/theodrosyimer/renovate-config/issues/v1) is no longer moved; extend an exact [#v](https://github.com/theodrosyimer/renovate-config/issues/v)X.Y.Z.
+
+* project initialization ([a0fde30](https://github.com/theodrosyimer/renovate-config/commit/a0fde30032a93b8a4a06d1173d2a2b16d6c9ebc8))
+* project initialization ([676d5f0](https://github.com/theodrosyimer/renovate-config/commit/676d5f02d0ffbc9654164e22a1e16106223e9df8))
+
+### ✨ Features
+
+* consumers pin an exact release, the floating major tag goes ([f78711b](https://github.com/theodrosyimer/renovate-config/commit/f78711bfe21912df0b0a06b43417eea4dbda22bb)), references [theodrosyimer/renovate-config#vX](https://github.com/theodrosyimer/renovate-config/issues/vX) [#v1](https://github.com/theodrosyimer/renovate-config/issues/v1)
+* **renovate:** automerge catalog entries, keep branches up to date ([64bd44f](https://github.com/theodrosyimer/renovate-config/commit/64bd44fabfc306b6ef72c4e7c6eed0751086cd7a))
+* **renovate:** automerge the weekly lock file maintenance ([777027c](https://github.com/theodrosyimer/renovate-config/commit/777027c4d202939ccade165b940bdc9052aa07b2))
+* **renovate:** own packages by an explicit list, not the whole scope ([4a61f7a](https://github.com/theodrosyimer/renovate-config/commit/4a61f7a806eca332caf2f4de55beef402e2e274a))
+* **renovate:** take three settings alchemy-setup proved ([15f5418](https://github.com/theodrosyimer/renovate-config/commit/15f5418c678f7eaec08b2cb986c7c97d287aae6d))
+* the preset's own releases arrive at once, automerged ([306cb8f](https://github.com/theodrosyimer/renovate-config/commit/306cb8f1397b4a2ea2cf8552731d80910bb41345))
+
+### 🐛 Bug Fixes
+
+* **renovate:** preview releases with release:dry ([2462483](https://github.com/theodrosyimer/renovate-config/commit/24624839188c00bb09f17eef84fbed4500bf8451))
+* run Node 24.24.0, so re2 installs and the validator checks regexes ([e199cc3](https://github.com/theodrosyimer/renovate-config/commit/e199cc32b98a24e34315fccac0115230414153e8))
+
+### 📚 Documentation
+
+* **plan:** alchemy-setup's own Renovate rules go to its plan ([ac335e9](https://github.com/theodrosyimer/renovate-config/commit/ac335e91d5406b0064acdf07e427d6e0b34d4e59))
+* **plan:** every project extends the preset, set up by one script ([559b662](https://github.com/theodrosyimer/renovate-config/commit/559b6627ccc47722e7c7dae0fab0a5629b07bd36))
+* **plan:** every project uses the preset, edec first ([06bdba3](https://github.com/theodrosyimer/renovate-config/commit/06bdba30eb124dfc05dcc9408f9945baac9a4c4d))
+* **plan:** exact preset versions, private preset verified, step 1 left to the owner ([71d0703](https://github.com/theodrosyimer/renovate-config/commit/71d070396dffafadfc5cf04aa23320a4f94ebc14)), references [#vX](https://github.com/theodrosyimer/renovate-config/issues/vX)
+* **plan:** lock file automerge moved to the preset, up-to-date branches open ([319c43d](https://github.com/theodrosyimer/renovate-config/commit/319c43d32f155e127f1f9303970bc624266cdfee))
+* **plan:** rulings of 2026-12-10, step 7 done, going public needs a history rewrite ([a4fd3a7](https://github.com/theodrosyimer/renovate-config/commit/a4fd3a7ed65713ce542ba2f691e9811766a2e08a))
+* **plan:** step 7 is the preset's gitIgnoredAuthors alone ([8a57dab](https://github.com/theodrosyimer/renovate-config/commit/8a57dab8e30c985448aac301a85cb8778711e4ad))
+* **plan:** step 7, contract references regenerated on Renovate's branches ([75ff826](https://github.com/theodrosyimer/renovate-config/commit/75ff826b972da2e207204d1bd57d58e94b5fc762))
+* **plan:** templates moved, v0.1.0 dropped, release matters go to release-it-config ([0fbd0bc](https://github.com/theodrosyimer/renovate-config/commit/0fbd0bc14fa2c9ab329793c4820524a5e828ea02))
+* **plan:** the contract reference's generator becomes @thyi/contract ([2cdf1c8](https://github.com/theodrosyimer/renovate-config/commit/2cdf1c879fc0970ebce59e502235bacc95a68852))
+* **plan:** the owner's tools are installed per project, kept current by Renovate ([243c703](https://github.com/theodrosyimer/renovate-config/commit/243c703706cb1a0ebe1b0d85bc4e31b51cb61bbb))
+* **plan:** the shared Renovate preset, its next steps ([2390efc](https://github.com/theodrosyimer/renovate-config/commit/2390efc79f535a8746ac0b04be19ee2555a5de97))
+* **plan:** the two rulings are in the preset, the repository is on GitHub ([485e9bf](https://github.com/theodrosyimer/renovate-config/commit/485e9bfe72c3867d84a7ce7229d7945766cdc7f2))
+* **plan:** what a project can do with this repository is its contract ([79a9e8b](https://github.com/theodrosyimer/renovate-config/commit/79a9e8b7df869946124443530bd1789d0a129012))
+
+### 💎 Style Changes
+
+* **plan:** format plan.md with oxfmt ([32eb86e](https://github.com/theodrosyimer/renovate-config/commit/32eb86e54b50dcb865d55cc2c89538c2f54b6d88))
+* **renovate:** keep the checklist's grep command on one line ([7560b26](https://github.com/theodrosyimer/renovate-config/commit/7560b26042686f1320dcbdaa1d945b4bf6a90d02))
+
+### ♻️ Code Refactoring
+
+* name the preset after its repository, renovate-setup ([15ea47d](https://github.com/theodrosyimer/renovate-config/commit/15ea47ded1309d95343e7b6129bf5bd72aa57a79))
+* the repository is renovate-config, the preset's name again ([d270220](https://github.com/theodrosyimer/renovate-config/commit/d270220d2521dc4ae2a0e9c001de5e9c86c74204))
