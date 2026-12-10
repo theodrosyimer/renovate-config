@@ -302,3 +302,22 @@ workflow as the package's trusted publisher.
 
 **Reopens when.** release-it-config's setup writes the release
 workflow and the release settings: this repository then takes them.
+
+## D-13 — Only what a project gets cuts a release; ends D-5's trade-off
+
+**Decision** (2026-12-10). `.release-it.json`'s commit types are
+release-it-config's (its `ead7217`): `feat`, `fix`, `perf` and
+`revert` bump; `docs`, `style` and `refactor` reach the changelog
+only; `chore`, `test`, `build` and `ci` are hidden. With D-12's
+workflow, which publishes only a release release-it cut (release-it-
+config's `bff16df`), a push of those alone cuts and publishes nothing.
+
+**Why.** The types carried `hidden: true`, which
+`conventional-changelog-conventionalcommits` 10.4.0 no longer reads, so
+every commit cut a release, `chore(deps)` included (release-it-config
+measured it with release-it 21.0.2). Under exact pins (D-9) each such
+release was one more pull request and CI run in every project, the
+cost D-5 accepted. Here, after the change, `pnpm release:dry` at
+`v1.3.1` answered "No new version to release".
+
+**Reopens when.** A change consumers need lands under a hidden type.
