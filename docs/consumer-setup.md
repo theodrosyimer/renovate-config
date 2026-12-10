@@ -8,9 +8,8 @@ packages are grouped by `config:recommended`).
 
 The setup command does parts 1 and 4, removes Dependabot's
 `.github/dependabot.yml`, turns off Dependabot's security updates on
-the project's GitHub repository and closes Dependabot's pull requests,
-then prints part 3, which stays by hand; part 2 needs nothing (README,
-"The setup command"):
+the project's GitHub repository and closes Dependabot's pull requests;
+parts 2 and 3 need nothing (README, "The setup command"):
 
 ```bash
 pnpm dlx @thyi/renovate-config setup
@@ -59,22 +58,23 @@ them (`gh search prs --owner theodrosyimer --author app/renovate`,
 The onboarding pull request's suggested configuration is not used:
 the setup command writes the project's configuration instead.
 
-## 3. Branch protection — required status checks (automerge gate)
+## 3. Merging — nothing to do
 
-Automerge is only as safe as the required checks. On the default
-branch, mark the CI jobs (lint + test) as **required** status checks.
-Without required checks, automerge means "merge broken things
-automatically".
-
-Also require branches to be **up to date** before merging. The preset
-keeps every Renovate branch up to date with `main`
-(`rebaseWhen: behind-base-branch`), so a pull request is merged only
-once it passed its checks against the current `main`. Each push to
-`main` then costs one more CI run per open Renovate pull request.
+Renovate merges its own pull requests (`platformAutomerge: false`),
+and only a branch whose every check run succeeded, was skipped or was
+neutral: any failure is red and anything pending yellow, and a branch
+with no check at all stays yellow, never merged (renovate 45.16.3,
+`lib/modules/platform/github/index.ts`, `getBranchStatus`). The preset
+rebases a branch that falls behind `main` before it merges it
+(`rebaseWhen: behind-base-branch`; `lib/workers/repository/update/branch/reuse.ts`),
+so it is tested against the current `main`. Required status checks and
+up-to-date branches would guard only merges by people: the setup sets
+neither (decision log D-14). A project's own branch protection stays.
 
 Lint running on Renovate branches is the smoke test for the exact
 failure mode of a config bump: a new rule breaking flat-config parsing
-or flooding errors keeps the PR open for review instead of merging.
+or flooding errors fails a check, and the pull request stays open for
+review instead of merging.
 
 ## 4. pnpm layer — REQUIRED, not optional
 

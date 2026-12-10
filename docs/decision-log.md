@@ -203,6 +203,10 @@ costs one more CI run per open Renovate pull request.
 project although its checks passed, or the extra CI runs become a
 real cost.
 
+**Superseded in part.** That every project's `main` requires
+up-to-date branches is superseded by D-14; `rebaseWhen:
+behind-base-branch` stays.
+
 ## D-9 — Consumers pin an exact release; no floating tag, supersedes D-2
 
 **Decision** (owner, 2026-12-10). A project extends one exact
@@ -321,3 +325,24 @@ cost D-5 accepted. Here, after the change, `pnpm release:dry` at
 `v1.3.1` answered "No new version to release".
 
 **Reopens when.** A change consumers need lands under a hidden type.
+
+## D-14 — No branch protection asked of a project; supersedes part of D-8
+
+**Decision** (owner, 2026-12-10). The setup leaves the owner nothing
+to do by hand: it no longer prints "mark the CI jobs as required
+status checks" nor "require branches to be up to date", and sets
+neither. A project's own branch protection stays as it is.
+
+**Why.** Both settings guard merges by people only. Renovate merges
+its own pull requests (`platformAutomerge: false`, D-6), and only a
+branch whose every check run succeeded, was skipped or was neutral:
+any failure is red, anything pending yellow, and a branch with no
+check at all stays yellow and is never merged (renovate 45.16.3,
+`lib/modules/platform/github/index.ts`, `getBranchStatus`). With
+`rebaseWhen: behind-base-branch` it rebases a branch that is behind
+its base instead of reusing it
+(`lib/workers/repository/update/branch/reuse.ts`), which runs its
+checks again before any merge.
+
+**Reopens when.** A Renovate pull request merges on a `main` that
+moved after its checks ran, and breaks it.

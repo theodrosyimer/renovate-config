@@ -23,7 +23,7 @@ file at its own release, adds the release age settings a pnpm
 project's `pnpm-workspace.yaml` needs (consumer setup, part 4), removes
 Dependabot's `.github/dependabot.yml`, turns off Dependabot's security
 updates on the project's GitHub repository and closes Dependabot's pull
-requests, then prints the steps left by hand (part 3). Its words are
+requests. Nothing is left to do by hand. Its words are
 `src/renovate/contracts/command-line.ts`.
 
 ```bash
@@ -56,7 +56,7 @@ again, it writes nothing it already wrote.
   rule (`@thyi/eslint-config`, `@thyi/oxc-config`, and this preset's
   own releases, `theodrosyimer/renovate-config`) — grouped into one
   PR, **no cooldown** (we published them), no schedule, automerged once
-  required checks pass. This is the "publish a config → consumers are
+  every check of the branch passed. This is the "publish a config → consumers are
   updated within one Renovate run" path. A package joins by adding its
   name to the list; a name acts only where a project declares the
   package and a registry serves it. A major still waits for approval
@@ -79,13 +79,13 @@ again, it writes nothing it already wrote.
   history, the commit signed by GitHub. Both from alchemy-setup
   (docs/decision-log.md D-6).
 - The weekly lock file maintenance (`config:best-practices`) is
-  automerged once required checks pass, as alchemy-setup's is
+  automerged once every check of its branch passed, as alchemy-setup's is
   (docs/decision-log.md D-7).
 - Every Renovate branch is kept up to date with its base
   (`rebaseWhen: behind-base-branch`), so it is tested against the
-  current `main` before it merges; every project's `main` requires
-  up-to-date branches (docs/consumer-setup.md part 3,
-  docs/decision-log.md D-8).
+  current `main` before it merges (docs/decision-log.md D-8), with no
+  branch protection asked of a project (docs/consumer-setup.md part 3,
+  D-14).
 
 ## Versioning
 

@@ -15,7 +15,7 @@
   "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
-      "description": "Own packages, listed one by one (a new one joins by adding its name here), this preset's own releases among them (theodrosyimer/renovate-config, in a project's extends): instant propagation — grouped, no cooldown (I published them), automerged once required checks pass. A name only acts where a project declares the package and a registry serves it",
+      "description": "Own packages, listed one by one (a new one joins by adding its name here), this preset's own releases among them (theodrosyimer/renovate-config, in a project's extends): instant propagation — grouped, no cooldown (I published them), automerged once every check of the branch passed. A name only acts where a project declares the package and a registry serves it",
       "matchPackageNames": [
         "@thyi/eslint-config",
         "@thyi/oxc-config",

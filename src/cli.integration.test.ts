@@ -9,7 +9,6 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { COMMAND_LINE } from "#/renovate/contracts/command-line";
 import {
   createPackageJsonFixture,
   createRenovateConfigurationFixture,
@@ -23,11 +22,6 @@ const CLI = resolve(import.meta.dirname, "cli.ts");
 const OWN_RELEASE = z
   .object({ version: z.string() })
   .parse(JSON.parse(readFileSync(resolve(import.meta.dirname, "../package.json"), "utf8"))).version;
-
-const BY_HAND = [
-  "What to do by hand:",
-  ...Object.values(COMMAND_LINE.byHand).map((step) => `- ${step}`),
-];
 
 const NO_GITHUB =
   "no GitHub repository: the project's origin is not on github.com, so nothing changed on GitHub";
@@ -60,10 +54,10 @@ afterEach(() => {
 });
 
 describe("the command line", () => {
-  it("exits with 0 when it sets the project up, writing the preset at its own release and printing what it did, then the steps by hand", () => {
+  it("exits with 0 when it sets the project up, writing the preset at its own release and printing what it did and nothing to do by hand", () => {
     expect(run({ "package.json": createPackageJsonFixture() }, ["setup"])).toEqual({
       status: 0,
-      stdout: toOutput(["wrote renovate.jsonc", NO_GITHUB, ...BY_HAND]),
+      stdout: toOutput(["wrote renovate.jsonc", NO_GITHUB]),
       stderr: "",
       renovateConfiguration: createRenovateConfigurationFixture(OWN_RELEASE),
     });
@@ -77,11 +71,7 @@ describe("the command line", () => {
 
     expect(run(files, ["setup"])).toMatchObject({
       status: 0,
-      stdout: toOutput([
-        "wrote nothing: the project already extends the preset",
-        NO_GITHUB,
-        ...BY_HAND,
-      ]),
+      stdout: toOutput(["wrote nothing: the project already extends the preset", NO_GITHUB]),
     });
   });
 

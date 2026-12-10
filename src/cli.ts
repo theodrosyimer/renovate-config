@@ -63,16 +63,9 @@ const run = (): Outcome => {
   const removed = answer.removed.map(
     (path) => `removed ${path}: Renovate makes the updates Dependabot made`,
   );
-  const byHand = Object.values(COMMAND_LINE.byHand).map((step) => `- ${step}`);
   return {
     code: 0,
-    lines: [
-      ...written,
-      ...removed,
-      ...describeGitHub(answer.gitHub),
-      "What to do by hand:",
-      ...byHand,
-    ],
+    lines: [...written, ...removed, ...describeGitHub(answer.gitHub)],
     stream: "stdout",
   };
 };

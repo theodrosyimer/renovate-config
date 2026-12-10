@@ -10,13 +10,13 @@ up to extend it, `renovate-config setup`. The clone on the Mac is
 `~/dev/projects/personal/renovate-setup`, the repository's name before 2026-12-10. The work still
 open is `plan.md`; what the last session left is `handoff.md`.
 
-| What                                                                      | Where                                                                            |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| What the preset does, how it is released and validated                    | [README.md](README.md)                                                           |
-| What a project does to use it, the steps left by hand included (part 3)   | [docs/consumer-setup.md](docs/consumer-setup.md)                                 |
-| Why the preset is as it is                                                | [docs/decision-log.md](docs/decision-log.md)                                     |
-| The setup command's blueprint: its scenarios                              | [src/renovate/prd.json](src/renovate/prd.json)                                   |
-| The setup command's words: its command, output, exit codes, steps by hand | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts) |
+| What                                                           | Where                                                                            |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| What the preset does, how it is released and validated         | [README.md](README.md)                                                           |
+| What a project does to use it, and why nothing is left by hand | [docs/consumer-setup.md](docs/consumer-setup.md)                                 |
+| Why the preset is as it is                                     | [docs/decision-log.md](docs/decision-log.md)                                     |
+| The setup command's blueprint: its scenarios                   | [src/renovate/prd.json](src/renovate/prd.json)                                   |
+| The setup command's words: its command, output, exit codes     | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts) |
 
 ## How the setup command is built
 
@@ -57,8 +57,7 @@ The owner's rulings, each dated:
   (2026-12-10).
 - **The setup leaves the owner nothing to do by hand** (2026-12-10): it removes Dependabot's
   version-update file, turns off Dependabot's security updates and closes its pull requests,
-  Renovate alone opening dependency pull requests. What it still prints by hand is `plan.md`'s
-  step 9.
+  Renovate alone opening dependency pull requests. It asks for no branch protection (D-14).
 - **A project extends one exact release**, `#vX.Y.Z`, always (D-9); this repository's own
   `renovate.jsonc` alone extends it with no tag. The preset's own releases arrive at once and
   merge by themselves (D-10) (2026-12-10).
