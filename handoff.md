@@ -7,53 +7,50 @@ status or order, the design or the owner's rulings, which are `plan.md`'s and `A
 
 ## Where things are
 
-- Nothing runs in the background. Commits wait for the owner's push, here and in alchemy-setup,
-  edec and release-it-config: a hook refuses an agent's `git push`, `git tag -d`,
-  `git branch -D` and `git update-ref`.
+- Nothing runs in the background. The owner's hook now lets an agent run `git push`; a push that
+  holds a `feat`, `fix`, `perf` or `revert` commit cuts a release, whose release commit CI adds to
+  `main` after it: fetch before the next commit.
 - The GitHub repository is `theodrosyimer/renovate-config`, public; the clone is
-  `~/dev/projects/personal/renovate-setup`. Its latest release is `v1.1.0`; the next push cuts
-  `v1.2.0`, the first whose workflow publishes to npm.
-- The setup command's blueprint is `src/renovate/prd.json`, its one slice `done`; `AGENTS.md`
-  says how the code is laid out and run.
-- `release-it-config` (`~/dev/projects/personal/release-it-config`, private) is worked in another
-  session too; its plan now carries the fixes this repository found (its commit `2f5c11a`).
+  `~/dev/projects/personal/renovate-setup`. The latest release is `v1.4.0`, on npm as
+  `@thyi/renovate-config`, published by the release workflow through its trusted publisher.
+- Thirteen projects extend the preset (`plan.md`, step 6). Renovate's onboarding pull request
+  ("Configure Renovate") was still open on 2026-12-10 in claude-code (#20), ty (#1),
+  claude-code-frontmatter (#11), eslint-config (#11), webcapt (#2) and oxc-config (#1), pushed
+  minutes before; it closed by itself in edec, better-date and alchemy-setup once Renovate ran.
 
 ## Waits on the owner
 
-- **The owner's npm sign-in** (`plan.md`, step 8): the session then publishes the first version
-  and adds the trusted publisher; until both, the release workflow's publish step fails after
-  the release is tagged.
-- **edec's Renovate onboarding pull request #159** ("Configure Renovate") is still open; whether
-  Renovate closes it once `renovate.jsonc` reaches edec's `main` is not measured.
+- **npm's `0.0.0-stage` stub**: removing it is
+  `npm unpublish @thyi/renovate-config@0.0.0-stage`, with the two-factor code.
 - **The design choices the owner has not ruled on**, made while building the command:
   - "extends the preset" is a Renovate configuration's text holding
     `github>theodrosyimer/renovate-config`, at any release, a comment included;
   - a project is a pnpm project when it holds `pnpm-lock.yaml` or `pnpm-workspace.yaml`, or its
-    `packageManager` names pnpm; any other project gets no pnpm settings;
+    `packageManager` names pnpm; such a project without `pnpm-workspace.yaml` gets one, holding
+    the two settings alone;
   - an existing `minimumReleaseAge` is kept, whatever its value;
   - a failing `gh` call throws, after the files are written; running the setup again repeats
     nothing it already did.
 
 ## Not proven
 
-- **The publish step** has never run: the template it is taken from publishes oxc-config and
-  eslint-config with pnpm 11; this repository runs pnpm 12.11.2.
-- **The published form** was built and run once from `dist/` in a scratch pnpm project, and
-  packed (`pnpm pack`: `dist/`, `package.json`, `README.md`); never installed from a registry.
+- **That every transitive vulnerability comes through a dependency Renovate updates**: measured
+  in this repository only (all 61 alerts through `renovate`, `release-it`,
+  `@release-it/conventional-changelog` or `oxfmt`), not in the other projects (claude-code
+  reported 612, claude-code-frontmatter 124).
 
 ## Measured facts a later step relies on
 
-- The `gh` calls ran from the command on alchemy-setup and edec (2026-12-10): security updates
-  turned off on both (read back on alchemy-setup: `enabled: false`), five Dependabot pull requests
-  closed on edec.
-- The command writes `"@thyi/*"` with double quotes (the `yaml` package's default); edec's
-  pre-commit formatter rewrote it with single quotes, so a project's own formatter may change the
-  line once.
-- release-it reads the current version from `package.json` once its npm plugin is on, and the
-  `v1.1.0` release bumped it (`5d961a7`): decision log, D-11.
+- `pnpm dlx @thyi/renovate-config@<version> setup` works from npm; right after a first publish,
+  npm served the version's metadata minutes before its tarball (404 in between).
+- A `git commit -- <paths>` failed in release-it-config, whose pre-commit hook runs
+  `pnpm install`, with `invalid object … for 'package.json'`; committing what is staged, without
+  paths, went through.
 
 ## What the environment needs
 
 - Node 26.15.0 (`.nvmrc`), pnpm 12.11.2 (`packageManager`); `pnpm run prepare` once in a clone
   installed before the hook existed, to enable `.githooks/pre-commit`.
-- A `gh` call made by the command needs to run outside Claude Code's sandbox, as every `gh` call.
+- The command's `gh` calls, and `pnpm dlx`, run outside Claude Code's sandbox.
+- npm's CLI reads the owner's sign-in from pnpm's file:
+  `npm_config_userconfig=$HOME/Library/Preferences/pnpm/auth.ini`.
