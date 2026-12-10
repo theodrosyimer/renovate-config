@@ -81,3 +81,10 @@ The owner's rulings, each dated:
   scenario, no `verify` round, no TDD (2026-12-10).
 - **The preset will list in `gitIgnoredAuthors`** the App whose commits regenerate contract
   references on Renovate's branches (2026-12-10; `plan.md`, step 7).
+- **A transitive dependency's vulnerability waits for Renovate** (2026-12-10): Dependabot's
+  security updates stay off. Renovate fixes it by updating the direct dependency that brings it:
+  here every one of the 61 open alerts comes through `renovate`, `release-it`,
+  `@release-it/conventional-changelog` or `oxfmt` (`pnpm audit --json`, paths), each with an
+  update waiting in the Dependency Dashboard. A lock file refreshed alone fixes none of them: a
+  scratch copy with `pnpm-lock.yaml` deleted and installed again audited the same 90 findings
+  (low 7, moderate 37, high 43, critical 3), those parents pinning their dependencies exactly.

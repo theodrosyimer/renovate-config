@@ -97,12 +97,3 @@ rebased or updated.
 
 1. **What the record holds, for `@thyi/contract` to render**: the command line and the preset's
    promises (each package rule's `description`).
-2. **Vulnerabilities of transitive dependencies**: with Dependabot's security updates off,
-   nothing opens a pull request for one. Renovate 45 removed its only option for them,
-   `transitiveRemediation` (`removedProperties`, `lib/config/migrations/migrations-service.ts`,
-   45.16.3), and its vulnerability alerts update a dependency the project declares. Here all 61
-   open alerts are transitive development dependencies (`tar` 19, `undici` 23, `cross-spawn` 3
-   among them; `gh api …/dependabot/alerts`, 2026-12-10), and the Dependency Dashboard lists no
-   fix for them. What reaches them is the weekly lock file maintenance, within the ranges their
-   parents allow, or an `overrides` entry by hand. Before Renovate alone, Dependabot opened them
-   (#2 to #5 here).
