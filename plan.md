@@ -55,7 +55,7 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 2. Step 5: the rebuilt history force-pushed, which releases `v1.0.0`, then public.
 3. Step 4: the setup script.
 4. Step 6: every project uses it; alchemy-setup right after the release.
-5. Step 7: the contract references regenerated on Renovate's branches, once `@thyi/contract` is
+5. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
    released.
 
 ## The steps
@@ -66,7 +66,7 @@ repository's `AGENTS.md` routes to that page, and the script prints those steps 
 | 4   | **The setup script**, the only entry, with its recorded contract and its contract reference | not started                                               |
 | 5   | **Released**: public, the first `v1.0.0`, and Renovate able to read the preset              | private; the rebuilt history waits on the owner's push    |
 | 6   | **Every project uses it**: alchemy-setup, edec, then each of the owner's projects           | waits on steps 4 and 5                                    |
-| 7   | **The contract references regenerated on Renovate's branches**, by a workflow               | waits on step 4 and on `@thyi/contract`'s release         |
+| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                       |
 
 ## Step 1 in detail
 
@@ -112,29 +112,13 @@ Every project extends the preset (owner, 2026-12-09), each set up by the script:
 
 ## Step 7 in detail
 
-A project that uses `@thyi/contract` writes its contract references in its pre-commit hook, which
-a Renovate branch never runs. An update of the tool that changes the pages it writes would then
-fail `contract check` in CI, and the automerge would stop. Renovate cannot run the generator
-itself: "Post-upgrade tasks are blocked by default … In Mend-hosted Renovate apps, commands remain
-blocked by default, but depending on your plan, you have more control over this"
-(docs.renovatebot.com/configuration-options, `postUpgradeTasks`), and only a paying Mend customer
-sets `RENOVATE_ALLOWED_COMMANDS` (docs.renovatebot.com/mend-hosted/faq). So a workflow does it
-(owner, 2026-12-10):
-
-- **On a Renovate pull request**, it runs `pnpm exec contract generate`; when a page changed, it
-  commits the pages and pushes them to the branch. `@thyi/contract` needs nothing more than
-  `contract generate` writing the pages and exiting 0 (`~/dev/projects/oss/contract/plan.md`).
-- **It pushes with a GitHub App's token, never `GITHUB_TOKEN`**: a push made with `GITHUB_TOKEN`
-  starts no new workflow run, so the checks would never report on the new commit and the
-  automerge would wait forever.
-- **The preset lists the App's email in `gitIgnoredAuthors`**: otherwise "Renovate will treat any
-  PR as modified if another Git author has added to the branch … Renovate will not perform any
-  further commits" (docs.renovatebot.com/configuration-options, `gitIgnoredAuthors`), and the
-  branch is no longer rebased or updated.
-- **Open: which setup script writes the workflow into a project**, this repository's or
-  `@thyi/contract`'s. Creating the GitHub App and giving a project its secrets is done by hand,
-  written in `docs/consumer-setup.md`.
-- **Not checked**: whether the App's commit passes a rule that requires signed commits on `main`.
+`@thyi/contract`'s setup script writes, into each project that uses it, a workflow that pushes
+the regenerated contract references onto a Renovate branch with a GitHub App's commit
+(`~/dev/projects/oss/contract/plan.md`). The preset's part: it lists that App's email in
+`gitIgnoredAuthors` (owner, 2026-12-10). Otherwise "Renovate will treat any PR as modified if
+another Git author has added to the branch … Renovate will not perform any further commits"
+(docs.renovatebot.com/configuration-options, `gitIgnoredAuthors`), and the branch is no longer
+rebased or updated.
 
 ## Open before it is written
 
@@ -181,5 +165,5 @@ sets `RENOVATE_ALLOWED_COMMANDS` (docs.renovatebot.com/mend-hosted/faq). So a wo
   release CI cut on the old history, its tags and the Dependabot branches go (2026-12-10).
 - Release matters use `release-it-config`'s setup, extracted from the templates repository
   (2026-12-10).
-- A workflow regenerates the contract references on Renovate's branches, since the Mend-hosted
-  app runs no post-upgrade command (2026-12-10).
+- The preset lists in `gitIgnoredAuthors` the App whose commits regenerate the contract
+  references on Renovate's branches; the workflow is `@thyi/contract`'s (2026-12-10).
