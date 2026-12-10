@@ -130,7 +130,9 @@ CI-specific gotchas:
    this repo's entire meaningful file set — JSON, JSONC, YAML,
    Markdown — verified including that its JSONC output (trailing
    commas) parses clean through the strict validator. `oxlint` is
-   deliberately absent: there is no JS/TS here to lint.
+   deliberately absent: there is no JS/TS here to lint. `CHANGELOG.md`
+   is ignored (`.oxfmtrc.json`): release-it writes it in CI, in a format
+   oxfmt changes, so checking it failed `validate` after every release.
 
    Shared-config migration (pending): `.oxfmtrc.json` has **no
    `extends`** (verified against oxfmt 0.64.0's
