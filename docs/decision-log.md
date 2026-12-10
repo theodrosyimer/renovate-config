@@ -57,7 +57,7 @@ recurring annoyance across many clones.
 **Superseded.** Consumers pin an exact release instead (owner,
 2026-12-10), so nothing reads a floating tag: D-9 removes it.
 
-## D-3 — release-it 21 here, despite 19 elsewhere
+## D-3 — release-it 21 here, despite 19 elsewhere — **superseded by D-15**
 
 **Decision.** This repo pins `release-it 21.0.2` +
 `@release-it/conventional-changelog 12.0.0` (registry-verified:
@@ -281,7 +281,7 @@ the latest tag or the next release would be computed from `0.0.0`.
 **Reopens when.** The command is published (plan, step 8): the npm
 plugin then publishes too.
 
-## D-12 — The release workflow publishes the setup command
+## D-12 — The release workflow publishes the setup command — **release workflow superseded by D-15**
 
 **Decision** (owner, 2026-12-10). `@thyi/renovate-config` is an npm
 package, released with release-it-config's settings for one
@@ -346,3 +346,40 @@ checks again before any merge.
 
 **Reopens when.** A Renovate pull request merges on a `main` that
 moved after its checks ran, and breaks it.
+
+## D-15 — The release is release-it-config's setup; supersedes D-3 and D-12's workflow
+
+**Decision** (owner, 2026-12-10). This repository is set up by
+`pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm`, as
+D-12 said it would be once that setup wrote the release workflow:
+
+- `.release-it.json` extends `./node_modules/@thyi/release-it-config`;
+  its first `before:init` hook stops a release whose shared
+  configuration is not installed, and `renovate-config-validator`
+  stays the second. Every other setting it held equals the shared
+  configuration's (`jq -S` of both, `.hooks` and `.git.tagName` left
+  out: identical), so the release does not change.
+- `git.tagName` goes: release-it writes the next tag in the latest
+  tag's form, `v${version}` after `v1.4.0` (release-it 21.0.2,
+  `lib/plugin/GitBase.js`, `tagTemplate`).
+- `release.yml` is the setup's: the template with the format check
+  (`pnpm oxfmt --check`) before the build, the rest unchanged.
+- `package.json` takes the setup's pins, release-it 21.1.3 and
+  `@release-it/conventional-changelog` 12.0.2, with
+  `@thyi/release-it-config` 1.0.1, which Renovate keeps current, and
+  the script `release:first-publish`.
+- `pnpm-workspace.yaml` excludes `@thyi/*` from pnpm's release age:
+  `pnpm install` (pnpm 12.11.2) refused nothing, but wrote
+  `'@thyi/release-it-config@1.0.1'` there itself, a version minutes
+  old; the scope is what docs/consumer-setup.md, part 4, asks of
+  every pnpm project. pnpm's default `minimumReleaseAge`, not
+  written out, stays non-strict.
+
+`pnpm release:dry` then answered "No new version to release" over the
+four `docs` commits since `v1.4.0`.
+
+**Why.** release-it-config is the source of truth of every project's
+release configuration and release workflow (AGENTS.md).
+
+**Reopens when.** This repository needs a release setting the shared
+configuration does not give.

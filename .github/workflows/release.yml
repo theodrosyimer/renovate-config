@@ -65,6 +65,16 @@ jobs:
       - name: Install dependencies
         run: pnpm ci
 
+      # ✅ Oxc re-verification at the RELEASE commit. The CI run that
+      # triggered this workflow validated `workflow_run.head_sha`, but this
+      # checkout is main's CURRENT HEAD — commits may have landed in between.
+      # Re-running the (fast) oxc gates closes that race before publishing.
+      # Standalone-package ordering: lint before build — type-aware linting
+      # resolves types from source + node_modules, not from this package's
+      # own dist/.
+      - name: Check formatting (oxfmt)
+        run: pnpm oxfmt --check
+
       - name: Build Package
         run: pnpm build
 

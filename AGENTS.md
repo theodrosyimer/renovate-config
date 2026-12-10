@@ -73,9 +73,9 @@ The owner's rulings, each dated:
 - **The repository is public**, named `renovate-config` (2026-12-10).
 - **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=24.14.1`.
 - **Release matters use `release-it-config`'s setup**, the source of truth of every project's
-  release configuration and release workflow; the workflow is never written anew. Until its setup
-  script exists, `release.yml` is the owner's npm-registry template it starts from (2026-12-10;
-  D-12).
+  release configuration and release workflow; the workflow is never written anew. This repository
+  is set up by it, `pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm` (2026-12-10;
+  docs/decision-log.md D-15).
 - **The Mend Renovate app is installed on every repository** of the account: a project needs no
   step for it (2026-12-10).
 - **The setup command is built as `@thyi/contract` is**: a `prd.json` blueprint, one test per

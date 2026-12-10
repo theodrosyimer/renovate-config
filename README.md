@@ -110,8 +110,8 @@ would be a `chore` push to `main`, which cuts another release
 
 Releases run in CI, never locally: every push to `main` runs
 `validate`; on success, `release.yml` fires automatically
-(`workflow_run` chain — the owner's npm-registry release template,
-docs/decision-log.md D-12). Re-running a
+(`workflow_run` chain — written by release-it-config's setup,
+docs/decision-log.md D-15). Re-running a
 release = re-run the workflow run from the Actions UI. Locally, only
 the dry run is ever used:
 
