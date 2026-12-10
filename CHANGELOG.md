@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0](https://github.com/theodrosyimer/renovate-config/compare/v1.0.1...v1.1.0) (2026-12-10)
+
+### ✨ Features
+
+* renovate-config setup, the one command that sets a project up ([423d9d0](https://github.com/theodrosyimer/renovate-config/commit/423d9d0649d689323a3f200ff23ab8d06ded0527))
+
+### 📚 Documentation
+
+* **plan:** the setup command is built; its contract, publication and projects remain ([04a7f11](https://github.com/theodrosyimer/renovate-config/commit/04a7f11171d8f9eef2349373b05eb514b596c03a))
+
 ## [1.0.1](https://github.com/theodrosyimer/renovate-config/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 ### 🐛 Bug Fixes
