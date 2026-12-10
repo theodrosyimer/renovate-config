@@ -7,6 +7,7 @@
   "scripts": {
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
+    "prepare": "git config core.hooksPath .githooks",
     "release": "release-it",
     "release:dry": "release-it --dry-run",
     "validate": "renovate-config-validator --strict default.json"

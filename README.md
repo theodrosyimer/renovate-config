@@ -145,12 +145,17 @@ CI-specific gotchas:
    is not on the registry yet (404 verified).
 
 2. **Release gate** — `before:init` hook (above).
-3. **CI** — `.github/workflows/validate.yml` runs the validator with
+3. **Pre-commit hook** — `.githooks/pre-commit` runs the formatting
+   check and both validator runs before a commit, so `validate` does
+   not fail on `main` and skip the release. A fresh `pnpm install`
+   enables it (`prepare` sets `core.hooksPath`); in an existing clone,
+   run `pnpm run prepare` once.
+4. **CI** — `.github/workflows/validate.yml` runs the validator with
    `--strict` on every push and PR, covering direct pushes to main and
    Renovate's own PRs. `--strict` fails on migrated/deprecated option
    names instead of warning — catching config-drift before it degrades
    silently in consumers.
-4. The filename is passed **explicitly** in both places: the validator
+5. The filename is passed **explicitly** in every place: the validator
    auto-detects standard config filenames only, and a preset's
    `default.json` is not one of them — without the argument it
    validates nothing and exits green.
