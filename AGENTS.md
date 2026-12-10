@@ -1,5 +1,9 @@
 # renovate-config — agent notes
 
+This file MUST contain what is always true in this repository — every ruling the code and the
+work follow, and how to do what every session does — and it MUST NOT contain the work not done
+yet (`plan.md`'s), what a session leaves for the next (`handoff.md`'s), or history.
+
 `@thyi/renovate-config`: the owner's shared Renovate preset (`default.json`), read by every
 project from `github>theodrosyimer/renovate-config#vX.Y.Z`, and the one command that sets a project
 up to extend it, `renovate-config setup`. The clone on the Mac is
@@ -36,3 +40,40 @@ From the repository's root: `pnpm install`, `pnpm check` (types, then tests), `p
 from source in the project, never here:
 `node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup`. The
 pre-commit hook runs the format check, both validator runs and `pnpm check`.
+
+## Always true
+
+The owner's rulings, each dated:
+
+- **Two repositories**: the preset and its setup here, the npm registry in `verdaccio-setup`
+  (2026-12-09).
+- **Every project extends the preset**, edec and alchemy-setup included; a project's own copy of
+  the configuration lasts a short time only (2026-12-09). A project's own rules stay after the
+  preset in its configuration; nothing of a project's Renovate configuration is removed before it
+  is assessed against the preset (2026-12-09).
+- **One command is the only entry** a project uses, `pnpm dlx @thyi/renovate-config setup`, a
+  published npm package's command (2026-12-10); what a project can do with it, never how it
+  works, is its contract (2026-12-09), recorded with `@thyi/contract` once that tool is published
+  (2026-12-10).
+- **The setup leaves the owner nothing to do by hand** (2026-12-10): it removes Dependabot's
+  version-update file, turns off Dependabot's security updates and closes its pull requests,
+  Renovate alone opening dependency pull requests. What it still prints by hand is `plan.md`'s
+  step 9.
+- **A project extends one exact release**, `#vX.Y.Z`, always (D-9); this repository's own
+  `renovate.jsonc` alone extends it with no tag. The preset's own releases arrive at once and
+  merge by themselves (D-10) (2026-12-10).
+- **The preset's own packages are an explicit list**, not the whole `@thyi` scope; any package
+  may join it (2026-12-09). The owner's tools (`@thyi/glossary`, `@thyi/note-copies`,
+  `@thyi/contract`) are development dependencies of each project, never installed globally, each
+  joining the list once published to npm and to the owner's Verdaccio, the server's being the one
+  Renovate and GitHub's runners reach (2026-12-09, 2026-12-10).
+- **The preset automerges** the patch and minor updates of every pnpm catalog entry, runtime
+  packages included, and keeps Renovate's branches up to date (D-8, 2026-12-09).
+- **The repository is public**, named `renovate-config` (2026-12-10).
+- **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=24.14.1`.
+- **Release matters use `release-it-config`'s setup**, and the release workflow is the owner's
+  template, never one written anew (2026-12-10; D-12).
+- **The setup command is built as `@thyi/contract` is**: a `prd.json` blueprint, one test per
+  scenario, no `verify` round, no TDD (2026-12-10).
+- **The preset will list in `gitIgnoredAuthors`** the App whose commits regenerate contract
+  references on Renovate's branches (2026-12-10; `plan.md`, step 7).

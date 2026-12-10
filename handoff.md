@@ -3,53 +3,54 @@
 This file MUST contain only the facts the next session needs — what is uncommitted or running,
 where things are, what waits on the owner, what is not proven, a measured fact a later step relies
 on, what the environment needs — and it MUST NOT contain history, the goal, the steps, their
-status or order, the design or the owner's rulings, which are `plan.md`'s.
+status or order, the design or the owner's rulings, which are `plan.md`'s and `AGENTS.md`'s.
 
 ## Where things are
 
-- Nothing runs in the background. Commits wait for the owner's push: a hook refuses an agent's
-  `git push`, `git tag -d`, `git branch -D` and `git update-ref`.
+- Nothing runs in the background. Commits wait for the owner's push, here and in alchemy-setup,
+  edec and release-it-config: a hook refuses an agent's `git push`, `git tag -d`,
+  `git branch -D` and `git update-ref`.
 - The GitHub repository is `theodrosyimer/renovate-config`, public; the clone is
-  `~/dev/projects/personal/renovate-setup`. Its latest release is `v1.0.1`.
+  `~/dev/projects/personal/renovate-setup`. Its latest release is `v1.1.0`; the next push cuts
+  `v1.2.0`, the first whose workflow publishes to npm.
 - The setup command's blueprint is `src/renovate/prd.json`, its one slice `done`; `AGENTS.md`
   says how the code is laid out and run.
 - `release-it-config` (`~/dev/projects/personal/release-it-config`, private) is worked in another
-  session; this repository's release matters wait on it.
+  session too; its plan now carries the fixes this repository found (its commit `2f5c11a`).
 
 ## Waits on the owner
 
+- **The first npm publish and the trusted publisher** (`plan.md`, step 8): until both, the release
+  workflow's publish step fails after the release is tagged.
 - **The design choices the owner has not ruled on**, made while building the command:
-  - a Renovate configuration that does not extend the preset is refused, writing nothing;
-    "extends the preset" is its text holding `github>theodrosyimer/renovate-config`, at any
-    release, a comment included;
+  - "extends the preset" is a Renovate configuration's text holding
+    `github>theodrosyimer/renovate-config`, at any release, a comment included;
   - a project is a pnpm project when it holds `pnpm-lock.yaml` or `pnpm-workspace.yaml`, or its
     `packageManager` names pnpm; any other project gets no pnpm settings;
   - an existing `minimumReleaseAge` is kept, whatever its value;
-  - the written `renovate.jsonc` has a trailing comma, as `docs/consumer-setup.md`'s example;
-  - a failing `gh` call throws, with no message of the command's own, after the files are
-    written; running the setup again repeats nothing it already did;
-  - `engines.node` is `>=24.14.1`, as `@thyi/contract`'s, for the published command; `.nvmrc`
-    stays 26.15.0.
-- **alchemy-setup's `renovate.json`**: the command refuses it until the owner rules what it keeps
-  (alchemy-setup's plan, step 8).
+  - a failing `gh` call throws, after the files are written; running the setup again repeats
+    nothing it already did.
 
 ## Not proven
 
-- **The `gh` calls have never run from the command**. Each matches a call run by hand on
-  2026-12-10: the security updates turned off here with `gh api -X DELETE`, pull requests 7 and 8
-  closed here with `gh pr close`, and the author filter's form, which on the templates repository
-  listed its one Renovate pull request (`gh pr list --author app/renovate`: `1`). No open
-  Dependabot pull request was there to list.
-- **The published form** was built and run once from `dist/` in a scratch pnpm project
-  (`node dist/cli.js setup`, exit 0, both files written); never installed from a registry.
+- **The publish step** has never run: the template it is taken from publishes oxc-config and
+  eslint-config with pnpm 11; this repository runs pnpm 12.11.2.
+- **The published form** was built and run once from `dist/` in a scratch pnpm project, and
+  packed (`pnpm pack`: `dist/`, `package.json`, `README.md`); never installed from a registry.
 
 ## Measured facts a later step relies on
 
-- release-it reads the current version from `package.json` once its npm plugin is on
-  (`pnpm release:dry`, 2026-12-10: "currently at 1.0.1"), which is why `package.json` holds the
-  latest tag (decision log, D-11).
+- The `gh` calls ran from the command on alchemy-setup and edec (2026-12-10): security updates
+  turned off on both (read back on alchemy-setup: `enabled: false`), five Dependabot pull requests
+  closed on edec.
+- The command writes `"@thyi/*"` with double quotes (the `yaml` package's default); edec's
+  pre-commit formatter rewrote it with single quotes, so a project's own formatter may change the
+  line once.
+- release-it reads the current version from `package.json` once its npm plugin is on, and the
+  `v1.1.0` release bumped it (`5d961a7`): decision log, D-11.
 
 ## What the environment needs
 
 - Node 26.15.0 (`.nvmrc`), pnpm 12.11.2 (`packageManager`); `pnpm run prepare` once in a clone
   installed before the hook existed, to enable `.githooks/pre-commit`.
+- A `gh` call made by the command needs to run outside Claude Code's sandbox, as every `gh` call.
