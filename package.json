@@ -1,8 +1,11 @@
 {
   "name": "@thyi/renovate-config",
   "version": "1.1.0",
-  "private": true,
   "description": "The owner's shared Renovate preset, read from github>theodrosyimer/renovate-config#vX.Y.Z, and the one-time setup that makes a project extend it: pnpm dlx @thyi/renovate-config setup.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theodrosyimer/renovate-config.git"
+  },
   "bin": {
     "renovate-config": "./dist/cli.js"
   },
@@ -22,6 +25,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
   },
   "scripts": {
     "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",

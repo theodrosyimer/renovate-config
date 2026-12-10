@@ -276,3 +276,29 @@ the latest tag or the next release would be computed from `0.0.0`.
 
 **Reopens when.** The command is published (plan, step 8): the npm
 plugin then publishes too.
+
+## D-12 — The release workflow publishes the setup command
+
+**Decision** (owner, 2026-12-10). `@thyi/renovate-config` is an npm
+package, released with release-it-config's settings for one
+(`docs/settings-by-kind-of-project.md` there): release-it bumps
+`package.json`, tags and creates the GitHub release with
+`npm.publish: false`, and `release.yml` then builds and runs
+`pnpm publish --access public` through OIDC trusted publishing.
+`release.yml` is the owner's template, templates
+`dev-config/github/.github/workflows/npm-registry/pnpm11+/release.yml`,
+with two changes only: it runs after this repository's `validate`
+workflow, and its three actions are pinned to the digests
+`validate.yml` already uses. D-11's npm plugin stays as it is: it
+bumps, the workflow publishes. `npm.skipChecks` goes: with
+`publish: false` the plugin returns before it reads it (release-it
+21.0.2, `lib/plugin/npm/npm.js`, as release-it-config measured).
+
+**The first version.** npm cannot set a trusted publisher for a
+package that does not exist yet (npm/cli#8544, quoted in oxc-config's
+release workflow), so the workflow's publish step fails until the
+owner publishes the first version by hand from its tag and adds the
+workflow as the package's trusted publisher.
+
+**Reopens when.** release-it-config's setup writes the release
+workflow and the release settings: this repository then takes them.

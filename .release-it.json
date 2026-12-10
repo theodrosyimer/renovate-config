@@ -15,8 +15,7 @@
     "releaseName": "v${version}"
   },
   "npm": {
-    "publish": false,
-    "skipChecks": true
+    "publish": false
   },
   "plugins": {
     "@release-it/conventional-changelog": {

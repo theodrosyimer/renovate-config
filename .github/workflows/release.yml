@@ -1,66 +1,86 @@
-# Releases run HERE, never locally — chained off green CI on main,
-# matching the release flow of the other repos, MINUS the npm surface:
-# this repo publishes nothing, so there is no id-token/OIDC, no
-# registry-url, no npm-CLI version gate, no publish step.
-name: Release
+name: Release and Publish
+
 on:
   workflow_run:
     workflows: ["validate"]
     types: [completed]
     branches:
       - main
+
 concurrency:
-  # Serializes releases, so two runs never compute and tag the same
-  # version.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
+
 jobs:
-  release:
+  release-and-publish:
     runs-on: ubuntu-latest
     if: github.event.workflow_run.conclusion == 'success'
+
+    # ✅ Only required permissions for trusted publishing
     permissions:
-      contents: write # Git operations, create releases — the entire surface here
+      contents: write # Git operations, create releases
+      id-token: write # OIDC for trusted publishing
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # conventional-changelog derives the bump from all commits
-          # since the last tag — a shallow clone breaks it silently.
           fetch-depth: 0
-          # ❌ checkout@v6+ no longer persists the token by default.
-          # release-it's commit/tag/push needs it. Security trade-off accepted and
-          # reviewed periodically — same caveat as the other repos.
+          # ❌ actions/checkout@v6 changes the behaviour of how the token is stored. Now i need tp set it to true to use the GITHUB_TOKEN for git operations, which is security risk... Need to check this reguarly to see if it is still needed in the future.
           persist-credentials: true
       - name: Set Git User
         run: |
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor }}@users.noreply.github.com"
+
       - name: Install pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
       - name: Install Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
+          # ✅ Use Node.js 22.18.0 or greater for guaranteed NPM 11.5.1+ compatibility
+          # node-version: '22.18.0' # Latest LTS
+          node-version-file: .nvmrc # Use the .nvmrc file to set the Node.js version greater than or equal to 22.18.0
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Upgrade to Latest NPM CLI
+        run: npm install -g npm@latest
+
+      - name: Verify NPM CLI for Trusted Publishing
+        run: |
+          npm_version=$(npm --version)
+          echo "NPM CLI version: $npm_version"
+
+          # Verify trusted publishing support
+          [ "$(printf '%s\n' '11.5.1' "$npm_version" | sort -V | head -n1)" = "11.5.1" ] && {
+            echo "✅ NPM CLI $npm_version supports trusted publishing"
+          } || {
+            echo "❌ Installation of latest NPM failed or version insufficient for trusted publishing"
+            echo "❌ Current version: $npm_version (required: 11.5.1+)"
+            echo "❌ Try manually upgrading: npm install -g npm@latest"
+            exit 1
+          }
+
       - name: Install dependencies
         run: pnpm ci
-      # ✅ Re-verification at the RELEASE commit. The validate run that
-      # triggered this workflow validated `workflow_run.head_sha`, but
-      # this checkout is main's CURRENT HEAD — commits may have landed
-      # in between. The release-it `before:init` hook re-runs
-      # `renovate-config-validator --strict default.json` at this HEAD,
-      # closing that race before anything is tagged (the preset-repo
-      # equivalent of the oxc re-gate in the package repos).
+
+      - name: Build Package
+        run: pnpm build
+
       - name: Verify dependency integrity
-        # [VERIFIED pnpm 12.11.2] Native pnpm subcommand — verifies
-        # ECDSA registry signatures for installed packages via the
-        # registry's /-/npm/v1/keys (proven 2026-10-11 in a scratch copy
-        # after `pnpm ci`: "772 packages have verified registry
-        # signatures"; first proven on pnpm 11.22.0). Unlike
-        # `npm audit signatures`, needs no npm CLI and no Sigstore
-        # TUF CDN access.
         run: pnpm audit signatures
-      - name: Release
+
+      - name: Release and Publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm release --ci
+
+      - name: Publish
+        run: pnpm publish --access public
+
+      - name: Verify Provenance
+        run: |
+          PACKAGE_NAME=$(node -p "require('./package.json').name")
+          echo "✅ Package published with automatic provenance"
+          echo "🔍 Verify at: https://npmjs.com/package/$PACKAGE_NAME"

@@ -30,7 +30,7 @@ requests, then prints the steps left by hand (parts 2 and 3). Its words are
 pnpm dlx @thyi/renovate-config setup
 ```
 
-It is not published yet. Until it is, run it from this repository's
+Until its first version is on npm, run it from this repository's
 clone, in the project's root:
 
 ```bash
@@ -110,8 +110,8 @@ would be a `chore` push to `main`, which cuts another release
 
 Releases run in CI, never locally: every push to `main` runs
 `validate`; on success, `release.yml` fires automatically
-(`workflow_run` chain — same shape as the package repos' pipeline,
-minus all npm/OIDC steps since nothing publishes here). Re-running a
+(`workflow_run` chain — the owner's npm-registry release template,
+docs/decision-log.md D-12). Re-running a
 release = re-run the workflow run from the Actions UI. Locally, only
 the dry run is ever used:
 
@@ -131,8 +131,13 @@ What a CI release does:
    a broken preset cannot be _released_.
 2. release-it bumps (from conventional commits — `fetch-depth: 0` in
    the workflow because a shallow clone silently breaks the bump
-   computation), writes `CHANGELOG.md`, commits, tags `v${version}`,
-   pushes, creates the GitHub release via `GITHUB_TOKEN`.
+   computation) `package.json`'s version, writes `CHANGELOG.md`,
+   commits, tags `v${version}`, pushes, creates the GitHub release via
+   `GITHUB_TOKEN`.
+3. The workflow builds the setup command and publishes it to npm with
+   `pnpm publish --access public`, through OIDC trusted publishing.
+   The first version is published by hand from its tag: npm cannot
+   trust a workflow for a package that does not exist yet.
 
 CI-specific gotchas:
 
