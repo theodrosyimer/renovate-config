@@ -23,22 +23,22 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 
 ## Next
 
-1. Step 8: the trusted publisher confirmed by the next release.
-2. Step 9: nothing left by hand after the setup.
-3. Step 6: each of the owner's other projects, as it is next worked on.
+1. Step 9: nothing left by hand after the setup.
+2. Step 6: each of the owner's other projects, as it is next worked on.
+3. Step 8: the owner's Verdaccio, once its server exists.
 4. Step 4: the command's contract recorded, once `@thyi/contract` is published.
 5. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
    released.
 
 ## The steps
 
-| #   | Step                                                                                           | Status                                                              |
-| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 4   | **The setup command's contract**, recorded, and its contract reference generated               | waits on `@thyi/contract`                                           |
-| 6   | **Every project uses it**                                                                      | alchemy-setup and edec set up (2026-12-10); the others as worked on |
-| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                                 |
-| 8   | **The setup command on npm**, then on the owner's Verdaccio                                    | 1.3.0 on npm; the trust to confirm                                  |
-| 9   | **Nothing left by hand**: the setup's two printed steps go                                     | not started                                                         |
+| #   | Step                                                                                           | Status                                                               |
+| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 4   | **The setup command's contract**, recorded, and its contract reference generated               | waits on `@thyi/contract`                                            |
+| 6   | **Every project uses it**                                                                      | alchemy-setup and edec set up (2026-12-10); the others as worked on  |
+| 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                                  |
+| 8   | **The setup command on npm**, then on the owner's Verdaccio                                    | on npm, the workflow publishing (1.3.1); Verdaccio waits on a server |
+| 9   | **Nothing left by hand**: the setup's two printed steps go                                     | not started                                                          |
 
 ## Step 4 in detail
 
@@ -50,8 +50,8 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 
 ## Step 8 in detail
 
-1.3.0 is on npm, published by hand by the owner, and the owner set `release.yml` as its trusted
-publisher (2026-12-10). How a new package gets there is release-it-config's
+1.3.0 is on npm, published by hand by the owner, who set `release.yml` as its trusted publisher;
+the workflow published 1.3.1 through it, with provenance (run 48476397681, 2026-12-10). How a new package gets there is release-it-config's
 `docs/npm-first-publish-and-trusted-publisher.md`. What is left:
 
 - **npm keeps `0.0.0-stage`**, its placeholder stub; removing it is `npm unpublish
