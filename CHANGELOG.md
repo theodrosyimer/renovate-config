@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0](https://github.com/theodrosyimer/renovate-config/compare/v1.1.0...v1.2.0) (2026-12-10)
+
+### ✨ Features
+
+* the setup removes Dependabot's dependabot.yml instead of naming it ([64d0edc](https://github.com/theodrosyimer/renovate-config/commit/64d0edc9fe55e42d9fa7544065a8a59503171ef9))
+
+### 📚 Documentation
+
+* rulings move to AGENTS.md; alchemy-setup and edec set up; nothing by hand next ([52d1771](https://github.com/theodrosyimer/renovate-config/commit/52d17712dcf0ddd3127eac5ede75e9e64a218f90))
+
 ## [1.1.0](https://github.com/theodrosyimer/renovate-config/compare/v1.0.1...v1.1.0) (2026-12-10)
 
 ### ✨ Features
