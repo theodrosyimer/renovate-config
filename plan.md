@@ -23,11 +23,10 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 
 ## Next
 
-1. Step 9: nothing left by hand after the setup.
-2. Step 6: each of the owner's other projects, as it is next worked on.
-3. Step 8: the owner's Verdaccio, once its server exists.
-4. Step 4: the command's contract recorded, once `@thyi/contract` is published.
-5. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
+1. Step 6: each of the owner's other projects, as it is next worked on.
+2. Step 8: the owner's Verdaccio, once its server exists.
+3. Step 4: the command's contract recorded, once `@thyi/contract` is published.
+4. Step 7: the preset ignores the commits `@thyi/contract`'s workflow pushes, once that tool is
    released.
 
 ## The steps
@@ -38,7 +37,6 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 | 6   | **Every project uses it**                                                                      | alchemy-setup and edec set up (2026-12-10); the others as worked on  |
 | 7   | **The preset ignores `@thyi/contract`'s commits** on Renovate's branches (`gitIgnoredAuthors`) | waits on `@thyi/contract`'s release                                  |
 | 8   | **The setup command on npm**, then on the owner's Verdaccio                                    | on npm, the workflow publishing (1.3.1); Verdaccio waits on a server |
-| 9   | **Nothing left by hand**: the setup's two printed steps go                                     | not started                                                          |
 
 ## Step 4 in detail
 
@@ -57,24 +55,6 @@ the workflow published 1.3.1 through it, with provenance (run 48476397681, 2026-
 - **npm keeps `0.0.0-stage`**, its placeholder stub; removing it is `npm unpublish
 @thyi/renovate-config@0.0.0-stage`, with the two-factor code.
 - **The owner's Verdaccio** follows once its server exists (verdaccio-setup's step 3).
-
-## Step 9 in detail
-
-The setup prints two steps by hand (`COMMAND_LINE.byHand`); the owner wants none (2026-12-10).
-The Mend app's step is gone: the app is installed on every repository (consumer setup, part 2).
-What is measured for the two left:
-
-- **Required status checks are not what gates Renovate's merges**: with `platformAutomerge: false`
-  Renovate merges itself, and only a branch whose every check run succeeded, was skipped or was
-  neutral (renovate 45.16.3, `lib/modules/platform/github/index.ts`, `getBranchStatus`: any
-  failure is red, anything pending yellow). A branch with no check at all stays yellow and is
-  never merged. The step guards only merges by people.
-- **Up-to-date branches** (D-8) are a branch protection setting, `required_status_checks.strict`,
-  which GitHub applies only with at least one required check, so it needs the names of the
-  project's CI jobs; the command could set it with
-  `gh api -X PUT repos/<owner>/<repo>/branches/<default>/protection` (the token has the `repo`
-  scope). How it finds the job names is open. edec's `main` has no protection
-  (`Branch not protected`, 2026-12-10); alchemy-setup's requires `check`, up to date.
 
 ## Step 6 in detail
 
