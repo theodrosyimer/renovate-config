@@ -54,8 +54,6 @@ alone. Its parts are `src/renovate/contracts/`: the command line, the preset, th
 publisher (2026-12-10). How a new package gets there is release-it-config's
 `docs/npm-first-publish-and-trusted-publisher.md`. What is left:
 
-- **The trusted publisher is proven by the next release** whose publish step succeeds: reading it
-  back (`npm trust list`) needs the owner's two-factor code.
 - **npm keeps `0.0.0-stage`**, its placeholder stub; removing it is `npm unpublish
 @thyi/renovate-config@0.0.0-stage`, with the two-factor code.
 - **The owner's Verdaccio** follows once its server exists (verdaccio-setup's step 3).
@@ -99,5 +97,12 @@ rebased or updated.
 
 1. **What the record holds, for `@thyi/contract` to render**: the command line and the preset's
    promises (each package rule's `description`).
-2. **Release noise** is `release-it-config`'s step 1: this repository's release matters use its
-   setup (`~/dev/projects/personal/release-it-config`).
+2. **Vulnerabilities of transitive dependencies**: with Dependabot's security updates off,
+   nothing opens a pull request for one. Renovate 45 removed its only option for them,
+   `transitiveRemediation` (`removedProperties`, `lib/config/migrations/migrations-service.ts`,
+   45.16.3), and its vulnerability alerts update a dependency the project declares. Here all 61
+   open alerts are transitive development dependencies (`tar` 19, `undici` 23, `cross-spawn` 3
+   among them; `gh api …/dependabot/alerts`, 2026-12-10), and the Dependency Dashboard lists no
+   fix for them. What reaches them is the weekly lock file maintenance, within the ranges their
+   parents allow, or an `overrides` entry by hand. Before Renovate alone, Dependabot opened them
+   (#2 to #5 here).
