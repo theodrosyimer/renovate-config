@@ -1,0 +1,14 @@
+{
+  "file": ".release-it.json",
+  "summary": "This repository's release configuration: it extends release-it-config's shared configuration, which owns every release setting, and adds one check of its own.",
+  "decisions": [
+    {
+      "decision": "Its second `before:init` hook runs `renovate-config-validator --strict default.json`: a release stops on a preset the validator refuses.",
+      "by": "2026-12-10",
+      "why": "The release workflow runs after the `validate` workflow, which checked the commit that triggered it, but checks out `main` as it stands then; a later push can sit between them. The hook checks the preset again at the commit the release tags. Every other release setting is release-it-config's, the source of truth of every project's release configuration and workflow (AGENTS.md, \"Always true\").",
+      "refused": [
+        "Trusting the `validate` run that triggered the release: it checked another commit when `main` moved in between"
+      ]
+    }
+  ]
+}

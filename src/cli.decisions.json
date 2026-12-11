@@ -1,0 +1,14 @@
+{
+  "file": "src/cli.ts",
+  "summary": "The command line, `renovate-config setup`, run at a project's root: it sets that folder up and prints what it did.",
+  "decisions": [
+    {
+      "decision": "The setup writes the preset at the release the command itself is, read from its own `package.json`'s `version`, never from the network.",
+      "by": "2026-12-10",
+      "why": "A command and the preset it writes are then one release, and the setup works offline. Each release bumps `package.json`'s version with its tag: release-it's npm plugin, which the shared release configuration turns on with `publish: false`, reads and writes it, and the release workflow publishes that version.",
+      "refused": [
+        "Reading the latest release from GitHub or npm: the setup would need the network, and the command and the preset it writes could be two different releases"
+      ]
+    }
+  ]
+}

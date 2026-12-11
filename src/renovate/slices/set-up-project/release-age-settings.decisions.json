@@ -1,0 +1,15 @@
+{
+  "file": "src/renovate/slices/set-up-project/release-age-settings.ts",
+  "summary": "The release age settings a pnpm project's `pnpm-workspace.yaml` holds, and how the setup aligns a workspace on them.",
+  "decisions": [
+    {
+      "decision": "The setup aligns every pnpm project's `pnpm-workspace.yaml` on `minimumReleaseAge: 4320` and on `@thyi/*`, `@types/node` and `typescript` in `minimumReleaseAgeExclude`: it replaces another age, and keeps the other packages a project excludes and the file's comments.",
+      "by": "the owner, 2026-12-11",
+      "why": "These are the settings of the owner's template (templates `dev-config/pnpm/pnpm-workspace.yaml`) and of edec, ty, better-date, memoized-dsl-decisions and ai-daw-session-assistant, set by hand. Three days is Renovate's npm cooldown, so a pull request Renovate opens installs. The owner's packages are installed the day they are published.",
+      "refused": [
+        "Keeping an age a project already set: projects would differ, and a frozen install under a higher age refuses a lock file entry younger than it",
+        "One day (`1440`) and `@thyi/*` alone: neither the template's settings nor Renovate's cooldown"
+      ]
+    }
+  ]
+}

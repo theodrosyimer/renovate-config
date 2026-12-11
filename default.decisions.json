@@ -1,0 +1,51 @@
+{
+  "file": "default.json",
+  "summary": "The shared Renovate preset every project extends: its top-level settings and its package rules. Each package rule says what it does in its own `description`; this record keeps why the settings are what they are, and what was refused.",
+  "decisions": [
+    {
+      "decision": "The preset sets `osvVulnerabilityAlerts: true`, `platformAutomerge: false` and `automergeStrategy: squash`, the three settings alchemy-setup's own Renovate configuration proved first.",
+      "by": "the owner, 2026-12-07 and 2026-12-08 in alchemy-setup (its `infra/ansible/docs/agents/renovate-automerge.md`); taken into the preset 2026-12-09",
+      "why": "Every project extends this preset (owner, 2026-12-09), so a practice one project proved belongs here. osv.dev adds vulnerability data GitHub's alerts may lack. Renovate merging by itself needs no per-repository setting for GitHub's auto-merge, which a one-time setup cannot switch on, and it merges only a branch whose every check passed. A squash merge gives a linear history of commits GitHub signs; GitHub cannot sign the commits of a rebase merge (GitHub's \"About commit signature verification\").",
+      "refused": [
+        "alchemy-setup's top-level `minimumReleaseAge: \"3 days\"`: it applies to every datasource, while Renovate ships its cooldown presets only for datasources whose releases carry a timestamp (`security:minimumReleaseAge{Crate,Npm,Pypi}`, renovate 44.39.2, `lib/config/presets/internal/security.preset.ts`), whose comment says a cooldown on update types without one \"results in updates that will never come\"",
+        "GitHub's own auto-merge (`platformAutomerge: true`): it needs a setting on each repository"
+      ]
+    },
+    {
+      "decision": "Lock file maintenance merges by itself: `lockFileMaintenance.automerge: true`.",
+      "by": "the owner, 2026-12-07 in alchemy-setup; for every project 2026-12-09",
+      "why": "`config:best-practices` already runs it weekly (`:maintainLockFilesWeekly`); it changes only the lock file, and every check of its branch gates its merge, as it gates the development dependencies this preset already automerges.",
+      "refused": [
+        "Leaving it to alchemy-setup's own configuration: nothing about it is specific to that project"
+      ]
+    },
+    {
+      "decision": "The automerge rule for patch and minor updates matches every pnpm catalog entry (`pnpm.catalog.*`) as well as `devDependencies`, and `rebaseWhen: behind-base-branch` keeps Renovate's branches up to date.",
+      "by": "the owner, 2026-12-09",
+      "why": "Most of the owner's projects are monorepos, where almost every dependency is a catalog entry. Renovate gives a catalog entry its own dependency type, `pnpm.catalog.default` for the default catalog (renovate 44.39.2, `lib/modules/manager/npm/extract/common/catalogs.ts`), and `matchDepTypes` takes a pattern, so a rule matching `devDependencies` alone matches nothing a project declares through `catalog:`. A catalog does not say whether an entry is a development dependency: runtime packages automerge too, gated by every check of the branch, the three-day npm cooldown, and majors still waiting for the owner. With `behind-base-branch` Renovate rebases a branch that is behind its base instead of reusing it (renovate 45.16.3, `lib/workers/repository/update/branch/reuse.ts`), so its checks run again against the current `main` before any merge. Each push to `main` costs one more CI run per open Renovate pull request.",
+      "refused": [
+        "`rebaseWhen: auto`: it turns into `behind-base-branch` only for an automerged update, a keep-updated label, or a platform that reports up-to-date branches as required (`reuse.ts`); on alchemy-setup it rebased the waiting pull requests only on a conflict",
+        "Automerging development dependencies only: in a monorepo it automerges almost nothing"
+      ]
+    },
+    {
+      "decision": "The first package rule, the owner's own packages, lists the preset itself, `theodrosyimer/renovate-config`, beside the npm packages: a new release of the preset reaches each project at once, grouped with them, and merges by itself once every check of its branch passed. A major still waits for approval on the Dependency Dashboard: the majors rule comes later in `packageRules`, and a later rule wins.",
+      "by": "the owner, 2026-12-10",
+      "why": "A project extends one exact release (`src/renovate/contracts/preset.decisions.json`), so each release is a pull request in every project. Renovate's `renovate-config` manager names the dependency after the preset's repository and gives it no dependency type (renovate 45.16.3, `lib/modules/manager/renovate-config/extract.ts`); `matchPackageNames` compares the package name, which defaults to that name (`lib/workers/repository/extract/manager-files.ts`). Without its name in this rule it matches no automerge rule, waits for the weekly schedule and for the owner's merge in each project.",
+      "refused": [
+        "The whole `@thyi` scope: the list is explicit, any package joining it by name (owner, 2026-12-09)",
+        "The weekly schedule and a merge by the owner in each project"
+      ]
+    },
+    {
+      "decision": "Node.js in `.nvmrc` (Renovate's `nvm` manager): its patch and minor updates arrive at any time, not on the weekly schedule, and merge by themselves once every check of the branch passed; a new major waits for the Dependency Dashboard, as every major does.",
+      "by": "the owner, 2026-12-11",
+      "why": "Renovate already reads `.nvmrc` (the `nvm` manager, `managerFilePatterns` `(^|/)\\.nvmrc$`), and its `node` versioning counts a version stable only once its major has reached LTS (renovate 45.16.3, `lib/modules/versioning/node/index.ts`, `isStable`): it proposes the latest LTS, the owner's Node policy. The owner's Mac installs a new LTS the night it ships (dotfiles `zsh/custom/node.zsh`), and keeps the version it replaces while a project's `.nvmrc` still names it (dotfiles `3896f81`); the schedule is lifted so projects take each LTS within hours. Node releases carry no npm cooldown (the preset's three days are npm's), so nothing else holds the update back.",
+      "refused": [
+        "The owner's daily script writing each project's `.nvmrc`: it left an uncommitted change in every repository (owner, 2026-12-11)",
+        "The weekly schedule: a project would stay up to a week on a version the Mac no longer uses",
+        "Leaving the update to the owner's merge: without the rule its pull request matches no automerge rule"
+      ]
+    }
+  ]
+}

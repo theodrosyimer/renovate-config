@@ -1,0 +1,14 @@
+{
+  "file": "renovate.jsonc",
+  "summary": "This repository's own Renovate configuration: it extends the preset it publishes, `default.json`, as every project does.",
+  "decisions": [
+    {
+      "decision": "It extends `github>theodrosyimer/renovate-config` with no tag: the one reference to the preset that names no release.",
+      "by": "the owner, 2026-12-10",
+      "why": "With no tag, Renovate reads the preset from `main`, the version the validator just checked, and its `renovate-config` manager skips the reference (`unspecified-version`, renovate 45.16.3, `lib/modules/manager/renovate-config/extract.ts`), so it never proposes a bump. Pinned to its own release, every release of the preset would open one more pull request here, to move the tag the release had just made.",
+      "refused": [
+        "An exact release, as every project extends (`src/renovate/contracts/preset.decisions.json`): a pull request here after every release, for a preset this repository already reads from `main`"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "file": "src/renovate/contracts/command-line.ts",
+  "summary": "The command line's words: its one command, `setup`, its output and its exit codes.",
+  "decisions": [
+    {
+      "decision": "The setup leaves the owner nothing to do by hand, and asks for no branch protection: it neither prints nor sets \"mark the CI jobs as required status checks\" or \"require branches to be up to date\". A project's own branch protection stays as it is.",
+      "by": "the owner, 2026-12-10",
+      "why": "Both settings guard merges by people only. Renovate merges its own pull requests (`platformAutomerge: false`, `default.decisions.json`), and only a branch whose every check run succeeded, was skipped or was neutral: any failure is red, anything pending yellow, and a branch with no check at all stays yellow and is never merged (renovate 45.16.3, `lib/modules/platform/github/index.ts`, `getBranchStatus`). With `rebaseWhen: behind-base-branch` it rebases a branch that is behind its base instead of reusing it (`lib/workers/repository/update/branch/reuse.ts`), which runs its checks again before any merge.",
+      "refused": [
+        "Printing those two settings as steps to do by hand",
+        "Setting them through GitHub's API: they would change how people merge, which the preset does not need"
+      ]
+    }
+  ]
+}
