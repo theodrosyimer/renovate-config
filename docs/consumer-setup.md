@@ -27,8 +27,7 @@ pnpm dlx @thyi/renovate-config setup
 
 `v1.0.0` stands for the latest release
 (github.com/theodrosyimer/renovate-config/releases). A project always
-extends one exact release, never a floating major tag
-(docs/decision-log.md D-9): Renovate's `renovate-config` manager
+extends one exact release, never a floating major tag: Renovate's `renovate-config` manager
 proposes each later release as a pull request that changes the tag,
 and it updates a `github>` preset only when its tag is set.[^5]
 
@@ -69,7 +68,7 @@ rebases a branch that falls behind `main` before it merges it
 (`rebaseWhen: behind-base-branch`; `lib/workers/repository/update/branch/reuse.ts`),
 so it is tested against the current `main`. Required status checks and
 up-to-date branches would guard only merges by people: the setup sets
-neither (decision log D-14). A project's own branch protection stays.
+neither. A project's own branch protection stays.
 
 Lint running on Renovate branches is the smoke test for the exact
 failure mode of a config bump: a new rule breaking flat-config parsing

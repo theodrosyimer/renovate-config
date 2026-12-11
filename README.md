@@ -69,15 +69,15 @@ setting the setup adds.
   updated within one Renovate run" path. A package joins by adding its
   name to the list; a name acts only where a project declares the
   package and a registry serves it. A major still waits for approval
-  on the Dependency Dashboard (docs/decision-log.md D-10).
+  on the Dependency Dashboard.
 - Third-party `devDependencies` patch/minor — automerged; CI is the
   gate. So is every pnpm catalog entry (`pnpm.catalog.*`), runtime
   packages included, since a catalog does not tell development
-  dependencies apart (docs/decision-log.md D-8).
+  dependencies apart.
 - Node.js in `.nvmrc` — kept on the latest LTS: Renovate proposes only
   releases whose major has reached LTS, and its patch and minor
-  updates arrive at any time and merge by themselves
-  (docs/decision-log.md D-16, D-17).
+  updates arrive at any time, not weekly, and merge by themselves:
+  the Mac installs each new LTS the night it ships.
 - Majors — routed through Dependency Dashboard approval: a deliberate
   planning step, not a stream of PRs.[^2]
 - Weekly schedule (Europe/Paris) for everything third-party;
@@ -89,16 +89,13 @@ setting the setup adds.
   only a branch whose every check passed, and needs no repository
   setting for GitHub's own auto-merge. It merges by squash
   (`automergeStrategy: squash`): one commit per update, a linear
-  history, the commit signed by GitHub. Both from alchemy-setup
-  (docs/decision-log.md D-6).
+  history, the commit signed by GitHub.
 - The weekly lock file maintenance (`config:best-practices`) is
-  automerged once every check of its branch passed, as alchemy-setup's is
-  (docs/decision-log.md D-7).
+  automerged once every check of its branch passed.
 - Every Renovate branch is kept up to date with its base
   (`rebaseWhen: behind-base-branch`), so it is tested against the
-  current `main` before it merges (docs/decision-log.md D-8), with no
-  branch protection asked of a project (docs/consumer-setup.md part 3,
-  D-14).
+  current `main` before it merges, with no branch protection asked of
+  a project (docs/consumer-setup.md part 3).
 
 ## Versioning
 
@@ -109,22 +106,20 @@ ruleset matching `v*`. Never moved, never deleted.
 
 A project extends one exact release,
 `github>theodrosyimer/renovate-config#vX.Y.Z`, never a floating major
-tag (docs/decision-log.md D-9). Renovate's `renovate-config` manager
+tag. Renovate's `renovate-config` manager
 proposes each later release as a pull request that changes the tag:
 it updates a `github>` preset only when its tag is set.[^3]
 
 This repository is the one exception: its own `renovate.jsonc`
-extends the preset with no tag, so Renovate reads it from `main` and
-never proposes a bump. Pinned to its own release, every merged bump
-would be a `chore` push to `main`, which cuts another release
-(docs/decision-log.md D-5), without end.
+extends the preset with no tag, so Renovate reads it from `main`, the
+preset as it stands, and never proposes a bump.
 
 ## Release flow
 
 Releases run in CI, never locally: every push to `main` runs
 `validate`; on success, `release.yml` fires automatically
-(`workflow_run` chain — written by release-it-config's setup,
-docs/decision-log.md D-15). Re-running a
+(`workflow_run` chain — written by release-it-config's setup, the
+source of every project's release setup). Re-running a
 release = re-run the workflow run from the Actions UI. Locally, only
 the dry run is ever used:
 

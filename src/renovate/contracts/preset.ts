@@ -1,6 +1,6 @@
 /**
  * The preset a project extends, and how its `extends` entry is written: always one exact release
- * (the decision log, D-9), whose tag is the setup command's own version, so a command and the
+ * (never a floating major tag), whose tag is the setup command's own version, so a command and the
  * preset it writes are one release.
  */
 export const PRESET = {

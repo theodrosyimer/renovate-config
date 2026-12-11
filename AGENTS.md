@@ -21,7 +21,6 @@ hand (README.md, "Set up a project"). Run it in a project, never in this reposit
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | What the preset does, how it is released and validated         | [README.md](README.md)                                                           |
 | What a project does to use it, and why nothing is left by hand | [docs/consumer-setup.md](docs/consumer-setup.md)                                 |
-| Why the preset is as it is                                     | [docs/decision-log.md](docs/decision-log.md)                                     |
 | The setup command's blueprint: its scenarios                   | [src/renovate/prd.json](src/renovate/prd.json)                                   |
 | The setup command's words: its command, output, exit codes     | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts) |
 
@@ -66,23 +65,25 @@ The owner's rulings, each dated:
   (2026-12-10).
 - **The setup leaves the owner nothing to do by hand** (2026-12-10): it removes Dependabot's
   version-update file, turns off Dependabot's security updates and closes its pull requests,
-  Renovate alone opening dependency pull requests. It asks for no branch protection (D-14).
-- **A project extends one exact release**, `#vX.Y.Z`, always (D-9); this repository's own
+  Renovate alone opening dependency pull requests. It asks for no branch protection.
+- **A project extends one exact release**, `#vX.Y.Z`, always; this repository's own
   `renovate.jsonc` alone extends it with no tag. The preset's own releases arrive at once and
-  merge by themselves (D-10) (2026-12-10).
+  merge by themselves (2026-12-10).
 - **The preset's own packages are an explicit list**, not the whole `@thyi` scope; any package
   may join it (2026-12-09). The owner's tools (`@thyi/glossary`, `@thyi/note-copies`,
   `@thyi/contract`) are development dependencies of each project, never installed globally, each
   joining the list once published to npm and to the owner's Verdaccio, the server's being the one
   Renovate and GitHub's runners reach (2026-12-09, 2026-12-10).
 - **The preset automerges** the patch and minor updates of every pnpm catalog entry, runtime
-  packages included, and keeps Renovate's branches up to date (D-8, 2026-12-09).
+  packages included, and keeps Renovate's branches up to date (2026-12-09).
+- **No history log** (owner, 2026-12-11): no decision log and no record of past states; why a
+  setting is so lives beside it (a package rule's `description`, the README, a code comment),
+  and its history is `git log`.
 - **The repository is public**, named `renovate-config` (2026-12-10).
 - **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=24.14.1`.
 - **Release matters use `release-it-config`'s setup**, the source of truth of every project's
   release configuration and release workflow; the workflow is never written anew. This repository
-  is set up by it, `pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm` (2026-12-10;
-  docs/decision-log.md D-15).
+  is set up by it, `pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm` (2026-12-10).
 - **The Mend Renovate app is installed on every repository** of the account: a project needs no
   step for it (2026-12-10).
 - **The setup command is built as `@thyi/contract` is**: a `prd.json` blueprint, one test per
