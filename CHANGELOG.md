@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.8.0](https://github.com/theodrosyimer/renovate-config/compare/v1.7.0...v1.8.0) (2026-12-11)
+
+### ✨ Features
+
+* record the public contract and generate its reference ([fd89b4b](https://github.com/theodrosyimer/renovate-config/commit/fd89b4bc9697399ee60e9d7241aed90961234c59))
+
+### 📚 Documentation
+
+* decision records beside their files, an ADR for Renovate ([9499a66](https://github.com/theodrosyimer/renovate-config/commit/9499a667e54ef85752b97f09eb0b431ffca6e61e))
+* no decision log; each reason lives beside its setting ([4444ac9](https://github.com/theodrosyimer/renovate-config/commit/4444ac95eb23b1ad309f49936e9b541ce3b7fb42))
+* point to the contract reference and the decision records ([d9c62a3](https://github.com/theodrosyimer/renovate-config/commit/d9c62a35336d3b475fde083e23b0756511842d39))
+* the Mac keeps a replaced Node while a project names it ([35abb2a](https://github.com/theodrosyimer/renovate-config/commit/35abb2a0ec82b7e53f2e6500e1cd5d25ac70d877))
+
 ## [1.7.0](https://github.com/theodrosyimer/renovate-config/compare/v1.6.0...v1.7.0) (2026-12-11)
 
 ### ✨ Features
