@@ -94,7 +94,7 @@
 
 ### 📚 Documentation
 
-* rulings move to AGENTS.md; alchemy-setup and edec set up; nothing by hand next ([52d1771](https://github.com/theodrosyimer/renovate-config/commit/52d17712dcf0ddd3127eac5ede75e9e64a218f90))
+* rulings move to AGENTS.md; deploy-platform and edec set up; nothing by hand next ([52d1771](https://github.com/theodrosyimer/renovate-config/commit/52d17712dcf0ddd3127eac5ede75e9e64a218f90))
 
 ## [1.1.0](https://github.com/theodrosyimer/renovate-config/compare/v1.0.1...v1.1.0) (2026-12-10)
 
@@ -131,7 +131,7 @@
 * **renovate:** automerge catalog entries, keep branches up to date ([64bd44f](https://github.com/theodrosyimer/renovate-config/commit/64bd44fabfc306b6ef72c4e7c6eed0751086cd7a))
 * **renovate:** automerge the weekly lock file maintenance ([777027c](https://github.com/theodrosyimer/renovate-config/commit/777027c4d202939ccade165b940bdc9052aa07b2))
 * **renovate:** own packages by an explicit list, not the whole scope ([4a61f7a](https://github.com/theodrosyimer/renovate-config/commit/4a61f7a806eca332caf2f4de55beef402e2e274a))
-* **renovate:** take three settings alchemy-setup proved ([15f5418](https://github.com/theodrosyimer/renovate-config/commit/15f5418c678f7eaec08b2cb986c7c97d287aae6d))
+* **renovate:** take three settings deploy-platform proved ([15f5418](https://github.com/theodrosyimer/renovate-config/commit/15f5418c678f7eaec08b2cb986c7c97d287aae6d))
 * the preset's own releases arrive at once, automerged ([306cb8f](https://github.com/theodrosyimer/renovate-config/commit/306cb8f1397b4a2ea2cf8552731d80910bb41345))
 
 ### 🐛 Bug Fixes
@@ -141,7 +141,7 @@
 
 ### 📚 Documentation
 
-* **plan:** alchemy-setup's own Renovate rules go to its plan ([ac335e9](https://github.com/theodrosyimer/renovate-config/commit/ac335e91d5406b0064acdf07e427d6e0b34d4e59))
+* **plan:** deploy-platform's own Renovate rules go to its plan ([ac335e9](https://github.com/theodrosyimer/renovate-config/commit/ac335e91d5406b0064acdf07e427d6e0b34d4e59))
 * **plan:** every project extends the preset, set up by one script ([559b662](https://github.com/theodrosyimer/renovate-config/commit/559b6627ccc47722e7c7dae0fab0a5629b07bd36))
 * **plan:** every project uses the preset, edec first ([06bdba3](https://github.com/theodrosyimer/renovate-config/commit/06bdba30eb124dfc05dcc9408f9945baac9a4c4d))
 * **plan:** exact preset versions, private preset verified, step 1 left to the owner ([71d0703](https://github.com/theodrosyimer/renovate-config/commit/71d070396dffafadfc5cf04aa23320a4f94ebc14)), references [#vX](https://github.com/theodrosyimer/renovate-config/issues/vX)

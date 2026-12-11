@@ -3,20 +3,20 @@
   "summary": "The shared Renovate preset every project extends: its top-level settings and its package rules. Each package rule says what it does in its own `description`; this record keeps why the settings are what they are, and what was refused.",
   "decisions": [
     {
-      "decision": "The preset sets `osvVulnerabilityAlerts: true`, `platformAutomerge: false` and `automergeStrategy: squash`, the three settings alchemy-setup's own Renovate configuration proved first.",
-      "by": "the owner, 2026-12-07 and 2026-12-08 in alchemy-setup (its `infra/ansible/docs/agents/renovate-automerge.md`); taken into the preset 2026-12-09",
+      "decision": "The preset sets `osvVulnerabilityAlerts: true`, `platformAutomerge: false` and `automergeStrategy: squash`, the three settings deploy-platform's own Renovate configuration proved first.",
+      "by": "the owner, 2026-12-07 and 2026-12-08 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`); taken into the preset 2026-12-09",
       "why": "Every project extends this preset (owner, 2026-12-09), so a practice one project proved belongs here. osv.dev adds vulnerability data GitHub's alerts may lack. Renovate merging by itself needs no per-repository setting for GitHub's auto-merge, which a one-time setup cannot switch on, and it merges only a branch whose every check passed. A squash merge gives a linear history of commits GitHub signs; GitHub cannot sign the commits of a rebase merge (GitHub's \"About commit signature verification\").",
       "refused": [
-        "alchemy-setup's top-level `minimumReleaseAge: \"3 days\"`: it applies to every datasource, while Renovate ships its cooldown presets only for datasources whose releases carry a timestamp (`security:minimumReleaseAge{Crate,Npm,Pypi}`, renovate 44.39.2, `lib/config/presets/internal/security.preset.ts`), whose comment says a cooldown on update types without one \"results in updates that will never come\"",
+        "deploy-platform's top-level `minimumReleaseAge: \"3 days\"`: it applies to every datasource, while Renovate ships its cooldown presets only for datasources whose releases carry a timestamp (`security:minimumReleaseAge{Crate,Npm,Pypi}`, renovate 44.39.2, `lib/config/presets/internal/security.preset.ts`), whose comment says a cooldown on update types without one \"results in updates that will never come\"",
         "GitHub's own auto-merge (`platformAutomerge: true`): it needs a setting on each repository"
       ]
     },
     {
       "decision": "Lock file maintenance merges by itself: `lockFileMaintenance.automerge: true`.",
-      "by": "the owner, 2026-12-07 in alchemy-setup; for every project 2026-12-09",
+      "by": "the owner, 2026-12-07 in deploy-platform; for every project 2026-12-09",
       "why": "`config:best-practices` already runs it weekly (`:maintainLockFilesWeekly`); it changes only the lock file, and every check of its branch gates its merge, as it gates the development dependencies this preset already automerges.",
       "refused": [
-        "Leaving it to alchemy-setup's own configuration: nothing about it is specific to that project"
+        "Leaving it to deploy-platform's own configuration: nothing about it is specific to that project"
       ]
     },
     {
@@ -24,7 +24,7 @@
       "by": "the owner, 2026-12-09",
       "why": "Most of the owner's projects are monorepos, where almost every dependency is a catalog entry. Renovate gives a catalog entry its own dependency type, `pnpm.catalog.default` for the default catalog (renovate 44.39.2, `lib/modules/manager/npm/extract/common/catalogs.ts`), and `matchDepTypes` takes a pattern, so a rule matching `devDependencies` alone matches nothing a project declares through `catalog:`. A catalog does not say whether an entry is a development dependency: runtime packages automerge too, gated by every check of the branch, the three-day npm cooldown, and majors still waiting for the owner. With `behind-base-branch` Renovate rebases a branch that is behind its base instead of reusing it (renovate 45.16.3, `lib/workers/repository/update/branch/reuse.ts`), so its checks run again against the current `main` before any merge. Each push to `main` costs one more CI run per open Renovate pull request.",
       "refused": [
-        "`rebaseWhen: auto`: it turns into `behind-base-branch` only for an automerged update, a keep-updated label, or a platform that reports up-to-date branches as required (`reuse.ts`); on alchemy-setup it rebased the waiting pull requests only on a conflict",
+        "`rebaseWhen: auto`: it turns into `behind-base-branch` only for an automerged update, a keep-updated label, or a platform that reports up-to-date branches as required (`reuse.ts`); on deploy-platform it rebased the waiting pull requests only on a conflict",
         "Automerging development dependencies only: in a monorepo it automerges almost nothing"
       ]
     },
