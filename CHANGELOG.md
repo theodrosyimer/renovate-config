@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.0](https://github.com/theodrosyimer/renovate-config/compare/v1.5.0...v1.6.0) (2026-12-11)
+
+### ✨ Features
+
+* Node updates of .nvmrc arrive at any time ([3c1efd5](https://github.com/theodrosyimer/renovate-config/commit/3c1efd51750eb71711259bd5b7bacc6a4b5c6b22))
+
+### 📚 Documentation
+
+* when pnpm dlx refuses a young release, run the setup from the clone ([9cd6dd8](https://github.com/theodrosyimer/renovate-config/commit/9cd6dd8a4b062cb259dfe31e2107d7881d1a86e5))
+
 ## [1.5.0](https://github.com/theodrosyimer/renovate-config/compare/v1.4.0...v1.5.0) (2026-12-10)
 
 ### ✨ Features
