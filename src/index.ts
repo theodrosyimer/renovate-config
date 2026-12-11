@@ -6,3 +6,4 @@
 export * from "#/renovate/contracts/command-line";
 export * from "#/renovate/contracts/preset";
 export * from "#/renovate/contracts/project-layout";
+export * from "#/renovate/contracts/get-contract-json-schemas";
