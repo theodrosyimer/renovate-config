@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.0](https://github.com/theodrosyimer/renovate-config/compare/v1.8.0...v1.9.0) (2026-12-11)
+
+### ✨ Features
+
+* raise the release age only when the lockfile allows it ([a70c03c](https://github.com/theodrosyimer/renovate-config/commit/a70c03c178ad29f8b21932fb5517864c8e879eca))
+
+### 📚 Documentation
+
+* the v* tags are protected by a ruleset ([ab98d33](https://github.com/theodrosyimer/renovate-config/commit/ab98d33d6c903d276bcb8532e2ca1c347286958e))
+
 ## [1.8.0](https://github.com/theodrosyimer/renovate-config/compare/v1.7.0...v1.8.0) (2026-12-11)
 
 ### ✨ Features
