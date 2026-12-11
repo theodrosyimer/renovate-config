@@ -83,9 +83,9 @@ setting the setup adds.
 One kind of tag: `vX.Y.Z`, **immutable**, created by release-it on
 every release; the bump is derived from conventional commits
 (`@release-it/conventional-changelog`). Never moved, never deleted.
-No GitHub ruleset protects them yet
-(`gh api repos/theodrosyimer/renovate-config/rulesets` answered an
-empty list on 2026-12-11).
+The repository's tag ruleset, "release tags are immutable", blocks
+updating and deleting any `v*` tag; creating one stays allowed, so a
+release still tags.
 
 A project extends one exact release,
 `github>theodrosyimer/renovate-config#vX.Y.Z`, never a floating major
@@ -202,7 +202,7 @@ first run.
       `grep -rn 'github>' --include='*.json*' --include='*.md' .`
 - [ ] `pnpm install` (`packageManager` with SHA and `pnpm-lock.yaml`
       already committed; CI uses `pnpm ci`)
-- [ ] GitHub tag ruleset protecting `v*` (block update + deletion):
+- [x] GitHub tag ruleset protecting `v*` (block update + deletion):
       every tag is an immutable release.
 - [ ] First release: push to `main` → `validate` green →
       `release.yml` fires and tags the first `vX.Y.Z`
