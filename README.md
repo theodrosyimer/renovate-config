@@ -12,30 +12,11 @@ In the project's root, once:
 pnpm dlx @thyi/renovate-config setup
 ```
 
-Nothing is left to do by hand. The command:
-
-- writes `renovate.jsonc`, extending the preset at one exact release, its own;
-- in a pnpm project, adds the release age settings `pnpm-workspace.yaml`
-  needs (docs/consumer-setup.md, part 4);
-- removes Dependabot's `.github/dependabot.yml`, turns off Dependabot's
-  security updates on the project's GitHub repository and closes
-  Dependabot's pull requests;
-- prints what it did.
-
-It refuses, writing nothing, a project whose Renovate configuration
-does not extend the preset: assess that configuration first. Run
-again, it writes nothing it already wrote. Its words are
-`src/renovate/contracts/command-line.ts`.
-
-The file it writes (`v1.0.0` stands for its release):
-
-```jsonc
-// renovate.jsonc
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>theodrosyimer/renovate-config#v1.0.0"],
-}
-```
+Nothing is left to do by hand. What the command does, what it prints,
+when it refuses and its exit codes:
+[docs/contract-reference.md](docs/contract-reference.md), generated
+from the recorded contract. Run again, it writes nothing it already
+wrote. The file it writes: docs/consumer-setup.md, part 1.
 
 A change not released yet runs from this repository's clone, in the
 project's root:
@@ -101,8 +82,10 @@ setting the setup adds.
 
 One kind of tag: `vX.Y.Z`, **immutable**, created by release-it on
 every release; the bump is derived from conventional commits
-(`@release-it/conventional-changelog`). Protected by a GitHub tag
-ruleset matching `v*`. Never moved, never deleted.
+(`@release-it/conventional-changelog`). Never moved, never deleted.
+No GitHub ruleset protects them yet
+(`gh api repos/theodrosyimer/renovate-config/rulesets` answered an
+empty list on 2026-12-11).
 
 A project extends one exact release,
 `github>theodrosyimer/renovate-config#vX.Y.Z`, never a floating major
@@ -135,8 +118,9 @@ parse.
 
 What a CI release does:
 
-1. `before:init` — `renovate-config-validator --strict default.json`:
-   a broken preset cannot be _released_.
+1. `before:init` — the shared release configuration must be installed,
+   then `renovate-config-validator --strict default.json`: a broken
+   preset cannot be _released_ (`.release-it.decisions.json`).
 2. release-it bumps (from conventional commits — `fetch-depth: 0` in
    the workflow because a shallow clone silently breaks the bump
    computation) `package.json`'s version, writes `CHANGELOG.md`,

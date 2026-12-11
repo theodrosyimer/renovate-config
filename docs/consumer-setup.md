@@ -6,10 +6,9 @@ ranges via `:pinAllExceptPeerDependencies`; pnpm `workspace:` packages
 are ignored by Renovate automatically; known-monorepo third-party
 packages are grouped by `config:recommended`).
 
-The setup command does parts 1 and 4, removes Dependabot's
-`.github/dependabot.yml`, turns off Dependabot's security updates on
-the project's GitHub repository and closes Dependabot's pull requests;
-parts 2 and 3 need nothing (README, "Set up a project"):
+The setup command does parts 1 and 4 and removes Dependabot; parts 2
+and 3 need nothing. Everything it does, prints and refuses:
+[contract-reference.md](contract-reference.md).
 
 ```bash
 pnpm dlx @thyi/renovate-config setup
