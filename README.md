@@ -44,6 +44,12 @@ project's root:
 node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup
 ```
 
+The same form serves a project whose `pnpm-workspace.yaml` sets a
+`minimumReleaseAge` that does not yet except `@thyi/*`: there
+`pnpm dlx` refuses a release younger than that age
+(`ERR_PNPM_NO_MATURE_MATCHING_VERSION`, seen on 2026-12-11), the very
+setting the setup adds.
+
 ## What the preset does
 
 - `config:best-practices` — the Renovate maintainers' recommended
