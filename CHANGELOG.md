@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.0](https://github.com/theodrosyimer/renovate-config/compare/v1.6.0...v1.7.0) (2026-12-11)
+
+### ✨ Features
+
+* the setup aligns every pnpm project on the owner's release age settings ([f5056b3](https://github.com/theodrosyimer/renovate-config/commit/f5056b373f98631fdc180f1dac3b87fae520977f))
+
 ## [1.6.0](https://github.com/theodrosyimer/renovate-config/compare/v1.5.0...v1.6.0) (2026-12-11)
 
 ### ✨ Features
