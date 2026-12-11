@@ -422,6 +422,11 @@ update back but the schedule, which this rule lifts.
 
 **Reopens when.** A Node release must wait before projects take it.
 
+**Since.** The owner's daily job keeps a replaced version installed
+while a project's `.nvmrc` still names it (dotfiles `3896f81`,
+2026-12-11), so a late update no longer stops a project; the rule stays,
+for projects to take each LTS within hours.
+
 ## D-18 — The release age settings the owner uses everywhere
 
 **Decision** (owner, 2026-12-11). The setup aligns every pnpm project's
