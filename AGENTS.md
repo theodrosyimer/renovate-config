@@ -61,7 +61,7 @@ The owner's rulings, each dated:
 
 - **Two repositories**: the preset and its setup here, the npm registry in `verdaccio-setup`
   (2026-12-09).
-- **Every project extends the preset**, edec and alchemy-setup included; a project's own copy of
+- **Every project extends the preset**, edec and deploy-platform included; a project's own copy of
   the configuration lasts a short time only (2026-12-09). A project's own rules stay after the
   preset in its configuration; nothing of a project's Renovate configuration is removed before it
   is assessed against the preset (2026-12-09).
