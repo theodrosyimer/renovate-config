@@ -421,3 +421,20 @@ cooldown (the preset's three days are npm's), so nothing holds the
 update back but the schedule, which this rule lifts.
 
 **Reopens when.** A Node release must wait before projects take it.
+
+## D-18 — The release age settings the owner uses everywhere
+
+**Decision** (owner, 2026-12-11). The setup aligns every pnpm project's
+`pnpm-workspace.yaml` on `minimumReleaseAge: 4320` and on
+`@thyi/*`, `@types/node` and `typescript` in
+`minimumReleaseAgeExclude`, replacing another age and keeping the other
+packages a project excludes. Before, it wrote `1440` and `@thyi/*` and
+kept any age already there.
+
+**Why.** These are the settings of the owner's template (templates
+`dev-config/pnpm/pnpm-workspace.yaml`) and of edec, ty, better-date,
+memoized-dsl-decisions and ai-daw-session-assistant, set by hand;
+three days is Renovate's npm cooldown, so a pull request Renovate
+opens installs.
+
+**Reopens when.** A project needs another age.

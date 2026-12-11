@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in their own project, with their own GitHub CLI credentials",
             "duplicate-command": "A project that already extends the preset",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "The workspace already holds its own release age settings, A Dependabot version-update file",
+            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file",
             "invalid-input": "n/a — the command takes no argument; an unknown one is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its Zod schema refuses is refused at the boundary"
           },
@@ -45,7 +45,7 @@
               ],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
-                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; pnpm-workspace.yaml keeps its packages and its comment, and gains minimumReleaseAge 1440 and minimumReleaseAgeExclude @thyi/*"
+                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; pnpm-workspace.yaml keeps its packages and its comment, and gains minimumReleaseAge 4320 and minimumReleaseAgeExclude @thyi/*, @types/node and typescript"
               }
             },
             {
@@ -53,7 +53,7 @@
               "given": ["A project that holds pnpm-lock.yaml and no pnpm-workspace.yaml"],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
-                "entity": "pnpm-workspace.yaml written, holding minimumReleaseAge 1440 and minimumReleaseAgeExclude @thyi/*"
+                "entity": "pnpm-workspace.yaml written, holding minimumReleaseAge 4320 and minimumReleaseAgeExclude @thyi/*, @types/node and typescript"
               }
             },
             {
@@ -65,19 +65,19 @@
               }
             },
             {
-              "scenario": "The workspace already holds its own release age settings",
+              "scenario": "A workspace with other release age settings is aligned",
               "given": [
                 "A pnpm workspace with minimumReleaseAge 60 and minimumReleaseAgeExclude foo"
               ],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
-                "entity": "pnpm-workspace.yaml keeps minimumReleaseAge 60, and its minimumReleaseAgeExclude lists foo then @thyi/*"
+                "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320, and its minimumReleaseAgeExclude lists foo, then @thyi/*, @types/node and typescript"
               }
             },
             {
               "scenario": "A project that already extends the preset",
               "given": [
-                "A pnpm workspace whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.0 and whose pnpm-workspace.yaml holds both settings"
+                "A pnpm workspace whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.0 and whose pnpm-workspace.yaml holds the release age settings already"
               ],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {

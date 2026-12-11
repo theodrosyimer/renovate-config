@@ -36,7 +36,7 @@ export const PROJECT_LAYOUT = {
   workspace: {
     path: "pnpm-workspace.yaml",
     description:
-      "In a pnpm project, the setup adds `minimumReleaseAge: 1440` when it is absent, and `@thyi/*` to `minimumReleaseAgeExclude`, so pnpm installs the owner's packages the day they are published (docs/consumer-setup.md, part 4).",
+      "In a pnpm project, the setup sets `minimumReleaseAge: 4320`, three days as Renovate's npm cooldown, and adds `@thyi/*`, `@types/node` and `typescript` to `minimumReleaseAgeExclude`, the settings the owner uses everywhere; other excluded packages stay (docs/consumer-setup.md, part 4).",
   },
   lockfile: {
     path: "pnpm-lock.yaml",

@@ -78,36 +78,40 @@ review instead of merging.
 
 ## 4. pnpm layer — REQUIRED, not optional
 
-Two reasons, one file (`pnpm-workspace.yaml`):
-
-**a) Unblock own packages.** pnpm 11 and 12 enable `minimumReleaseAge:
-1440` (1 day) **by default**.[^2][^4] Renovate opens the own-packages PR
-instantly (the preset removes Renovate's cooldown for the packages it
-lists), but
-pnpm in CI would then refuse to resolve the minutes-old version — the
-lockfile update fails and instant propagation silently dies at the
-package-manager layer. Exclude the scope:
+The setup writes the same release age settings in every pnpm project,
+the ones the owner uses everywhere (owner, 2026-12-11; the templates
+repository's `dev-config/pnpm/pnpm-workspace.yaml`), replacing another
+`minimumReleaseAge` and adding to the packages a project already
+excludes:
 
 ```yaml
 # pnpm-workspace.yaml
-minimumReleaseAge: 1440
+minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - "@thyi/*"
+  - "@types/node"
+  - typescript
 ```
 
-On pnpm 12.3 and later, writing `minimumReleaseAge` out like this also
-turns `minimumReleaseAgeStrict` on; the built-in default stays
-non-strict.[^4]
+**a) Three days, as Renovate.** `4320` minutes is the cooldown Renovate's
+`config:best-practices` gives npm packages
+(`security:minimumReleaseAgeNpm`), so a pull request Renovate opens
+installs. pnpm's own default is one day.[^2][^4] On pnpm 12.3 and
+later, writing `minimumReleaseAge` out also turns
+`minimumReleaseAgeStrict` on.[^4]
 
-**b) Cover transitives.** Renovate's cooldown checks direct
+**b) The owner's packages at once.** The preset removes Renovate's
+cooldown for the owner's own packages, and pnpm would then refuse the
+minutes-old version: `@thyi/*` is excluded. So is the setup command
+itself: in a project whose `pnpm-workspace.yaml` held a release age
+without that exception, `pnpm dlx @thyi/renovate-config` refused a
+release younger than it (`ERR_PNPM_NO_MATURE_MATCHING_VERSION`).
+`@types/node` and `typescript` are excluded as in the owner's template.
+
+**c) Cover transitives.** Renovate's cooldown checks direct
 dependencies; lockfile resolution can introduce transitive versions
 Renovate never age-checked. The pnpm setting applies to all
 dependencies including transitive ones, closing that gap.[^3]
-
-Keep the two layers aligned: Renovate's npm cooldown (3 days, from
-`config:best-practices`) governs when PRs open; pnpm's (1 day,
-default) governs what installs. Raising pnpm above Renovate's value
-would make fresh third-party PRs fail their lockfile step.
 
 ## 5. Verify (first run)
 

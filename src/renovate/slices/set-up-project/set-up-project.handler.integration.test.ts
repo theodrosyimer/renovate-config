@@ -53,7 +53,7 @@ afterEach(() => {
 
 describe("renovate-config/renovate/set-up-project", () => {
   describe("Scenario: The owner sets up a pnpm workspace with no Renovate configuration", () => {
-    it("writes renovate.jsonc extending the preset at its own release, and adds the release age settings to pnpm-workspace.yaml, keeping the rest", () => {
+    it("writes renovate.jsonc extending the preset at its own release, and aligns pnpm-workspace.yaml on the release age settings, keeping the rest", () => {
       const { answer, renovateConfiguration, workspace } = setUp({
         "package.json": createPackageJsonFixture(),
         "pnpm-workspace.yaml": "# the apps\npackages:\n  - apps/*\n",
@@ -68,7 +68,7 @@ describe("renovate-config/renovate/set-up-project", () => {
         },
         renovateConfiguration: createRenovateConfigurationFixture(RELEASE),
         workspace:
-          '# the apps\npackages:\n  - apps/*\nminimumReleaseAge: 1440\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n',
+          '# the apps\npackages:\n  - apps/*\nminimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n',
       });
     });
   });
@@ -80,7 +80,9 @@ describe("renovate-config/renovate/set-up-project", () => {
         "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
       });
 
-      expect(workspace).toBe('minimumReleaseAge: 1440\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n');
+      expect(workspace).toBe(
+        'minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n',
+      );
     });
   });
 
@@ -103,22 +105,23 @@ describe("renovate-config/renovate/set-up-project", () => {
     });
   });
 
-  describe("Scenario: The workspace already holds its own release age settings", () => {
-    it("keeps its minimumReleaseAge, and adds @thyi/* after the packages it excludes", () => {
+  describe("Scenario: A workspace with other release age settings is aligned", () => {
+    it("sets minimumReleaseAge to 4320, and adds @thyi/*, @types/node and typescript after the packages it excludes", () => {
       const { workspace } = setUp({
         "package.json": createPackageJsonFixture({ packageManager: "pnpm@12.11.2" }),
         "pnpm-workspace.yaml": "minimumReleaseAge: 60\nminimumReleaseAgeExclude:\n  - foo\n",
       });
 
       expect(workspace).toBe(
-        'minimumReleaseAge: 60\nminimumReleaseAgeExclude:\n  - foo\n  - "@thyi/*"\n',
+        'minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - foo\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n',
       );
     });
   });
 
   describe("Scenario: A project that already extends the preset", () => {
     it("writes nothing, leaving the release it extends for Renovate to update", () => {
-      const workspace = 'minimumReleaseAge: 1440\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n';
+      const workspace =
+        'minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n';
       const result = setUp({
         "package.json": createPackageJsonFixture(),
         "renovate.jsonc": createRenovateConfigurationFixture("1.0.0"),
