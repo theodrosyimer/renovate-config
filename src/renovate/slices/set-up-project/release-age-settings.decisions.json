@@ -10,6 +10,15 @@
         "Keeping an age a project already set: projects would differ, and a frozen install under a higher age refuses a lock file entry younger than it",
         "One day (`1440`) and `@thyi/*` alone: neither the template's settings nor Renovate's cooldown"
       ]
+    },
+    {
+      "decision": "The setup raises the age only when no `pnpm-lock.yaml` entry outside the exclusions is younger than three days. Otherwise it keeps the current age (the workspace's own, or pnpm's default of one day), still aligns the exclusions, and prints the young entries and the time the last is old enough, from which a run of the setup raises it.",
+      "by": "the owner, 2026-12-11",
+      "why": "pnpm 12 checks every lockfile entry against the age, not only a new resolution. Raising it from one day to three on 2026-12-11 broke every install until each entry was three days old: contract's, release-it-config's CI (`ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`, run 48695158272) and claude-code's pre-commit hook, on six packages published 2026-12-08. An exclusion matches a package's own name only, so `@thyi/*` never covers what the owner's packages depend on. An entry published at the cutoff is old enough, as pnpm counts it. The times come from `pnpm view`, so from the registry and with the credentials the project installs with: on a copy of claude-code's lockfile (586 names) it took 41 seconds and named `eslint-plugin-better-tailwindcss@4.12.0`, old enough at 2026-12-11T13:34:31Z, the time its hook had refused it until.",
+      "refused": [
+        "One day for good: Renovate's cooldown holds back only the package it updates, and the lockfile it regenerates resolves that package's dependencies with pnpm, so pnpm's age is the only one that reaches them; one age for both is the consistent one (owner, 2026-12-11)",
+        "Raising the age anyway, and letting installs fail until the entries are old enough"
+      ]
     }
   ]
 }

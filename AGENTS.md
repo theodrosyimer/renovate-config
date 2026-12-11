@@ -41,6 +41,8 @@ hand (README.md, "Set up a project"). Run it in a project, never in this reposit
   project layout), `infrastructure/` (the disk, and git with the GitHub CLI), `slices/set-up-project/`;
   `src/cli.ts` is the command line, `src/index.ts` the public contract only.
 - **The `gh` calls are never run by a test**: they change a real repository.
+- **`pnpm view` is run by one test**, `pnpm-view-publication-times.integration.test.ts`: it reads
+  versions published years ago from npm, so it needs the network, as `pnpm install` does.
 
 ## Commands
 
@@ -88,7 +90,9 @@ The owner's rulings, each dated:
   without its extension: `default.decisions.json`), with what was refused, current decisions only;
   a decision spanning the repository is an ADR in `docs/adr/`. History is `git log`.
 - **The repository is public**, named `renovate-config` (2026-12-10).
-- **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=24.14.1`.
+- **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=26.0.0`,
+  the first Node with Temporal on by default, which its dates use (owner, 2026-12-11;
+  `package.decisions.json`).
 - **Release matters use `release-it-config`'s setup**, the source of truth of every project's
   release configuration and release workflow; the workflow is never written anew. This repository
   is set up by it, `pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm` (2026-12-10).

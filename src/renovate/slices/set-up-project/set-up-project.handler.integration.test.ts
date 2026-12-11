@@ -1,17 +1,20 @@
 /**
  * The scenarios of renovate-config/renovate/set-up-project (src/renovate/prd.json), each Given
- * written as files in a scratch project, its When run through the handler with the real disk and a
- * fake of the GitHub repository.
+ * written as files in a scratch project, its When run through the handler with the real disk, a
+ * fake of the GitHub repository and a fake of the registry's publication times.
  */
 import { afterEach, describe, expect, it } from "vitest";
 
 import { GitHubFake } from "#/renovate/infrastructure/github/github.fake";
 import {
+  createLockfileFixture,
   createPackageJsonFixture,
   createRenovateConfigurationFixture,
   createScratchProjectFixture,
   type ScratchProject,
 } from "#/renovate/infrastructure/project/scratch-project.fixture";
+import { PublicationTimesFake } from "#/renovate/infrastructure/registry/publication-times.fake";
+import type { PublishedPackage } from "#/renovate/slices/set-up-project/publication-times.port";
 import { ExistingRenovateConfigurationError } from "#/renovate/slices/set-up-project/set-up-project.errors";
 import {
   DEPENDABOT_CLOSING_COMMENT,
@@ -20,15 +23,27 @@ import {
 
 const RELEASE = "1.0.1";
 
+const NOW = Temporal.Instant.from("2026-12-11T02:00:00Z");
+
 const DEPENDABOT_CONFIGURATION = "version: 2\nupdates: []\n";
+
+const ALIGNED_EXCLUSIONS =
+  'minimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n';
 
 const scratches: ScratchProject[] = [];
 
-const setUp = (files: Record<string, string>, gitHub = new GitHubFake()) => {
+const setUp = async (
+  files: Record<string, string>,
+  {
+    gitHub = new GitHubFake(),
+    publicationTimes = new PublicationTimesFake(),
+  }: { gitHub?: GitHubFake; publicationTimes?: PublicationTimesFake } = {},
+) => {
   const scratch = createScratchProjectFixture(files);
   scratches.push(scratch);
-  const answer = new SetUpProjectHandler(scratch.project, gitHub).execute({
+  const answer = await new SetUpProjectHandler(scratch.project, gitHub, publicationTimes).execute({
     presetRelease: RELEASE,
+    now: NOW,
   });
   return {
     answer,
@@ -47,14 +62,28 @@ const createGitHubFixture = (
   return gitHub;
 };
 
+/** The registry's publication times, each `[<name>@<version>, <ISO 8601 time>]`. */
+const createPublicationTimesFixture = (times: [string, string][]): PublicationTimesFake => {
+  const publicationTimes = new PublicationTimesFake();
+  publicationTimes.publishedPackages = times.map(([key, time]): PublishedPackage => {
+    const at = key.lastIndexOf("@");
+    return {
+      name: key.substring(0, at),
+      version: key.substring(at + 1),
+      publishedAt: Temporal.Instant.from(time),
+    };
+  });
+  return publicationTimes;
+};
+
 afterEach(() => {
   for (const scratch of scratches.splice(0)) scratch.remove();
 });
 
 describe("renovate-config/renovate/set-up-project", () => {
   describe("Scenario: The owner sets up a pnpm workspace with no Renovate configuration", () => {
-    it("writes renovate.jsonc extending the preset at its own release, and aligns pnpm-workspace.yaml on the release age settings, keeping the rest", () => {
-      const { answer, renovateConfiguration, workspace } = setUp({
+    it("writes renovate.jsonc extending the preset at its own release, and aligns pnpm-workspace.yaml on the release age settings, keeping the rest", async () => {
+      const { answer, renovateConfiguration, workspace } = await setUp({
         "package.json": createPackageJsonFixture(),
         "pnpm-workspace.yaml": "# the apps\npackages:\n  - apps/*\n",
       });
@@ -64,31 +93,29 @@ describe("renovate-config/renovate/set-up-project", () => {
           _tag: "SetUp",
           written: ["renovate.jsonc", "pnpm-workspace.yaml"],
           removed: [],
+          releaseAge: { _tag: "ReleaseAgeAligned" },
           gitHub: { _tag: "NoGitHubRepository" },
         },
         renovateConfiguration: createRenovateConfigurationFixture(RELEASE),
-        workspace:
-          '# the apps\npackages:\n  - apps/*\nminimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n',
+        workspace: `# the apps\npackages:\n  - apps/*\nminimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`,
       });
     });
   });
 
   describe("Scenario: A pnpm project with no pnpm-workspace.yaml", () => {
-    it("writes pnpm-workspace.yaml holding the release age settings", () => {
-      const { workspace } = setUp({
+    it("writes pnpm-workspace.yaml holding the release age settings", async () => {
+      const { workspace } = await setUp({
         "package.json": createPackageJsonFixture(),
-        "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+        "pnpm-lock.yaml": createLockfileFixture({}),
       });
 
-      expect(workspace).toBe(
-        'minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n',
-      );
+      expect(workspace).toBe(`minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`);
     });
   });
 
   describe("Scenario: The owner sets up a project that is not a pnpm project", () => {
-    it("writes renovate.jsonc alone", () => {
-      const { answer, workspace } = setUp({
+    it("writes renovate.jsonc alone", async () => {
+      const { answer, workspace } = await setUp({
         "package.json": createPackageJsonFixture(),
         "package-lock.json": "{}\n",
       });
@@ -98,6 +125,7 @@ describe("renovate-config/renovate/set-up-project", () => {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
           removed: [],
+          releaseAge: { _tag: "NoPnpmProject" },
           gitHub: { _tag: "NoGitHubRepository" },
         },
         workspace: undefined,
@@ -106,8 +134,8 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A workspace with other release age settings is aligned", () => {
-    it("sets minimumReleaseAge to 4320, and adds @thyi/*, @types/node and typescript after the packages it excludes", () => {
-      const { workspace } = setUp({
+    it("sets minimumReleaseAge to 4320, and adds @thyi/*, @types/node and typescript after the packages it excludes", async () => {
+      const { workspace } = await setUp({
         "package.json": createPackageJsonFixture({ packageManager: "pnpm@12.11.2" }),
         "pnpm-workspace.yaml": "minimumReleaseAge: 60\nminimumReleaseAgeExclude:\n  - foo\n",
       });
@@ -119,10 +147,9 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A project that already extends the preset", () => {
-    it("writes nothing, leaving the release it extends for Renovate to update", () => {
-      const workspace =
-        'minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n';
-      const result = setUp({
+    it("writes nothing, leaving the release it extends for Renovate to update", async () => {
+      const workspace = `minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`;
+      const result = await setUp({
         "package.json": createPackageJsonFixture(),
         "renovate.jsonc": createRenovateConfigurationFixture("1.0.0"),
         "pnpm-workspace.yaml": workspace,
@@ -133,6 +160,7 @@ describe("renovate-config/renovate/set-up-project", () => {
           _tag: "SetUp",
           written: [],
           removed: [],
+          releaseAge: { _tag: "ReleaseAgeAligned" },
           gitHub: { _tag: "NoGitHubRepository" },
         },
         renovateConfiguration: createRenovateConfigurationFixture("1.0.0"),
@@ -142,16 +170,16 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A project with its own Renovate configuration", () => {
-    it("refuses with ExistingRenovateConfigurationError, naming renovate.json, and changes nothing, on the disk or on GitHub", () => {
+    it("refuses with ExistingRenovateConfigurationError, naming renovate.json, and changes nothing, on the disk or on GitHub", async () => {
       const gitHub = createGitHubFixture("acme/tool", [3]);
-      const { answer, renovateConfiguration, workspace } = setUp(
+      const { answer, renovateConfiguration, workspace } = await setUp(
         {
           "package.json": createPackageJsonFixture(),
-          "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+          "pnpm-lock.yaml": createLockfileFixture({}),
           "renovate.json": '{ "extends": ["config:recommended"] }\n',
           ".github/dependabot.yml": DEPENDABOT_CONFIGURATION,
         },
-        gitHub,
+        { gitHub },
       );
 
       expect({
@@ -173,8 +201,8 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A Renovate configuration in package.json", () => {
-    it("refuses with ExistingRenovateConfigurationError, naming package.json", () => {
-      const { answer } = setUp({
+    it("refuses with ExistingRenovateConfigurationError, naming package.json", async () => {
+      const { answer } = await setUp({
         "package.json": createPackageJsonFixture({ renovate: { extends: ["config:recommended"] } }),
       });
 
@@ -186,9 +214,9 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: The project's GitHub repository has Dependabot pull requests", () => {
-    it("turns off Dependabot's security updates and closes each of its pull requests with the comment", () => {
+    it("turns off Dependabot's security updates and closes each of its pull requests with the comment", async () => {
       const gitHub = createGitHubFixture("acme/tool", [3, 4]);
-      const { answer } = setUp({ "package.json": createPackageJsonFixture() }, gitHub);
+      const { answer } = await setUp({ "package.json": createPackageJsonFixture() }, { gitHub });
 
       expect({
         answer,
@@ -199,6 +227,7 @@ describe("renovate-config/renovate/set-up-project", () => {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
           removed: [],
+          releaseAge: { _tag: "NoPnpmProject" },
           gitHub: { _tag: "GitHubConfigured", repository: "acme/tool", closedPullRequests: [3, 4] },
         },
         turnedOff: ["acme/tool"],
@@ -211,13 +240,13 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A Dependabot version-update file", () => {
-    it("removes .github/dependabot.yml, whose updates Renovate makes", () => {
-      const { answer } = setUp(
+    it("removes .github/dependabot.yml, whose updates Renovate makes", async () => {
+      const { answer } = await setUp(
         {
           "package.json": createPackageJsonFixture(),
           ".github/dependabot.yml": DEPENDABOT_CONFIGURATION,
         },
-        createGitHubFixture("acme/tool"),
+        { gitHub: createGitHubFixture("acme/tool") },
       );
 
       expect({
@@ -228,6 +257,7 @@ describe("renovate-config/renovate/set-up-project", () => {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
           removed: [".github/dependabot.yml"],
+          releaseAge: { _tag: "NoPnpmProject" },
           gitHub: { _tag: "GitHubConfigured", repository: "acme/tool", closedPullRequests: [] },
         },
         dependabotConfiguration: undefined,
@@ -236,18 +266,147 @@ describe("renovate-config/renovate/set-up-project", () => {
   });
 
   describe("Scenario: A project with no GitHub repository", () => {
-    it("writes the files, and answers that no GitHub repository was found, so nothing on GitHub changed", () => {
+    it("writes the files, and answers that no GitHub repository was found, so nothing on GitHub changed", async () => {
       const gitHub = new GitHubFake();
-      const { answer } = setUp({ "package.json": createPackageJsonFixture() }, gitHub);
+      const { answer } = await setUp({ "package.json": createPackageJsonFixture() }, { gitHub });
 
       expect({ answer, turnedOff: gitHub.securityUpdatesTurnedOff }).toEqual({
         answer: {
           _tag: "SetUp",
           written: ["renovate.jsonc"],
           removed: [],
+          releaseAge: { _tag: "NoPnpmProject" },
           gitHub: { _tag: "NoGitHubRepository" },
         },
         turnedOff: [],
+      });
+    });
+  });
+
+  describe("Scenario: A lockfile entry younger than three days keeps the current release age", () => {
+    it("keeps minimumReleaseAge 1440, aligns the exclusions, and names yargs@18.2.1 and when every entry is old enough", async () => {
+      const { answer, workspace } = await setUp(
+        {
+          "package.json": createPackageJsonFixture(),
+          "pnpm-workspace.yaml": "minimumReleaseAge: 1440\n",
+          "pnpm-lock.yaml": createLockfileFixture({ entries: ["yargs@18.2.1", "zod@4.6.7"] }),
+        },
+        {
+          publicationTimes: createPublicationTimesFixture([
+            ["yargs@18.2.1", "2026-12-08T03:08:43Z"],
+            ["zod@4.6.7", "2026-11-20T10:00:00Z"],
+          ]),
+        },
+      );
+
+      // A Temporal.Instant has no own field to compare, so each is compared as its ISO 8601 text
+      const releaseAge =
+        answer._tag === "SetUp" && answer.releaseAge._tag === "ReleaseAgeKept"
+          ? {
+              ...answer.releaseAge,
+              youngEntries: answer.releaseAge.youngEntries.map(({ publishedAt, ...entry }) => ({
+                ...entry,
+                publishedAt: publishedAt.toString(),
+              })),
+              oldEnoughAt: answer.releaseAge.oldEnoughAt.toString(),
+            }
+          : answer;
+      expect({ releaseAge, workspace }).toEqual({
+        releaseAge: {
+          _tag: "ReleaseAgeKept",
+          minimumReleaseAge: 1440,
+          youngEntries: [{ name: "yargs", version: "18.2.1", publishedAt: "2026-12-08T03:08:43Z" }],
+          oldEnoughAt: "2026-12-11T03:08:43Z",
+        },
+        workspace: `minimumReleaseAge: 1440\n${ALIGNED_EXCLUSIONS}`,
+      });
+    });
+  });
+
+  describe("Scenario: Every lockfile entry older than three days raises the release age", () => {
+    it("sets minimumReleaseAge to 4320, having asked the registry for pnpm@12.11.2 and zod@4.6.7, never for local-tool", async () => {
+      const publicationTimes = createPublicationTimesFixture([
+        ["zod@4.6.7", "2026-11-20T10:00:00Z"],
+      ]);
+      const { answer, workspace } = await setUp(
+        {
+          "package.json": createPackageJsonFixture(),
+          "pnpm-workspace.yaml": "minimumReleaseAge: 1440\n",
+          "pnpm-lock.yaml": createLockfileFixture({
+            pnpmEntries: ["pnpm@12.11.2"],
+            entries: ["zod@4.6.7"],
+            tarballs: ["local-tool@1.0.0"],
+          }),
+        },
+        { publicationTimes },
+      );
+
+      expect({
+        releaseAge: answer._tag === "SetUp" ? answer.releaseAge : answer,
+        workspace,
+        requested: publicationTimes.requestedPackages,
+      }).toEqual({
+        releaseAge: { _tag: "ReleaseAgeAligned" },
+        workspace: `minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`,
+        requested: [
+          [
+            { name: "pnpm", version: "12.11.2" },
+            { name: "zod", version: "4.6.7" },
+          ],
+        ],
+      });
+    });
+  });
+
+  describe("Scenario: An entry exactly three days old does not hold the release age back", () => {
+    it("sets minimumReleaseAge to 4320 for an entry published at the cutoff", async () => {
+      const { answer, workspace } = await setUp(
+        {
+          "package.json": createPackageJsonFixture(),
+          "pnpm-workspace.yaml": "minimumReleaseAge: 1440\n",
+          "pnpm-lock.yaml": createLockfileFixture({ entries: ["yargs@18.2.1"] }),
+        },
+        {
+          publicationTimes: createPublicationTimesFixture([
+            ["yargs@18.2.1", "2026-12-08T02:00:00Z"],
+          ]),
+        },
+      );
+
+      expect({
+        releaseAge: answer._tag === "SetUp" ? answer.releaseAge : answer,
+        workspace,
+      }).toEqual({
+        releaseAge: { _tag: "ReleaseAgeAligned" },
+        workspace: `minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`,
+      });
+    });
+  });
+
+  describe("Scenario: A young entry of an excluded package does not hold the release age back", () => {
+    it("sets minimumReleaseAge to 4320 although @thyi/contract and typescript are a day old", async () => {
+      const { answer, workspace } = await setUp(
+        {
+          "package.json": createPackageJsonFixture(),
+          "pnpm-workspace.yaml": "minimumReleaseAge: 1440\n",
+          "pnpm-lock.yaml": createLockfileFixture({
+            entries: ["@thyi/contract@0.1.0", "typescript@7.0.2"],
+          }),
+        },
+        {
+          publicationTimes: createPublicationTimesFixture([
+            ["@thyi/contract@0.1.0", "2026-12-10T00:00:00Z"],
+            ["typescript@7.0.2", "2026-12-10T00:00:00Z"],
+          ]),
+        },
+      );
+
+      expect({
+        releaseAge: answer._tag === "SetUp" ? answer.releaseAge : answer,
+        workspace,
+      }).toEqual({
+        releaseAge: { _tag: "ReleaseAgeAligned" },
+        workspace: `minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`,
       });
     });
   });

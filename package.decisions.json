@@ -1,0 +1,15 @@
+{
+  "file": "package.json",
+  "summary": "The package @thyi/renovate-config: its one entry, `.` (src/index.ts), the public contract, and its command line, `renovate-config` (dist/cli.js), run by `pnpm dlx @thyi/renovate-config setup`.",
+  "decisions": [
+    {
+      "decision": "The command runs on Node 26 and later: `engines.node` is `>=26.0.0`.",
+      "by": "the owner, 2026-12-11",
+      "why": "Its dates are Temporal's, as the owner's rules ask: when a lockfile entry was published, and when it is old enough. Node 26.0.0 is the first release with Temporal on by default (nodejs.org/blog/release/v26.0.0); Node 24 has none (`typeof Temporal` is `undefined` on 24.14.1 and 24.24.0). Every one of the owner's projects runs the latest LTS, which Renovate keeps current in its `.nvmrc` (`default.decisions.json`).",
+      "refused": [
+        "Keeping `>=24.14.1` with a Temporal polyfill as a runtime dependency: one more package in every project's setup, for a Node the owner's projects no longer run",
+        "`Date` for the publication times: the owner's rules forbid it"
+      ]
+    }
+  ]
+}

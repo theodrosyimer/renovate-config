@@ -36,6 +36,33 @@ export const createScratchProjectFixture = (files: Record<string, string>): Scra
 export const createPackageJsonFixture = (fields: Record<string, unknown> = {}): string =>
   `${JSON.stringify({ name: "@acme/tool", ...fields }, null, 2)}\n`;
 
+/**
+ * A `pnpm-lock.yaml` as pnpm 12 writes it: a first document for pnpm's own entries, then the
+ * project's, each key `<name>@<version>` resolved from the registry, and each tarball given
+ * resolved from a URL, which the registry has no publication time for.
+ */
+export const createLockfileFixture = ({
+  pnpmEntries = [],
+  entries = [],
+  tarballs = [],
+}: {
+  pnpmEntries?: string[];
+  entries?: string[];
+  tarballs?: string[];
+}): string => {
+  const fromRegistry = (key: string) =>
+    `\n  '${key}':\n    resolution: {integrity: sha512-fixture}\n`;
+  const fromTarball = (key: string) =>
+    `\n  '${key}':\n    resolution: {tarball: https://example.com/${key}.tgz}\n`;
+  // pnpm leaves `packages` out of a document that holds none
+  const createDocument = (packages: string[]) =>
+    `---\nlockfileVersion: '9.0'\n${packages.length > 0 ? `\npackages:\n${packages.join("")}` : ""}`;
+  return [
+    createDocument(pnpmEntries.map(fromRegistry)),
+    createDocument([...entries.map(fromRegistry), ...tarballs.map(fromTarball)]),
+  ].join("\n");
+};
+
 /** The `renovate.jsonc` the setup writes, extending the preset at the release given. */
 export const createRenovateConfigurationFixture = (release: string): string =>
   `{\n  "$schema": "https://docs.renovatebot.com/renovate-schema.json",\n  "extends": ["github>theodrosyimer/renovate-config#v${release}"],\n}\n`;

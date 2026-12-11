@@ -10,26 +10,54 @@ import { isScalar, isSeq, parseDocument } from "yaml";
 /** Three days, in minutes: the cooldown Renovate's `config:best-practices` gives npm packages. */
 export const MINIMUM_RELEASE_AGE = 4320;
 
+/** pnpm's own `minimumReleaseAge` when the workspace sets none: one day, since pnpm 11. */
+export const PNPM_DEFAULT_MINIMUM_RELEASE_AGE = 1440;
+
 /** The packages pnpm installs the day they are published, the owner's among them. */
 export const EXCLUDED_PACKAGES = ["@thyi/*", "@types/node", "typescript"] as const;
 
 export type ReleaseAgeSettings = { changed: boolean; text: string };
 
-/** The workspace's text aligned on the settings; `changed` is false when it already held them. */
-export const addReleaseAgeSettings = (workspace: string | undefined): ReleaseAgeSettings => {
+/** The release age pnpm applies to the workspace: its own, else pnpm's default. */
+export const getMinimumReleaseAge = (workspace: string | undefined): number => {
+  const age: unknown = parseDocument(workspace ?? "").get("minimumReleaseAge");
+  return typeof age === "number" ? age : PNPM_DEFAULT_MINIMUM_RELEASE_AGE;
+};
+
+/** The packages the workspace excludes once aligned: its own, then the owner's. */
+export const getAlignedExclusions = (workspace: string | undefined): string[] => {
+  const excluded = parseDocument(workspace ?? "").get("minimumReleaseAgeExclude", true);
+  // A single package written as a scalar stays excluded, first in the list
+  const kept = isSeq(excluded)
+    ? excluded.items.flatMap((item) =>
+        isScalar(item) && typeof item.value === "string" ? [item.value] : [],
+      )
+    : isScalar(excluded) && typeof excluded.value === "string"
+      ? [excluded.value]
+      : [];
+  return [...new Set([...kept, ...EXCLUDED_PACKAGES])];
+};
+
+/**
+ * The workspace's text aligned on the settings; `changed` is false when it already held them.
+ * `raiseAge` false keeps the age the workspace has, while a lockfile entry is younger than three
+ * days: the exclusions are aligned either way.
+ */
+export const addReleaseAgeSettings = (
+  workspace: string | undefined,
+  { raiseAge }: { raiseAge: boolean },
+): ReleaseAgeSettings => {
   const document = parseDocument(workspace ?? "");
   let changed = false;
 
-  if (document.get("minimumReleaseAge") !== MINIMUM_RELEASE_AGE) {
+  if (raiseAge && document.get("minimumReleaseAge") !== MINIMUM_RELEASE_AGE) {
     document.set("minimumReleaseAge", MINIMUM_RELEASE_AGE);
     changed = true;
   }
 
   const excluded = document.get("minimumReleaseAgeExclude", true);
   if (!isSeq(excluded)) {
-    // A single package written as a scalar stays excluded, first in the list
-    const kept = isScalar(excluded) && typeof excluded.value === "string" ? [excluded.value] : [];
-    document.set("minimumReleaseAgeExclude", [...new Set([...kept, ...EXCLUDED_PACKAGES])]);
+    document.set("minimumReleaseAgeExclude", getAlignedExclusions(workspace));
     return { changed: true, text: document.toString() };
   }
   for (const name of EXCLUDED_PACKAGES) {

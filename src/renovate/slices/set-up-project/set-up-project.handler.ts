@@ -1,11 +1,12 @@
 /**
  * Sets a project up, once, from its root: writes `renovate.jsonc` extending the preset at the
- * given release, unless the project already extends the preset; in a pnpm project, adds the
- * release age settings `pnpm-workspace.yaml` lacks; removes Dependabot's version-update file,
- * whose updates Renovate makes; on the project's GitHub repository, turns off Dependabot's security
- * updates and closes the pull requests Dependabot opened. A Renovate configuration that does not
- * extend the preset is refused before anything is written or removed: nothing of it is removed
- * before the owner assesses it.
+ * given release, unless the project already extends the preset; in a pnpm project, aligns
+ * `pnpm-workspace.yaml` on the release age settings, raising the age only when no lockfile entry
+ * is younger than it, since pnpm would then refuse every install; removes Dependabot's
+ * version-update file, whose updates Renovate makes; on the project's GitHub repository, turns off
+ * Dependabot's security updates and closes the pull requests Dependabot opened. A Renovate
+ * configuration that does not extend the preset is refused before anything is written or removed:
+ * nothing of it is removed before the owner assesses it.
  */
 import { z } from "zod";
 
@@ -20,21 +21,56 @@ import {
   WORKSPACE_PATH,
 } from "#/renovate/contracts/project-layout";
 import type { GitHubPort } from "#/renovate/slices/set-up-project/github.port";
+import {
+  findYoungEntries,
+  isExcludedPackage,
+  readLockfileEntries,
+} from "#/renovate/slices/set-up-project/lockfile-release-age";
 import type { ProjectPort } from "#/renovate/slices/set-up-project/project.port";
-import { addReleaseAgeSettings } from "#/renovate/slices/set-up-project/release-age-settings";
+import type {
+  PublicationTimesPort,
+  PublishedPackage,
+} from "#/renovate/slices/set-up-project/publication-times.port";
+import {
+  addReleaseAgeSettings,
+  getAlignedExclusions,
+  getMinimumReleaseAge,
+  MINIMUM_RELEASE_AGE,
+} from "#/renovate/slices/set-up-project/release-age-settings";
 import { ExistingRenovateConfigurationError } from "#/renovate/slices/set-up-project/set-up-project.errors";
 
 export type SetUpProjectInput = {
   /** The preset's release the project extends: the setup command's own version. */
   presetRelease: string;
+  /** The time the setup runs: a lockfile entry's age is counted to it. */
+  now: Temporal.Instant;
 };
 
 export type GitHubOutcome =
   | { _tag: "NoGitHubRepository" }
   | { _tag: "GitHubConfigured"; repository: string; closedPullRequests: number[] };
 
+export type ReleaseAgeOutcome =
+  | { _tag: "NoPnpmProject" }
+  | { _tag: "ReleaseAgeAligned" }
+  | {
+      _tag: "ReleaseAgeKept";
+      /** The age the workspace keeps: its own, or pnpm's default. */
+      minimumReleaseAge: number;
+      /** The lockfile entries younger than the settings' age, oldest first. */
+      youngEntries: PublishedPackage[];
+      /** When the last of them is old enough: a run of the setup from then on raises the age. */
+      oldEnoughAt: Temporal.Instant;
+    };
+
 export type SetUpProjectAnswer =
-  | { _tag: "SetUp"; written: string[]; removed: string[]; gitHub: GitHubOutcome }
+  | {
+      _tag: "SetUp";
+      written: string[];
+      removed: string[];
+      releaseAge: ReleaseAgeOutcome;
+      gitHub: GitHubOutcome;
+    }
   | { _tag: "Refused"; error: ExistingRenovateConfigurationError };
 
 /** The comment each Dependabot pull request is closed with. */
@@ -81,16 +117,21 @@ const isPnpmProject = (project: ProjectPort, packageJson: PackageJson | undefine
 const createRenovateConfiguration = (presetRelease: string): string =>
   `{\n  "$schema": "https://docs.renovatebot.com/renovate-schema.json",\n  "extends": ["${getPresetReference(presetRelease)}"],\n}\n`;
 
-export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpProjectAnswer> {
+export class SetUpProjectHandler implements Executable<
+  SetUpProjectInput,
+  Promise<SetUpProjectAnswer>
+> {
   readonly project: ProjectPort;
   readonly gitHub: GitHubPort;
+  readonly publicationTimes: PublicationTimesPort;
 
-  constructor(project: ProjectPort, gitHub: GitHubPort) {
+  constructor(project: ProjectPort, gitHub: GitHubPort, publicationTimes: PublicationTimesPort) {
     this.project = project;
     this.gitHub = gitHub;
+    this.publicationTimes = publicationTimes;
   }
 
-  execute({ presetRelease }: SetUpProjectInput): SetUpProjectAnswer {
+  async execute({ presetRelease, now }: SetUpProjectInput): Promise<SetUpProjectAnswer> {
     const packageJson = readPackageJson(this.project);
     const configuration = findRenovateConfiguration(this.project, packageJson);
     if (configuration !== undefined && !configuration.extendsPreset) {
@@ -106,20 +147,57 @@ export class SetUpProjectHandler implements Executable<SetUpProjectInput, SetUpP
       written.push(RENOVATE_CONFIGURATION_PATH);
     }
 
-    if (isPnpmProject(this.project, packageJson)) {
-      const { changed, text } = addReleaseAgeSettings(this.project.readText(WORKSPACE_PATH));
-      if (changed) {
-        this.project.writeText(WORKSPACE_PATH, text);
-        written.push(WORKSPACE_PATH);
-      }
-    }
+    const releaseAge: ReleaseAgeOutcome = isPnpmProject(this.project, packageJson)
+      ? await this.alignReleaseAge(now, written)
+      : { _tag: "NoPnpmProject" };
 
     const removed = DEPENDABOT_CONFIGURATION_PATHS.filter(
       (path) => this.project.readText(path) !== undefined,
     );
     for (const path of removed) this.project.removeFile(path);
 
-    return { _tag: "SetUp", written, removed, gitHub: this.configureGitHub() };
+    return { _tag: "SetUp", written, removed, releaseAge, gitHub: this.configureGitHub() };
+  }
+
+  /** Aligns the workspace, raising its age unless a lockfile entry is younger than the new one. */
+  async alignReleaseAge(now: Temporal.Instant, written: string[]): Promise<ReleaseAgeOutcome> {
+    const workspace = this.project.readText(WORKSPACE_PATH);
+    const youngEntries = await this.findEntriesTooYoungToRaise(workspace, now);
+    const { changed, text } = addReleaseAgeSettings(workspace, {
+      raiseAge: youngEntries.length === 0,
+    });
+    if (changed) {
+      this.project.writeText(WORKSPACE_PATH, text);
+      written.push(WORKSPACE_PATH);
+    }
+
+    const last = youngEntries.at(-1);
+    if (last === undefined) return { _tag: "ReleaseAgeAligned" };
+    return {
+      _tag: "ReleaseAgeKept",
+      minimumReleaseAge: getMinimumReleaseAge(workspace),
+      youngEntries,
+      oldEnoughAt: last.publishedAt.add({ minutes: MINIMUM_RELEASE_AGE }),
+    };
+  }
+
+  /** The lockfile entries the settings' age would refuse; none when the age is not raised. */
+  async findEntriesTooYoungToRaise(
+    workspace: string | undefined,
+    now: Temporal.Instant,
+  ): Promise<PublishedPackage[]> {
+    const lockfile = this.project.readText(LOCKFILE_PATH);
+    if (lockfile === undefined || getMinimumReleaseAge(workspace) >= MINIMUM_RELEASE_AGE) return [];
+
+    const excluded = getAlignedExclusions(workspace);
+    const published = await this.publicationTimes.findPublicationTimes(
+      readLockfileEntries(lockfile),
+    );
+    return findYoungEntries(
+      published.filter(({ name }) => !isExcludedPackage(name, excluded)),
+      MINIMUM_RELEASE_AGE,
+      now,
+    );
   }
 
   configureGitHub(): GitHubOutcome {

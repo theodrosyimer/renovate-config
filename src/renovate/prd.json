@@ -23,18 +23,19 @@
           "edgeCases": {
             "broken-rule": "A project with its own Renovate configuration, A Renovate configuration in package.json",
             "state-variant": "A project that already extends the preset (set up); a project with no Renovate configuration is the success scenarios'",
-            "boundary": "n/a — nothing the setup reads is measured against a limit",
+            "boundary": "An entry exactly three days old does not hold the release age back",
             "zero-one-many": "A project with no GitHub repository, The project's GitHub repository has Dependabot pull requests (two), The owner sets up a pnpm workspace with no Renovate configuration (none)",
-            "before-at-after-deadline": "n/a — the setup depends on no date or time",
+            "before-at-after-deadline": "A lockfile entry younger than three days keeps the current release age (before), An entry exactly three days old does not hold the release age back (at), Every lockfile entry older than three days raises the release age (after)",
             "actor-and-permission": "n/a — the owner runs it in their own project, with their own GitHub CLI credentials",
             "duplicate-command": "A project that already extends the preset",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file",
+            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back",
             "invalid-input": "n/a — the command takes no argument; an unknown one is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its Zod schema refuses is refused at the boundary"
           },
           "minimalDataSchema": {
-            "presetVersion": "string().regex(/^\\d+\\.\\d+\\.\\d+$/)"
+            "presetVersion": "string().regex(/^\\d+\\.\\d+\\.\\d+$/)",
+            "now": "Temporal.Instant, the time the setup runs"
           },
           "acceptanceCriteria": [
             {
@@ -128,6 +129,50 @@
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
                 "entity": "the files written, and the answer says no GitHub repository was found, so nothing on GitHub changed"
+              }
+            },
+            {
+              "scenario": "A lockfile entry younger than three days keeps the current release age",
+              "given": [
+                "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds yargs@18.2.1, published 2026-12-08T03:08:43Z, and zod@4.6.7, published 2026-11-20T10:00:00Z",
+                "It is 2026-12-11T02:00:00Z"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml keeps minimumReleaseAge 1440 and gains minimumReleaseAgeExclude @thyi/*, @types/node and typescript; the answer names yargs@18.2.1, and 2026-12-11T03:08:43Z, the time every entry is old enough and a run of the setup raises the release age"
+              }
+            },
+            {
+              "scenario": "Every lockfile entry older than three days raises the release age",
+              "given": [
+                "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds pnpm@12.11.2 in its first document, pnpm's own, then zod@4.6.7, published 2026-11-20T10:00:00Z, and local-tool from a tarball, which has no publication time",
+                "It is 2026-12-11T02:00:00Z"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320; the registry is asked for pnpm@12.11.2 and zod@4.6.7, never for local-tool"
+              }
+            },
+            {
+              "scenario": "An entry exactly three days old does not hold the release age back",
+              "given": [
+                "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds yargs@18.2.1, published 2026-12-08T02:00:00Z",
+                "It is 2026-12-11T02:00:00Z"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320: pnpm refuses only an entry published after its cutoff"
+              }
+            },
+            {
+              "scenario": "A young entry of an excluded package does not hold the release age back",
+              "given": [
+                "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds @thyi/contract@0.1.0 and typescript@7.0.2, both published 2026-12-10T00:00:00Z",
+                "It is 2026-12-11T02:00:00Z"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320: pnpm installs @thyi/* and typescript whatever their age"
               }
             }
           ]

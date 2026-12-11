@@ -36,11 +36,12 @@ export const PROJECT_LAYOUT = {
   workspace: {
     path: "pnpm-workspace.yaml",
     description:
-      "In a pnpm project, the setup sets `minimumReleaseAge: 4320`, three days as Renovate's npm cooldown, and adds `@thyi/*`, `@types/node` and `typescript` to `minimumReleaseAgeExclude`, the settings the owner uses everywhere; other excluded packages stay (docs/consumer-setup.md, part 4).",
+      "In a pnpm project, the setup sets `minimumReleaseAge: 4320`, three days as Renovate's npm cooldown, and adds `@thyi/*`, `@types/node` and `typescript` to `minimumReleaseAgeExclude`, the settings the owner uses everywhere; other excluded packages stay (docs/consumer-setup.md, part 4). The age is raised only when no lockfile entry outside the exclusions is younger than three days.",
   },
   lockfile: {
     path: "pnpm-lock.yaml",
-    description: "A project that holds it is a pnpm project.",
+    description:
+      "A project that holds it is a pnpm project. Before raising the release age, the setup reads the registry entries of each of its documents, and their publication times through `pnpm view`, from the registry the project installs from.",
   },
   dependabotConfiguration: {
     paths: [".github/dependabot.yml", ".github/dependabot.yaml"],

@@ -111,6 +111,15 @@ dependencies; lockfile resolution can introduce transitive versions
 Renovate never age-checked. The pnpm setting applies to all
 dependencies including transitive ones, closing that gap.[^3]
 
+**d) Raised only when the lockfile allows it.** pnpm 12 checks every
+entry of `pnpm-lock.yaml` against the age, not only a new resolution,
+so raising it while an entry is younger breaks every install and hook
+until that entry is old enough. The setup reads the lockfile's entries
+and their publication times first; while one outside the exclusions is
+younger than three days, it keeps the current age, aligns the
+exclusions, and prints the young entries and the time from which a run
+of the setup raises the age.
+
 ## 5. Verify (first run)
 
 - Dependency Dashboard issue appears — this is also where "why is
