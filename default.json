@@ -33,9 +33,10 @@
       "automerge": true
     },
     {
-      "description": "Node.js in .nvmrc (the nvm manager): Renovate's node versioning proposes only releases whose major has reached LTS; patch and minor updates merge by themselves once every check of the branch passed, a new LTS major waits like every major",
+      "description": "Node.js in .nvmrc (the nvm manager): Renovate's node versioning proposes only releases whose major has reached LTS; patch and minor updates arrive at any time, not on the weekly schedule, since the owner's Mac installs a new LTS the night it ships and removes the one it replaces, and merge by themselves once every check of the branch passed; a new LTS major waits like every major",
       "matchManagers": ["nvm"],
       "matchUpdateTypes": ["patch", "minor"],
+      "schedule": ["at any time"],
       "automerge": true
     },
     {

@@ -70,7 +70,8 @@ node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts
   dependencies apart (docs/decision-log.md D-8).
 - Node.js in `.nvmrc` — kept on the latest LTS: Renovate proposes only
   releases whose major has reached LTS, and its patch and minor
-  updates merge by themselves (docs/decision-log.md D-16).
+  updates arrive at any time and merge by themselves
+  (docs/decision-log.md D-16, D-17).
 - Majors — routed through Dependency Dashboard approval: a deliberate
   planning step, not a stream of PRs.[^2]
 - Weekly schedule (Europe/Paris) for everything third-party;

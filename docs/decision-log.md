@@ -403,3 +403,21 @@ request matched no automerge rule and waited for the owner.
 
 **Reopens when.** A Node patch or minor breaks a project although its
 checks passed.
+
+## D-17 — `.nvmrc` updates arrive at any time, not weekly
+
+**Decision** (2026-12-11). D-16's rule for the `nvm` manager also sets
+`schedule: ["at any time"]`: a Node patch or minor update of `.nvmrc` is
+proposed on Renovate's next run, not on the weekly schedule.
+
+**Why.** The owner's daily job installs a new Node LTS at 03:00 and
+uninstalls the one it replaces (dotfiles `zsh/custom/node.zsh`,
+`fnm uninstall "$previous_lts_version"`), and `fnm exec`, through which
+`node` and `pnpm` run, installs nothing: on a version it lacks it stops
+("Requested version v24.13.0 is not currently installed", measured
+2026-12-11). A `.nvmrc` left on the old version for up to a week would
+stop every command in that project. Node releases carry no npm
+cooldown (the preset's three days are npm's), so nothing holds the
+update back but the schedule, which this rule lifts.
+
+**Reopens when.** A Node release must wait before projects take it.
