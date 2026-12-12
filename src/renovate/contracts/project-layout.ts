@@ -5,54 +5,54 @@
  */
 export const PROJECT_LAYOUT = {
   renovateConfiguration: {
-    path: "renovate.jsonc",
+    path: 'renovate.jsonc',
     description:
       "The Renovate configuration the setup writes when the project has none: it extends the preset at the setup command's own release.",
   },
   renovateConfigurationFiles: {
     paths: [
-      "renovate.json",
-      "renovate.jsonc",
-      "renovate.json5",
-      ".github/renovate.json",
-      ".github/renovate.jsonc",
-      ".github/renovate.json5",
-      ".gitlab/renovate.json",
-      ".gitlab/renovate.jsonc",
-      ".gitlab/renovate.json5",
-      ".renovaterc",
-      ".renovaterc.json",
-      ".renovaterc.jsonc",
-      ".renovaterc.json5",
+      'renovate.json',
+      'renovate.jsonc',
+      'renovate.json5',
+      '.github/renovate.json',
+      '.github/renovate.jsonc',
+      '.github/renovate.json5',
+      '.gitlab/renovate.json',
+      '.gitlab/renovate.jsonc',
+      '.gitlab/renovate.json5',
+      '.renovaterc',
+      '.renovaterc.json',
+      '.renovaterc.jsonc',
+      '.renovaterc.json5',
     ],
     description:
       "Every file Renovate reads its configuration from, besides package.json's `renovate` key (renovate 45.16.3, `lib/config/app-strings.ts`): one that does not extend the preset makes the setup refuse.",
   },
   packageJson: {
-    path: "package.json",
+    path: 'package.json',
     description:
-      "Its `renovate` key is a Renovate configuration too; its `packageManager` names pnpm in a pnpm project.",
+      'Its `renovate` key is a Renovate configuration too; its `packageManager` names pnpm in a pnpm project.',
   },
   workspace: {
-    path: "pnpm-workspace.yaml",
+    path: 'pnpm-workspace.yaml',
     description:
       "In a pnpm project, the setup sets `minimumReleaseAge: 4320`, three days as Renovate's npm cooldown, and adds `@thyi/*`, `@types/node` and `typescript` to `minimumReleaseAgeExclude`, the settings the owner uses everywhere; other excluded packages stay (docs/consumer-setup.md, part 4). The age is raised only when no lockfile entry outside the exclusions is younger than three days.",
   },
   lockfile: {
-    path: "pnpm-lock.yaml",
+    path: 'pnpm-lock.yaml',
     description:
-      "A project that holds it is a pnpm project. Before raising the release age, the setup reads the registry entries of each of its documents, and their publication times through `pnpm view`, from the registry the project installs from.",
+      'A project that holds it is a pnpm project. Before raising the release age, the setup reads the registry entries of each of its documents, and their publication times through `pnpm view`, from the registry the project installs from.',
   },
   dependabotConfiguration: {
-    paths: [".github/dependabot.yml", ".github/dependabot.yaml"],
+    paths: ['.github/dependabot.yml', '.github/dependabot.yaml'],
     description:
       "Dependabot's version updates, which duplicate Renovate's: the setup removes the file.",
   },
-} as const;
+} as const
 
-export const RENOVATE_CONFIGURATION_PATH = PROJECT_LAYOUT.renovateConfiguration.path;
-export const RENOVATE_CONFIGURATION_PATHS = PROJECT_LAYOUT.renovateConfigurationFiles.paths;
-export const PACKAGE_JSON_PATH = PROJECT_LAYOUT.packageJson.path;
-export const WORKSPACE_PATH = PROJECT_LAYOUT.workspace.path;
-export const LOCKFILE_PATH = PROJECT_LAYOUT.lockfile.path;
-export const DEPENDABOT_CONFIGURATION_PATHS = PROJECT_LAYOUT.dependabotConfiguration.paths;
+export const RENOVATE_CONFIGURATION_PATH = PROJECT_LAYOUT.renovateConfiguration.path
+export const RENOVATE_CONFIGURATION_PATHS = PROJECT_LAYOUT.renovateConfigurationFiles.paths
+export const PACKAGE_JSON_PATH = PROJECT_LAYOUT.packageJson.path
+export const WORKSPACE_PATH = PROJECT_LAYOUT.workspace.path
+export const LOCKFILE_PATH = PROJECT_LAYOUT.lockfile.path
+export const DEPENDABOT_CONFIGURATION_PATHS = PROJECT_LAYOUT.dependabotConfiguration.paths

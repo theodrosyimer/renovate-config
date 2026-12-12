@@ -4,56 +4,60 @@
  * per package name, a few at a time. A call that fails throws, as the GitHub adapter's do: the
  * setup can be run again.
  */
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 
-import { z } from "zod";
+import { z } from 'zod'
 
 import type {
   PackageVersion,
   PublicationTimesPort,
   PublishedPackage,
-} from "#/renovate/slices/set-up-project/publication-times.port";
+} from '#/renovate/slices/set-up-project/publication-times.port'
 
-const runFile = promisify(execFile);
+const runFile = promisify(execFile)
 
 /** How many `pnpm view` calls run at once. */
-const CONCURRENT_CALLS = 16;
+const CONCURRENT_CALLS = 16
 
 /** `time` maps each version, and `created` and `modified`, to an ISO 8601 time. */
-const timesSchema = z.record(z.string(), z.string());
+const timesSchema = z.record(z.string(), z.string())
 
 export class PnpmViewPublicationTimes implements PublicationTimesPort {
-  readonly root: string;
+  readonly root: string
 
   constructor(root: string) {
-    this.root = root;
+    this.root = root
   }
 
-  async findPublicationTimes(packages: PackageVersion[]): Promise<PublishedPackage[]> {
-    const versionsByName = Map.groupBy(packages, ({ name }) => name);
-    const names = [...versionsByName.keys()];
-    const published: PublishedPackage[] = [];
+  async findPublicationTimes(packages: Array<PackageVersion>): Promise<Array<PublishedPackage>> {
+    const versionsByName = Map.groupBy(packages, ({ name }) => name)
+    const names = [...versionsByName.keys()]
+    const published: Array<PublishedPackage> = []
 
     for (let start = 0; start < names.length; start += CONCURRENT_CALLS) {
-      const batch = names.slice(start, start + CONCURRENT_CALLS);
-      const times = await Promise.all(batch.map((name) => this.readTimes(name)));
+      const batch = names.slice(start, start + CONCURRENT_CALLS)
+      const times = await Promise.all(batch.map((name) => this.readTimes(name)))
+
       for (const [index, name] of batch.entries()) {
         for (const { version } of versionsByName.get(name) ?? []) {
-          const time = times[index]?.[version];
-          if (time === undefined) continue;
-          published.push({ name, version, publishedAt: Temporal.Instant.from(time) });
+          const time = times[index]?.[version]
+
+          if (time === undefined) continue
+          published.push({ name, version, publishedAt: Temporal.Instant.from(time) })
         }
       }
     }
-    return published;
+
+    return published
   }
 
   async readTimes(name: string): Promise<Record<string, string>> {
-    const { stdout } = await runFile("pnpm", ["view", name, "time", "--json"], {
+    const { stdout } = await runFile('pnpm', ['view', name, 'time', '--json'], {
       cwd: this.root,
-      encoding: "utf8",
-    });
-    return timesSchema.parse(JSON.parse(stdout));
+      encoding: 'utf8',
+    })
+
+    return timesSchema.parse(JSON.parse(stdout))
   }
 }

@@ -3,14 +3,15 @@ import type {
   PackageVersion,
   PublicationTimesPort,
   PublishedPackage,
-} from "#/renovate/slices/set-up-project/publication-times.port";
+} from '#/renovate/slices/set-up-project/publication-times.port'
 
 export class PublicationTimesFake implements PublicationTimesPort {
-  publishedPackages: PublishedPackage[] = [];
-  requestedPackages: PackageVersion[][] = [];
+  publishedPackages: Array<PublishedPackage> = []
+  requestedPackages: Array<Array<PackageVersion>> = []
 
-  findPublicationTimes(packages: PackageVersion[]): Promise<PublishedPackage[]> {
-    this.requestedPackages.push(packages);
-    return Promise.resolve(this.publishedPackages);
+  findPublicationTimes(packages: Array<PackageVersion>): Promise<Array<PublishedPackage>> {
+    this.requestedPackages.push(packages)
+
+    return Promise.resolve(this.publishedPackages)
   }
 }

@@ -33,8 +33,6 @@
   "scripts": {
     "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
     "check": "pnpm ts:check && pnpm test",
-    "fmt": "oxfmt .",
-    "fmt:check": "oxfmt --check .",
     "prepare": "git config core.hooksPath .githooks",
     "release": "release-it",
     "release:dry": "release-it --dry-run",
@@ -42,20 +40,30 @@
     "ts:check": "node node_modules/ts7/bin/tsc --noEmit -p tsconfig.json",
     "validate": "renovate-config-validator --strict default.json",
     "release:first-publish": "release-it-config publish",
-    "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts"
+    "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --fix",
+    "lint:check": "oxlint --type-aware --type-check --max-warnings=0"
   },
   "dependencies": {
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
     "@release-it/conventional-changelog": "12.0.2",
+    "@thyi/oxc-config": "4.6.0",
     "@thyi/release-it-config": "1.0.1",
     "@types/node": "26.6.11",
-    "oxfmt": "0.64.0",
+    "lint-staged": "17.7.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
     "release-it": "21.1.3",
     "renovate": "45.16.3",
     "ts7": "npm:typescript@7.0.2",
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
   "engines": {

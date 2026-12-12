@@ -12,4 +12,4 @@ allowBuilds:
   protobufjs: false
   re2: true
 minimumReleaseAgeExclude:
-  - "@thyi/*"
+  - '@thyi/*'

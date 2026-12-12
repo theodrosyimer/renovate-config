@@ -147,26 +147,16 @@ CI-specific gotchas:
 
 ## Validation layers
 
-1. **Formatting** — `oxfmt --check` (first step in `validate.yml`;
-   `.oxfmtrc.json` pins the style, `pnpm fmt` fixes). oxfmt covers
-   this repo's entire meaningful file set — JSON, JSONC, YAML,
-   Markdown — verified including that its JSONC output (trailing
-   commas) parses clean through the strict validator. `oxlint` is
-   deliberately absent: there is no JS/TS here to lint. `CHANGELOG.md`
-   is ignored (`.oxfmtrc.json`): release-it writes it in CI, in a format
-   oxfmt changes, so checking it failed `validate` after every release.
-
-   Shared-config migration (pending): `.oxfmtrc.json` has **no
-   `extends`** (verified against oxfmt 0.64.0's
-   `configuration_schema.json` — the key does not exist). The
-   sharing mechanism is the `-c/--config=PATH` flag, which accepts
-   `.json/.jsonc/.ts/.js/...` and provably applies a config from
-   inside `node_modules` (probe: quote style + semicolons flipped).
-   Once `@thyi/oxc-config` publishes its `oxfmt` export:
-   `pnpm add -D -E @thyi/oxc-config`, then point the scripts at it —
-   `"fmt": "oxfmt -c node_modules/@thyi/oxc-config/oxfmt.js ."` —
-   and delete `.oxfmtrc.json`. Blocked at scaffold time: the package
-   is not on the registry yet (404 verified).
+1. **Formatting and lint** — `pnpm format:check` and `pnpm lint:check`
+   (the first steps in `validate.yml`; `pnpm format` and `pnpm lint`
+   fix), configured from `@thyi/oxc-config`'s presets by its
+   `oxc-config setup` (`oxfmt.config.ts`, `oxlint.config.ts`). oxfmt
+   covers this repo's entire meaningful file set — JSON, JSONC, YAML,
+   Markdown, TypeScript — verified including that its JSONC output
+   (trailing commas) parses clean through the strict validator.
+   `CHANGELOG.md` is ignored (`oxfmt.config.ts`): release-it writes it
+   in CI, in a format oxfmt changes, so checking it failed `validate`
+   after every release.
 
 2. **Release gate** — `before:init` hook (above).
 3. **Pre-commit hook** — `.githooks/pre-commit` runs the formatting

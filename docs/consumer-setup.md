@@ -86,8 +86,8 @@ excludes:
 # pnpm-workspace.yaml
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
-  - "@thyi/*"
-  - "@types/node"
+  - '@thyi/*'
+  - '@types/node'
   - typescript
 ```
 
@@ -133,7 +133,7 @@ of the setup raises the age.
 
 - Add the validator to consumer CI (hand edits happen in consumer
   configs): `npx --yes --package renovate -- renovate-config-validator
---strict renovate.jsonc`
+  --strict renovate.jsonc`
 - Nested-monorepo caveat: Renovate updates every `package.json` that
   references a dependency within one PR per dependency — no
   per-package PRs to fear.

@@ -47,13 +47,15 @@ hand (README.md, "Set up a project"). Run it in a project, never in this reposit
 ## Commands
 
 From the repository's root: `pnpm install`, `pnpm check` (types, then tests), `pnpm build` (to
-`dist/`, the published form) and `pnpm fmt`. A deliberate change of the contract is recorded with
+`dist/`, the published form), `pnpm format:check` and `pnpm lint:check` (`pnpm format` and
+`pnpm lint` fix), configured from `@thyi/oxc-config`'s presets by its `oxc-config setup`. A deliberate change of the contract is recorded with
 `pnpm contract:record`, in the same commit, and its page written again with
 `node --conditions=@repo/source ~/dev/projects/oss/contract/src/cli.ts generate` (`check` compares
 them) until `@thyi/contract` is published. The command sets up the folder it runs in, so run it
 from source in the project, never here:
 `node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup`. The
-pre-commit hook runs the format check, both validator runs and `pnpm check`.
+pre-commit hook runs the format check, the lint check, both validator runs and `pnpm check`, as
+`validate.yml` does; the commit-msg hook runs commitlint with `@thyi/oxc-config`'s preset.
 
 ## Always true
 

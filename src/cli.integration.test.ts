@@ -2,109 +2,110 @@
  * The command line as a project runs it, in a scratch project with no GitHub repository: the exit
  * code it answers with, as `COMMAND_LINE.exitCodes` promises, and where it writes its output.
  */
-import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
-import { afterEach, describe, expect, it } from "vitest";
-import { z } from "zod";
+import { afterEach, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 
 import {
+  type ScratchProject,
   createPackageJsonFixture,
   createRenovateConfigurationFixture,
   createScratchProjectFixture,
-  type ScratchProject,
-} from "#/renovate/infrastructure/project/scratch-project.fixture";
+} from '#/renovate/infrastructure/project/scratch-project.fixture'
 
-const CLI = resolve(import.meta.dirname, "cli.ts");
+const CLI = resolve(import.meta.dirname, 'cli.ts')
 
 /** The release the command writes: this package's own version. */
 const OWN_RELEASE = z
   .object({ version: z.string() })
-  .parse(JSON.parse(readFileSync(resolve(import.meta.dirname, "../package.json"), "utf8"))).version;
+  .parse(JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8'))).version
 
 const NO_GITHUB =
-  "no GitHub repository: the project's origin is not on github.com, so nothing changed on GitHub";
+  "no GitHub repository: the project's origin is not on github.com, so nothing changed on GitHub"
 
-const scratches: ScratchProject[] = [];
+const scratches: Array<ScratchProject> = []
 
-const run = (files: Record<string, string>, words: string[]) => {
-  const scratch = createScratchProjectFixture(files);
-  scratches.push(scratch);
+const run = (files: Record<string, string>, words: Array<string>) => {
+  const scratch = createScratchProjectFixture(files)
+  scratches.push(scratch)
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
-    ["--conditions=@repo/source", CLI, ...words],
+    ['--conditions=@repo/source', CLI, ...words],
     {
       cwd: scratch.root,
-      encoding: "utf8",
+      encoding: 'utf8',
     },
-  );
+  )
+
   return {
     status,
     stdout,
     stderr,
-    renovateConfiguration: scratch.project.readText("renovate.jsonc"),
-  };
-};
+    renovateConfiguration: scratch.project.readText('renovate.jsonc'),
+  }
+}
 
-const toOutput = (lines: string[]): string => lines.map((line) => `${line}\n`).join("");
+const toOutput = (lines: Array<string>): string => lines.map((line) => `${line}\n`).join('')
 
 afterEach(() => {
-  for (const scratch of scratches.splice(0)) scratch.remove();
-});
+  for (const scratch of scratches.splice(0)) scratch.remove()
+})
 
-describe("the command line", () => {
-  it("exits with 0 when it sets the project up, writing the preset at its own release and printing what it did and nothing to do by hand", () => {
-    expect(run({ "package.json": createPackageJsonFixture() }, ["setup"])).toEqual({
+describe('the command line', () => {
+  it('exits with 0 when it sets the project up, writing the preset at its own release and printing what it did and nothing to do by hand', () => {
+    expect(run({ 'package.json': createPackageJsonFixture() }, ['setup'])).toEqual({
       status: 0,
-      stdout: toOutput(["wrote renovate.jsonc", NO_GITHUB]),
-      stderr: "",
+      stdout: toOutput(['wrote renovate.jsonc', NO_GITHUB]),
+      stderr: '',
       renovateConfiguration: createRenovateConfigurationFixture(OWN_RELEASE),
-    });
-  });
+    })
+  })
 
-  it("exits with 0 in a project already set up, saying it wrote nothing", () => {
+  it('exits with 0 in a project already set up, saying it wrote nothing', () => {
     const files = {
-      "package.json": createPackageJsonFixture(),
-      "renovate.jsonc": createRenovateConfigurationFixture("1.0.0"),
-    };
+      'package.json': createPackageJsonFixture(),
+      'renovate.jsonc': createRenovateConfigurationFixture('1.0.0'),
+    }
 
-    expect(run(files, ["setup"])).toMatchObject({
+    expect(run(files, ['setup'])).toMatchObject({
       status: 0,
-      stdout: toOutput(["wrote nothing: the project already extends the preset", NO_GITHUB]),
-    });
-  });
+      stdout: toOutput(['wrote nothing: the project already extends the preset', NO_GITHUB]),
+    })
+  })
 
-  it("exits with 1 when the setup is refused, printing the refusal on standard error", () => {
+  it('exits with 1 when the setup is refused, printing the refusal on standard error', () => {
     const files = {
-      "package.json": createPackageJsonFixture(),
-      "renovate.json": '{ "extends": ["config:recommended"] }\n',
-    };
+      'package.json': createPackageJsonFixture(),
+      'renovate.json': '{ "extends": ["config:recommended"] }\n',
+    }
 
-    expect(run(files, ["setup"])).toEqual({
+    expect(run(files, ['setup'])).toEqual({
       status: 1,
-      stdout: "",
+      stdout: '',
       stderr: toOutput([
-        "renovate.json holds a Renovate configuration that does not extend the preset: assess it against the preset, add github>theodrosyimer/renovate-config#v<release> to its extends by hand, then run the setup again",
+        'renovate.json holds a Renovate configuration that does not extend the preset: assess it against the preset, add github>theodrosyimer/renovate-config#v<release> to its extends by hand, then run the setup again',
       ]),
       renovateConfiguration: undefined,
-    });
-  });
+    })
+  })
 
-  it("exits with 2 on no command, an unknown one, or an option or argument the command does not take, printing the usage", () => {
+  it('exits with 2 on no command, an unknown one, or an option or argument the command does not take, printing the usage', () => {
     const usage = {
       status: 2,
-      stdout: "",
-      stderr: "usage: renovate-config setup\n",
+      stdout: '',
+      stderr: 'usage: renovate-config setup\n',
       renovateConfiguration: undefined,
-    };
-    const files = { "package.json": createPackageJsonFixture() };
+    }
+    const files = { 'package.json': createPackageJsonFixture() }
 
     expect([
       run(files, []),
-      run(files, ["publish"]),
-      run(files, ["setup", "--force"]),
-      run(files, ["setup", "extra"]),
-    ]).toEqual([usage, usage, usage, usage]);
-  });
-});
+      run(files, ['publish']),
+      run(files, ['setup', '--force']),
+      run(files, ['setup', 'extra']),
+    ]).toEqual([usage, usage, usage, usage])
+  })
+})

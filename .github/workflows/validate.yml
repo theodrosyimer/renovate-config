@@ -29,7 +29,9 @@ jobs:
       - name: Install (pinned validator)
         run: pnpm ci
       - name: Check formatting (oxfmt)
-        run: pnpm fmt:check
+        run: pnpm format:check
+      - name: Lint (oxlint)
+        run: pnpm lint:check
       - name: Validate preset
         run: pnpm exec renovate-config-validator --strict default.json
       - name: Validate own renovate.jsonc

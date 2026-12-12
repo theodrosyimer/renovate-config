@@ -5,38 +5,40 @@
  * packages, `@types/node` and `typescript`. What else the file holds is kept, its comments and
  * the other packages it excludes included.
  */
-import { isScalar, isSeq, parseDocument } from "yaml";
+import { isScalar, isSeq, parseDocument } from 'yaml'
 
 /** Three days, in minutes: the cooldown Renovate's `config:best-practices` gives npm packages. */
-export const MINIMUM_RELEASE_AGE = 4320;
+export const MINIMUM_RELEASE_AGE = 4320
 
 /** pnpm's own `minimumReleaseAge` when the workspace sets none: one day, since pnpm 11. */
-export const PNPM_DEFAULT_MINIMUM_RELEASE_AGE = 1440;
+export const PNPM_DEFAULT_MINIMUM_RELEASE_AGE = 1440
 
 /** The packages pnpm installs the day they are published, the owner's among them. */
-export const EXCLUDED_PACKAGES = ["@thyi/*", "@types/node", "typescript"] as const;
+export const EXCLUDED_PACKAGES = ['@thyi/*', '@types/node', 'typescript'] as const
 
-export type ReleaseAgeSettings = { changed: boolean; text: string };
+export type ReleaseAgeSettings = { changed: boolean; text: string }
 
 /** The release age pnpm applies to the workspace: its own, else pnpm's default. */
 export const getMinimumReleaseAge = (workspace: string | undefined): number => {
-  const age: unknown = parseDocument(workspace ?? "").get("minimumReleaseAge");
-  return typeof age === "number" ? age : PNPM_DEFAULT_MINIMUM_RELEASE_AGE;
-};
+  const age: unknown = parseDocument(workspace ?? '').get('minimumReleaseAge')
+
+  return typeof age === 'number' ? age : PNPM_DEFAULT_MINIMUM_RELEASE_AGE
+}
 
 /** The packages the workspace excludes once aligned: its own, then the owner's. */
-export const getAlignedExclusions = (workspace: string | undefined): string[] => {
-  const excluded = parseDocument(workspace ?? "").get("minimumReleaseAgeExclude", true);
+export const getAlignedExclusions = (workspace: string | undefined): Array<string> => {
+  const excluded = parseDocument(workspace ?? '').get('minimumReleaseAgeExclude', true)
   // A single package written as a scalar stays excluded, first in the list
   const kept = isSeq(excluded)
     ? excluded.items.flatMap((item) =>
-        isScalar(item) && typeof item.value === "string" ? [item.value] : [],
+        isScalar(item) && typeof item.value === 'string' ? [item.value] : [],
       )
-    : isScalar(excluded) && typeof excluded.value === "string"
+    : isScalar(excluded) && typeof excluded.value === 'string'
       ? [excluded.value]
-      : [];
-  return [...new Set([...kept, ...EXCLUDED_PACKAGES])];
-};
+      : []
+
+  return [...new Set([...kept, ...EXCLUDED_PACKAGES])]
+}
 
 /**
  * The workspace's text aligned on the settings; `changed` is false when it already held them.
@@ -47,24 +49,27 @@ export const addReleaseAgeSettings = (
   workspace: string | undefined,
   { raiseAge }: { raiseAge: boolean },
 ): ReleaseAgeSettings => {
-  const document = parseDocument(workspace ?? "");
-  let changed = false;
+  const document = parseDocument(workspace ?? '')
+  let changed = false
 
-  if (raiseAge && document.get("minimumReleaseAge") !== MINIMUM_RELEASE_AGE) {
-    document.set("minimumReleaseAge", MINIMUM_RELEASE_AGE);
-    changed = true;
+  if (raiseAge && document.get('minimumReleaseAge') !== MINIMUM_RELEASE_AGE) {
+    document.set('minimumReleaseAge', MINIMUM_RELEASE_AGE)
+    changed = true
   }
 
-  const excluded = document.get("minimumReleaseAgeExclude", true);
+  const excluded = document.get('minimumReleaseAgeExclude', true)
+
   if (!isSeq(excluded)) {
-    document.set("minimumReleaseAgeExclude", getAlignedExclusions(workspace));
-    return { changed: true, text: document.toString() };
-  }
-  for (const name of EXCLUDED_PACKAGES) {
-    if (excluded.items.some((item) => isScalar(item) && item.value === name)) continue;
-    excluded.add(name);
-    changed = true;
+    document.set('minimumReleaseAgeExclude', getAlignedExclusions(workspace))
+
+    return { changed: true, text: document.toString() }
   }
 
-  return { changed, text: document.toString() };
-};
+  for (const name of EXCLUDED_PACKAGES) {
+    if (excluded.items.some((item) => isScalar(item) && item.value === name)) continue
+    excluded.add(name)
+    changed = true
+  }
+
+  return { changed, text: document.toString() }
+}
