@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.9.1](https://github.com/theodrosyimer/renovate-config/compare/v1.9.0...v1.9.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* single-quote the workspace's excluded names ([0fd920b](https://github.com/theodrosyimer/renovate-config/commit/0fd920b546684ab70c3ab79dc9172f80d67fdd7e))
+
+### 📚 Documentation
+
+* alchemy-setup is now deploy-platform ([7fbe29a](https://github.com/theodrosyimer/renovate-config/commit/7fbe29a6f90d2f367362ebbb919dae58f515dee6))
+* deploy-platform everywhere, records included ([ef8fc5f](https://github.com/theodrosyimer/renovate-config/commit/ef8fc5fb8dc863606a4b62e4f10faaa0ac42f774))
+
 ## [1.9.0](https://github.com/theodrosyimer/renovate-config/compare/v1.8.0...v1.9.0) (2026-12-11)
 
 ### ✨ Features
