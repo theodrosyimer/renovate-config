@@ -28,7 +28,7 @@ const NOW = Temporal.Instant.from('2026-12-11T02:00:00Z')
 const DEPENDABOT_CONFIGURATION = 'version: 2\nupdates: []\n'
 
 const ALIGNED_EXCLUSIONS =
-  'minimumReleaseAgeExclude:\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n'
+  "minimumReleaseAgeExclude:\n  - '@thyi/*'\n  - '@types/node'\n  - typescript\n"
 
 const scratches: Array<ScratchProject> = []
 
@@ -145,8 +145,20 @@ describe('renovate-config/renovate/set-up-project', () => {
       })
 
       expect(workspace).toBe(
-        'minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - foo\n  - "@thyi/*"\n  - "@types/node"\n  - typescript\n',
+        "minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - foo\n  - '@thyi/*'\n  - '@types/node'\n  - typescript\n",
       )
+    })
+  })
+
+  describe('Scenario: A workspace oxfmt formats', () => {
+    it("adds @types/node and typescript in single quotes, as oxfmt prints the '@thyi/*' it holds", async () => {
+      const { workspace } = await setUp({
+        'package.json': createPackageJsonFixture({ packageManager: 'pnpm@12.11.2' }),
+        'pnpm-workspace.yaml':
+          "minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - '@thyi/*'\n",
+      })
+
+      expect(workspace).toBe(`minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`)
     })
   })
 

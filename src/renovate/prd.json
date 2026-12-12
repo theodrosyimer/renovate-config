@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in their own project, with their own GitHub CLI credentials",
             "duplicate-command": "A project that already extends the preset",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back",
+            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back, A workspace oxfmt formats",
             "invalid-input": "n/a — the command takes no argument; an unknown one is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its Zod schema refuses is refused at the boundary"
           },
@@ -73,6 +73,16 @@
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320, and its minimumReleaseAgeExclude lists foo, then @thyi/*, @types/node and typescript"
+              }
+            },
+            {
+              "scenario": "A workspace oxfmt formats",
+              "given": [
+                "A pnpm project whose pnpm-workspace.yaml excludes '@thyi/*' in single quotes, as oxfmt prints YAML"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "@types/node and typescript added in single quotes too, so pnpm-workspace.yaml passes oxfmt's format check"
               }
             },
             {

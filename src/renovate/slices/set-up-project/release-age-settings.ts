@@ -18,6 +18,9 @@ export const EXCLUDED_PACKAGES = ['@thyi/*', '@types/node', 'typescript'] as con
 
 export type ReleaseAgeSettings = { changed: boolean; text: string }
 
+/** A string that needs quotes gets single ones, as oxfmt prints YAML, so its check passes. */
+const PRINT_OPTIONS = { singleQuote: true }
+
 /** The release age pnpm applies to the workspace: its own, else pnpm's default. */
 export const getMinimumReleaseAge = (workspace: string | undefined): number => {
   const age: unknown = parseDocument(workspace ?? '').get('minimumReleaseAge')
@@ -62,7 +65,7 @@ export const addReleaseAgeSettings = (
   if (!isSeq(excluded)) {
     document.set('minimumReleaseAgeExclude', getAlignedExclusions(workspace))
 
-    return { changed: true, text: document.toString() }
+    return { changed: true, text: document.toString(PRINT_OPTIONS) }
   }
 
   for (const name of EXCLUDED_PACKAGES) {
@@ -71,5 +74,5 @@ export const addReleaseAgeSettings = (
     changed = true
   }
 
-  return { changed, text: document.toString() }
+  return { changed, text: document.toString(PRINT_OPTIONS) }
 }
