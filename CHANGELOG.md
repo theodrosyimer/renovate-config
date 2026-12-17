@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.10.0](https://github.com/theodrosyimer/renovate-config/compare/v1.9.1...v1.10.0) (2026-12-17)
+
+### ✨ Features
+
+* lock files rebuilt daily, wider windows ([349163b](https://github.com/theodrosyimer/renovate-config/commit/349163b21f946bb85d790e4dca0e295608b27bd9))
+
+### 📚 Documentation
+
+* 93 onboarding pull requests, not 38 ([9face62](https://github.com/theodrosyimer/renovate-config/commit/9face623137414aa158d358512b885614fe14007))
+
 ## [1.9.1](https://github.com/theodrosyimer/renovate-config/compare/v1.9.0...v1.9.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
