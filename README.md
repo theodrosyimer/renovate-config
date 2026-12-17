@@ -61,7 +61,10 @@ setting the setup adds.
   updates arrive at any time, not weekly, and merge by themselves:
   the Mac installs each new LTS the night it ships.
 - Majors — routed through Dependency Dashboard approval: a deliberate
-  planning step, not a stream of PRs.[^2]
+  planning step, not a stream of PRs.[^2] Except Vitest's: vitest and
+  `@vitest/*` (`monorepo:vitest`) stay on their latest version, a major
+  arriving as one pull request that merges by itself once every check
+  of its branch passed.
 - Weekly schedule for everything third-party: Monday before 8 AM
   (Europe/Paris, `* 0-7 * * 1`), an eight-hour window, so two of the
   free plan's four-hourly jobs fall in it (`schedule:weekly`'s four

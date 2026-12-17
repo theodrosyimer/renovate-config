@@ -39,6 +39,13 @@
       "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Vitest stays on its latest version (owner, 2026-12-17): its majors arrive as pull requests with no Dependency Dashboard approval, as one group (vitest and @vitest/*, monorepo:vitest), and merge by themselves once every check of the branch passed",
+      "extends": ["monorepo:vitest"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": false,
+      "automerge": true
     }
   ]
 }

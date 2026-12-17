@@ -124,6 +124,9 @@ The owner's rulings, each dated:
   (renovate 45.16.3 reads `overrides` in `pnpm-workspace.yaml`, `extract/pnpm.ts`) but never
   writes one for pnpm (its lock-file-only updates cover npm and yarn lock files only,
   `manager/npm/update/locked-dependency/`).
+- **Every project uses the latest Vitest** (owner, 2026-12-17: "i want my projects to use the
+  latest vitest version"): the preset's last package rule takes Vitest's majors out of the
+  Dependency Dashboard approval and automerges them, CI gating each.
 - **The preset's schedule windows are at least eight hours**: Mend's free plan runs an active
   repository every 4 hours, and a narrower window can be missed (2026-12-17;
   `default.decisions.json`).
