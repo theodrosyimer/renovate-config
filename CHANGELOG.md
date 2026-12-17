@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.11.0](https://github.com/theodrosyimer/renovate-config/compare/v1.10.0...v1.11.0) (2026-12-17)
+
+### ✨ Features
+
+* vitest majors arrive and merge by themselves ([ce80bfb](https://github.com/theodrosyimer/renovate-config/commit/ce80bfb32853cf85b0bf3fa0a00afce8b66d441d))
+
 ## [1.10.0](https://github.com/theodrosyimer/renovate-config/compare/v1.9.1...v1.10.0) (2026-12-17)
 
 ### ✨ Features
