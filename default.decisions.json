@@ -12,11 +12,13 @@
       ]
     },
     {
-      "decision": "Lock file maintenance merges by itself: `lockFileMaintenance.automerge: true`.",
-      "by": "the owner, 2026-12-07 in deploy-platform; for every project 2026-12-09",
-      "why": "`config:best-practices` already runs it weekly (`:maintainLockFilesWeekly`); it changes only the lock file, and every check of its branch gates its merge, as it gates the development dependencies this preset already automerges.",
+      "decision": "Lock file maintenance runs daily, before 8 AM Europe/Paris (`lockFileMaintenance.schedule: [\"* 0-7 * * *\"]`), and merges by itself (`lockFileMaintenance.automerge: true`).",
+      "by": "the owner: automerge 2026-12-07 in deploy-platform, for every project 2026-12-09; daily 2026-12-17",
+      "why": "A transitive dependency whose fixed version is inside its parent's range is fixed only when the lock file is rebuilt, so the rebuild runs every day rather than weekly, as `config:best-practices` does (`:maintainLockFilesWeekly`). It changes only the lock file, and every check of its branch gates its merge. pnpm's own `minimumReleaseAge` in each project keeps a rebuilt lock file from taking a version younger than the release age. An eight-hour window, because Mend's free plan runs an active repository every 4 hours and Renovate's docs ask for a window of \"at least 3-4 hours\" (docs.renovatebot.com/configuration-options, `schedule`).",
       "refused": [
-        "Leaving it to deploy-platform's own configuration: nothing about it is specific to that project"
+        "Leaving it to deploy-platform's own configuration: nothing about it is specific to that project",
+        "Weekly, as Renovate's own repositories do (renovatebot/.github `default.json`, `:maintainLockFilesWeekly`): a transitive fix in range would wait up to a week",
+        "Every two days: a cron day-of-month step restarts each month, and it halves the speed of a fix for a pull request that costs only a CI run"
       ]
     },
     {
@@ -46,6 +48,12 @@
         "The weekly schedule: a project would stay up to a week on a version the Mac no longer uses",
         "Leaving the update to the owner's merge: without the rule its pull request matches no automerge rule"
       ]
+    },
+    {
+      "decision": "Third-party updates are weekly, Monday before 8 AM Europe/Paris (`schedule: [\"* 0-7 * * 1\"]`), not `schedule:weekly`.",
+      "by": "weekly: in the preset since its first release; the window widened 2026-12-17, with the daily lock file maintenance the owner asked for",
+      "why": "`schedule:weekly` is `* 0-3 * * 1` (renovate 45.16.3, `lib/config/presets/internal/schedule.preset.ts`), a four-hour window, as long as the four hours between two jobs of an active repository on Mend's free plan (docs.renovatebot.com/mend-hosted/overview): a job can miss it, and the week's updates wait another week. Renovate's docs ask for \"at least 3-4 hours\" when the app runs hourly; eight hours gives two jobs.",
+      "refused": ["`schedule:weekly`: the four-hour window above"]
     }
   ]
 }

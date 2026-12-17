@@ -37,7 +37,8 @@ setting the setup adds.
   baseline: `config:recommended` + docker/GitHub-Actions digest
   pinning, config migration, dev-dependency pinning, abandoned-package
   detection (no release in 1 year), 3-day npm cooldown
-  (`security:minimumReleaseAgeNpm`), weekly lockfile maintenance.[^1]
+  (`security:minimumReleaseAgeNpm`), lockfile maintenance (weekly
+  there; daily here, below).[^1]
 - `:pinAllExceptPeerDependencies` — pins everything to exact versions
   (supply-chain policy) while keeping `peerDependencies` as ranges,
   which published libraries require. Safe across monorepos, libraries
@@ -61,8 +62,10 @@ setting the setup adds.
   the Mac installs each new LTS the night it ships.
 - Majors — routed through Dependency Dashboard approval: a deliberate
   planning step, not a stream of PRs.[^2]
-- Weekly schedule (Europe/Paris) for everything third-party;
-  vulnerability alerts bypass the schedule (from
+- Weekly schedule for everything third-party: Monday before 8 AM
+  (Europe/Paris, `* 0-7 * * 1`), an eight-hour window, so two of the
+  free plan's four-hourly jobs fall in it (`schedule:weekly`'s four
+  hours can be missed); vulnerability alerts bypass the schedule (from
   `config:recommended`).
 - `osvVulnerabilityAlerts` — vulnerability alerts from `osv.dev` as
   well as GitHub's (an option Renovate marks experimental).
@@ -71,8 +74,12 @@ setting the setup adds.
   setting for GitHub's own auto-merge. It merges by squash
   (`automergeStrategy: squash`): one commit per update, a linear
   history, the commit signed by GitHub.
-- The weekly lock file maintenance (`config:best-practices`) is
-  automerged once every check of its branch passed.
+- Lock file maintenance runs daily, before 8 AM (`* 0-7 * * *`), and
+  is automerged once every check of its branch passed: a transitive
+  dependency whose fix is inside its parent's range lands within a
+  day. A fix outside that range needs an override, which Renovate does
+  not write for pnpm; release-it-config's scheduled `pnpm audit --fix`
+  workflow is to write it, and remove it once no longer needed.
 - Every Renovate branch is kept up to date with its base
   (`rebaseWhen: behind-base-branch`), so it is tested against the
   current `main` before it merges, with no branch protection asked of

@@ -114,3 +114,16 @@ The owner's rulings, each dated:
   update waiting in the Dependency Dashboard. A lock file refreshed alone fixes none of them: a
   scratch copy with `pnpm-lock.yaml` deleted and installed again audited the same 90 findings
   (low 7, moderate 37, high 43, critical 3), those parents pinning their dependencies exactly.
+- **Transitive dependencies are fixed automatically, all three ways** (owner, 2026-12-17: "i
+  want to work for transitive dependencies too"): a fix inside the parent's range by the
+  preset's daily lock file maintenance, automerged (`default.decisions.json`); a fix in a newer
+  parent by Renovate's update of that parent; a fix in neither by an override that
+  release-it-config's scheduled `pnpm audit --fix` workflow writes and opens as a pull request
+  with a GitHub App token, the workflow also removing every override no longer needed (owner,
+  2026-12-17: "this must remove the overrides!"). Renovate keeps an existing override current
+  (renovate 45.16.3 reads `overrides` in `pnpm-workspace.yaml`, `extract/pnpm.ts`) but never
+  writes one for pnpm (its lock-file-only updates cover npm and yarn lock files only,
+  `manager/npm/update/locked-dependency/`).
+- **The preset's schedule windows are at least eight hours**: Mend's free plan runs an active
+  repository every 4 hours, and a narrower window can be missed (2026-12-17;
+  `default.decisions.json`).

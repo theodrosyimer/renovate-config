@@ -1,17 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Shared Renovate preset for all thyi projects (monorepos, published libraries, apps). Consumers extend one exact release: github>theodrosyimer/renovate-config#vX.Y.Z",
-  "extends": [
-    "config:best-practices",
-    ":pinAllExceptPeerDependencies",
-    ":semanticCommits",
-    "schedule:weekly"
-  ],
+  "extends": ["config:best-practices", ":pinAllExceptPeerDependencies", ":semanticCommits"],
   "timezone": "Europe/Paris",
+  "schedule": ["* 0-7 * * 1"],
   "osvVulnerabilityAlerts": true,
   "platformAutomerge": false,
   "automergeStrategy": "squash",
-  "lockFileMaintenance": { "automerge": true },
+  "lockFileMaintenance": { "automerge": true, "schedule": ["* 0-7 * * *"] },
   "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
