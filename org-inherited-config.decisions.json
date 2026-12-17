@@ -1,0 +1,20 @@
+{
+  "file": "org-inherited-config.json",
+  "summary": "The configuration Mend's Renovate app applies to every repository of the account before the repository's own: it keeps Renovate out of every repository that has no Renovate configuration file, so only the projects set up to extend the preset run.",
+  "decisions": [
+    {
+      "decision": "`onboarding: false`, with `requireConfig` left at its default, `required`: a repository with no configuration file is skipped, and no \"Configure Renovate\" pull request is opened.",
+      "by": "the owner, 2026-12-17",
+      "why": "The free plan runs one job at a time for the whole account (docs.renovatebot.com/mend-hosted/overview, \"Concurrent jobs per Org | 1\"), and the app is installed on every repository: on 2026-12-17 no job had run on the set-up `onboarded` repositories for five days, so none merged its green pull requests, while 38 onboarding pull requests sat in repositories outside the preset. renovate 45.16.3 throws `REPOSITORY_NO_CONFIG` for a repository with no configuration file when `onboarding` is false and `requireConfig` is `required` (`lib/workers/repository/onboarding/branch/check.ts`), and keeps both options from an inherited configuration (`inheritConfigSupport`, `lib/config/options/index.ts`).",
+      "refused": [
+        "\"Only select repositories\" in GitHub's settings for the app: each new project would need a hand step, the `gh` token cannot change an app's repositories (`gh api user/installations` answers 403), and the setup leaves the owner nothing to do by hand",
+        "`requireConfig: \"optional\"`: Renovate would run, with its defaults, in every repository with no configuration file"
+      ]
+    },
+    {
+      "decision": "The file lives in this repository, at its root, named `org-inherited-config.json`.",
+      "by": "renovate, not a choice",
+      "why": "renovate reads `{{parentOrg}}/renovate-config`, file `org-inherited-config.json` (`inheritConfigRepoName`, `inheritConfigFileName` defaults), `parentOrg` being the repository's path minus its name (`lib/workers/global/index.ts`), so `theodrosyimer/renovate-config` for every repository of a personal account as of an organization. Mend's app applies it on a personal account: corrupt952 (a GitHub User) has its inherited `onboardingConfigFileName` honoured in its onboarding pull request of 2026-12-14 (corrupt952/PREVEC#1). Mend enables it only once it sees a commit of the file (docs.renovatebot.com/mend-hosted/hosted-apps-config)."
+    }
+  ]
+}

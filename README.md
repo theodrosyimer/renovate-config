@@ -78,6 +78,18 @@ setting the setup adds.
   current `main` before it merges, with no branch protection asked of
   a project (docs/consumer-setup.md part 3).
 
+## Where Renovate runs
+
+Mend's Renovate app is installed on every repository of the account,
+and runs only in those with a Renovate configuration file: the
+projects set up to extend the preset. `org-inherited-config.json`,
+which the app reads from this repository before each repository's own
+configuration, sets `onboarding: false`, so a repository with no
+configuration file is skipped and gets no "Configure Renovate" pull
+request. The free plan runs one job at a time for the whole account,
+so every repository Renovate skips is one less waiting before the set-up
+ones. Why, and what was refused: `org-inherited-config.decisions.json`.
+
 ## Versioning
 
 One kind of tag: `vX.Y.Z`, **immutable**, created by release-it on
@@ -160,7 +172,7 @@ CI-specific gotchas:
 
 2. **Release gate** — `before:init` hook (above).
 3. **Pre-commit hook** — `.githooks/pre-commit` runs the formatting
-   check, both validator runs, and the setup command's type check and
+   check, the three validator runs, and the setup command's type check and
    tests (`pnpm check`) before a commit, so `validate` does
    not fail on `main` and skip the release. A fresh `pnpm install`
    enables it (`prepare` sets `core.hooksPath`); in an existing clone,

@@ -54,7 +54,7 @@ From the repository's root: `pnpm install`, `pnpm check` (types, then tests), `p
 them) until `@thyi/contract` is published. The command sets up the folder it runs in, so run it
 from source in the project, never here:
 `node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup`. The
-pre-commit hook runs the format check, the lint check, both validator runs and `pnpm check`, as
+pre-commit hook runs the format check, the lint check, the three validator runs and `pnpm check`, as
 `validate.yml` does; the commit-msg hook runs commitlint with `@thyi/oxc-config`'s preset.
 
 ## Always true
@@ -99,7 +99,10 @@ The owner's rulings, each dated:
   release configuration and release workflow; the workflow is never written anew. This repository
   is set up by it, `pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm` (2026-12-10).
 - **The Mend Renovate app is installed on every repository** of the account: a project needs no
-  step for it (2026-12-10).
+  step for it (2026-12-10). **Renovate runs only in the projects set up to extend the preset**
+  (owner, 2026-12-17: "only the ones we have setup run"): `org-inherited-config.json` sets
+  `onboarding: false`, so a repository with no configuration file is skipped, because the free
+  plan runs one job at a time for the whole account (`org-inherited-config.decisions.json`).
 - **The setup command is built as `@thyi/contract` is**: a `prd.json` blueprint, one test per
   scenario, no `verify` round, no TDD (2026-12-10).
 - **The preset will list in `gitIgnoredAuthors`** the App whose commits regenerate contract

@@ -12,4 +12,5 @@ pnpm format:check
 pnpm lint:check
 pnpm exec renovate-config-validator --strict default.json
 pnpm exec renovate-config-validator --strict renovate.jsonc
+pnpm exec renovate-config-validator --strict org-inherited-config.json
 exec pnpm check

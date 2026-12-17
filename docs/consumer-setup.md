@@ -49,12 +49,14 @@ earlier release is the bisection tool.
 
 ## 2. The Mend Renovate App — nothing to do
 
-The app is installed on every repository of the owner's account: it
-opened its onboarding pull request, "Configure Renovate", in 90 of
-them (`gh search prs --owner theodrosyimer --author app/renovate`,
-2026-12-10), edec included. A new repository gets it without a step.
-The onboarding pull request's suggested configuration is not used:
-the setup command writes the project's configuration instead.
+The app is installed on every repository of the owner's account, and
+runs only in a repository with a Renovate configuration file:
+`org-inherited-config.json` in this repository sets
+`onboarding: false` for the whole account, so a repository with none
+is skipped and gets no onboarding pull request ("Where Renovate runs"
+in README.md). A new repository gets the app without a step, and
+Renovate runs in it from the first job after the setup command's
+configuration reaches its default branch.
 
 ## 3. Merging — nothing to do
 
