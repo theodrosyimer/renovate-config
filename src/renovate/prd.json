@@ -61,9 +61,7 @@
               "scenario": "The owner sets up a project that is not a pnpm project",
               "given": ["A project that holds package-lock.json and no pnpm file"],
               "when": "The owner runs renovate-config setup at the project's root",
-              "then": {
-                "entity": "renovate.jsonc written; no pnpm-workspace.yaml written"
-              }
+              "then": { "entity": "renovate.jsonc written; no pnpm-workspace.yaml written" }
             },
             {
               "scenario": "A workspace with other release age settings is aligned",
@@ -101,9 +99,7 @@
                 "A project whose renovate.json does not extend the preset, holding .github/dependabot.yml, with a GitHub repository"
               ],
               "when": "The owner runs renovate-config setup at the project's root",
-              "then": {
-                "error": "ExistingRenovateConfigurationError"
-              }
+              "then": { "error": "ExistingRenovateConfigurationError" }
             },
             {
               "scenario": "A Renovate configuration in package.json",
@@ -111,9 +107,7 @@
                 "A project whose package.json holds a renovate key that does not extend the preset"
               ],
               "when": "The owner runs renovate-config setup at the project's root",
-              "then": {
-                "error": "ExistingRenovateConfigurationError"
-              }
+              "then": { "error": "ExistingRenovateConfigurationError" }
             },
             {
               "scenario": "The project's GitHub repository has Dependabot pull requests",

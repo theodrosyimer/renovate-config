@@ -34,10 +34,7 @@ const run = (files: Record<string, string>, words: Array<string>) => {
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     ['--conditions=@repo/source', CLI, ...words],
-    {
-      cwd: scratch.root,
-      encoding: 'utf8',
-    },
+    { cwd: scratch.root, encoding: 'utf8' },
   )
 
   return {
