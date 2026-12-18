@@ -15,6 +15,29 @@ open is `plan.md`; what the last session left is `handoff.md`.
 In the project's root, once: `pnpm dlx @thyi/renovate-config setup`. It leaves nothing to do by
 hand (README.md, "Set up a project"). Run it in a project, never in this repository.
 
+## What a set-up project gets
+
+What the preset and the setup do for every project that extends the preset, with no step by the
+owner. Each row's details and reasons live in the record it names, never here.
+
+| Capability                                                                                                                                                         | Record                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Renovate runs only in the projects set up to extend the preset                                                                                                     | `org-inherited-config.decisions.json`                                    |
+| Third-party updates arrive weekly, Monday before 8 AM Europe/Paris; development dependencies' and catalog entries' patch and minor updates merge once CI passes    | `default.decisions.json`                                                 |
+| The owner's packages and the preset's own releases arrive at once and merge once CI passes                                                                         | `default.decisions.json`                                                 |
+| Node.js in `.nvmrc` stays on the latest LTS: its patch and minor releases arrive at any time and merge once CI passes                                              | `default.decisions.json`                                                 |
+| Vitest's majors arrive and merge once CI passes; every other major waits for the Dependency Dashboard's approval                                                   | `default.decisions.json`                                                 |
+| Nothing younger than three days installs (Renovate's cooldown and pnpm's `minimumReleaseAge: 4320`), the owner's packages, `@types/node` and `typescript` excepted | `src/renovate/slices/set-up-project/release-age-settings.decisions.json` |
+| A security fix of a direct dependency arrives at once, and Renovate excludes its exact version from the three days, so it installs                                 | `default.decisions.json`                                                 |
+| A transitive dependency's fix within its parent's range lands with the daily lock file maintenance, which merges once CI passes                                    | `default.decisions.json`                                                 |
+| An exclusion of a version the lockfile no longer resolves is dropped by the next `pnpm add`, `update` or `remove` (`minimumReleaseAgeExcludePrune`)                | `src/renovate/slices/set-up-project/release-age-settings.decisions.json` |
+| Every Renovate branch is kept up to date with its base, so it is tested against the current `main`                                                                 | `default.decisions.json`                                                 |
+| Renovate alone opens dependency pull requests: the setup removes Dependabot's version-update file, turns off its security updates and closes its pull requests     | [docs/contract-reference.md](docs/contract-reference.md)                 |
+
+Not yet: a transitive dependency's fix outside its parent's range needs an override, which
+release-it-config's scheduled `pnpm audit --fix` workflow is to write, with its exclusion, and
+remove once no longer needed (release-it-config's `plan.md`, step 8).
+
 ## Where to read
 
 | What                                                           | Where                                                                                                                          |
@@ -130,3 +153,16 @@ The owner's rulings, each dated:
 - **The preset's schedule windows are at least eight hours**: Mend's free plan runs an active
   repository every 4 hours, and a narrower window can be missed (2026-12-17;
   `default.decisions.json`).
+- **A security fix never waits for the three-day release age, and no exclusion outlives it**
+  (owner, 2026-12-18: "this must be part of my renovate setup so that i never have to think about
+  this dance", and "i want my projects to be safe and be up to date the earlier the better"): the
+  preset makes Renovate exclude a direct dependency's fixed version
+  (`toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`), release-it-config's audit
+  workflow excludes a transitive one's, and the setup's `minimumReleaseAgeExcludePrune: true`
+  makes pnpm drop each entry once the lockfile no longer resolves it. A Node.js release is no npm
+  package: no three days hold it in the preset, and a project's own configuration must not add
+  them.
+- **Every capability the preset and the setup give a project is listed in "What a set-up project
+  gets"** above, one row each with its record (owner, 2026-12-18: documented "for better
+  discovery by any agents"): a change that adds or removes a capability updates its row in the
+  same commit.
