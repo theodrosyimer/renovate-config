@@ -72,6 +72,13 @@ setting the setup adds.
   `config:recommended`).
 - `osvVulnerabilityAlerts` — vulnerability alerts from `osv.dev` as
   well as GitHub's (an option Renovate marks experimental).
+- Security fixes install at once:
+  `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates` makes
+  Renovate add the fixed `package@version` to the project's
+  `minimumReleaseAgeExclude`, in the fix's own pull request, so pnpm's
+  three-day release age does not refuse it; the setup's
+  `minimumReleaseAgeExcludePrune: true` drops the entry once the
+  lockfile no longer holds that version (docs/consumer-setup.md, part 4).
 - Renovate merges, not GitHub (`platformAutomerge: false`): it merges
   only a branch whose every check passed, and needs no repository
   setting for GitHub's own auto-merge. It merges by squash

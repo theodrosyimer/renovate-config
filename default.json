@@ -5,6 +5,7 @@
   "timezone": "Europe/Paris",
   "schedule": ["* 0-7 * * 1"],
   "osvVulnerabilityAlerts": true,
+  "toolSettings": { "pnpmMinimumReleaseAgeExcludeSecurityUpdates": true },
   "platformAutomerge": false,
   "automergeStrategy": "squash",
   "lockFileMaintenance": { "automerge": true, "schedule": ["* 0-7 * * *"] },

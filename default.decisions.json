@@ -54,6 +54,15 @@
       "by": "weekly: in the preset since its first release; the window widened 2026-12-17, with the daily lock file maintenance the owner asked for",
       "why": "`schedule:weekly` is `* 0-3 * * 1` (renovate 45.16.3, `lib/config/presets/internal/schedule.preset.ts`), a four-hour window, as long as the four hours between two jobs of an active repository on Mend's free plan (docs.renovatebot.com/mend-hosted/overview): a job can miss it, and the week's updates wait another week. Renovate's docs ask for \"at least 3-4 hours\" when the app runs hourly; eight hours gives two jobs.",
       "refused": ["`schedule:weekly`: the four-hour window above"]
+    },
+    {
+      "decision": "A security fix installs at once: `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates: true` makes Renovate add the fixed `package@version` to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, in the same pull request as the fix.",
+      "by": "the owner, 2026-12-18: \"this must be part of my renovate setup so that i never have to think about this dance\"",
+      "why": "Renovate opens a vulnerability fix with no wait of its own (`vulnerabilityAlerts` defaults to `minimumReleaseAge: null`, renovate 45.16.3, `config/options/index.ts`), but every set-up project's `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320`, so pnpm refuses a fix younger than three days and the pull request's CI fails. With this setting Renovate writes the exemption itself (`manager/npm/artifacts.ts`, `updatePnpmWorkspace`), only for an update it flags as a vulnerability fix and only when the workspace sets `minimumReleaseAge`. It defaults to `false`, and a repository's configuration may set it unless Renovate's global configuration sets it to `false`. The entry names one exact version, so the exemption ends with that version; the setup's `minimumReleaseAgeExcludePrune: true` removes it once the lockfile no longer resolves it (`release-age-settings.decisions.json`). A transitive dependency's fix gets no Renovate pull request, since OSV alerts cover direct dependencies: release-it-config's scheduled `pnpm audit --fix` adds its exemption (pnpm 12.11.2 adds one only for a patched version young enough to be refused).",
+      "refused": [
+        "Waiting three days for each security fix: the exposure the owner refuses (\"i want my projects to be safe and be up to date the earlier the better\", 2026-12-18)",
+        "Lowering `minimumReleaseAge` or excluding whole packages: it drops the supply-chain wait for every version, not one fix's"
+      ]
     }
   ]
 }
