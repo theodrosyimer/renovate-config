@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.12.0](https://github.com/theodrosyimer/renovate-config/compare/v1.11.0...v1.12.0) (2026-12-18)
+
+### ✨ Features
+
+* pnpm drops exclusions of fixed versions ([bbfdd00](https://github.com/theodrosyimer/renovate-config/commit/bbfdd00433b7a654730c043448d2a7191f9c4a32))
+* security fixes skip the release age ([81212ce](https://github.com/theodrosyimer/renovate-config/commit/81212cea4001a4833353c24878689d5474f47b18))
+
+### 📚 Documentation
+
+* list what a set-up project gets ([2cee5e5](https://github.com/theodrosyimer/renovate-config/commit/2cee5e59aefc8035a5c10893c60ec29e27d45bc8))
+* validate through the prd skill's entry point ([d6dbf96](https://github.com/theodrosyimer/renovate-config/commit/d6dbf96b940f30fb9ead9ad76731ce24d2b91ecf))
+
 ## [1.11.0](https://github.com/theodrosyimer/renovate-config/compare/v1.10.0...v1.11.0) (2026-12-17)
 
 ### ✨ Features
