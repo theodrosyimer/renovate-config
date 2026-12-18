@@ -29,7 +29,7 @@
             "actor-and-permission": "n/a — the owner runs it in their own project, with their own GitHub CLI credentials",
             "duplicate-command": "A project that already extends the preset",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back, A workspace oxfmt formats",
+            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back, A workspace oxfmt formats, A workspace drops the exclusions its lockfile no longer needs",
             "invalid-input": "n/a — the command takes no argument; an unknown one is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its Zod schema refuses is refused at the boundary"
           },
@@ -46,7 +46,7 @@
               ],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
-                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; pnpm-workspace.yaml keeps its packages and its comment, and gains minimumReleaseAge 4320 and minimumReleaseAgeExclude @thyi/*, @types/node and typescript"
+                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; pnpm-workspace.yaml keeps its packages and its comment, and gains minimumReleaseAge 4320, minimumReleaseAgeExclude @thyi/*, @types/node and typescript, and minimumReleaseAgeExcludePrune true"
               }
             },
             {
@@ -54,7 +54,7 @@
               "given": ["A project that holds pnpm-lock.yaml and no pnpm-workspace.yaml"],
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
-                "entity": "pnpm-workspace.yaml written, holding minimumReleaseAge 4320 and minimumReleaseAgeExclude @thyi/*, @types/node and typescript"
+                "entity": "pnpm-workspace.yaml written, holding minimumReleaseAge 4320, minimumReleaseAgeExclude @thyi/*, @types/node and typescript, and minimumReleaseAgeExcludePrune true"
               }
             },
             {
@@ -81,6 +81,16 @@
               "when": "The owner runs renovate-config setup at the project's root",
               "then": {
                 "entity": "@types/node and typescript added in single quotes too, so pnpm-workspace.yaml passes oxfmt's format check"
+              }
+            },
+            {
+              "scenario": "A workspace drops the exclusions its lockfile no longer needs",
+              "given": [
+                "A pnpm workspace with minimumReleaseAge 4320 and minimumReleaseAgeExclude @thyi/*, @types/node and typescript, with no minimumReleaseAgeExcludePrune"
+              ],
+              "when": "The owner runs renovate-config setup at the project's root",
+              "then": {
+                "entity": "pnpm-workspace.yaml gains minimumReleaseAgeExcludePrune true, after minimumReleaseAgeExclude: pnpm add, update and remove then drop each exclusion of a version the lockfile no longer resolves, such as one a security fix added, and keep the name patterns"
               }
             },
             {

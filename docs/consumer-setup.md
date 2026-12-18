@@ -91,6 +91,7 @@ minimumReleaseAgeExclude:
   - '@thyi/*'
   - '@types/node'
   - typescript
+minimumReleaseAgeExcludePrune: true
 ```
 
 **a) Three days, as Renovate.** `4320` minutes is the cooldown Renovate's
@@ -121,6 +122,18 @@ and their publication times first; while one outside the exclusions is
 younger than three days, it keeps the current age, aligns the
 exclusions, and prints the young entries and the time from which a run
 of the setup raises the age.
+
+**e) A security fix installs at once, and its exclusion goes with it.**
+A fix younger than three days installs only once its exact version is
+excluded. The preset makes Renovate add that `package@version` entry
+to `minimumReleaseAgeExclude` in its fix for a direct dependency
+(`toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`), and
+`pnpm audit --fix` adds it for a transitive one.
+`minimumReleaseAgeExcludePrune: true` then makes `pnpm add`, `update`
+and `remove` drop each entry the lockfile no longer resolves, keeping
+the name patterns (pnpm 12.0.0-rc.4 and later). `pnpm install` does
+not prune, so Renovate's lock file maintenance does not either
+(`release-age-settings.decisions.json`).
 
 ## 5. Verify (first run)
 

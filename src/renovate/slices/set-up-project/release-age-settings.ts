@@ -2,8 +2,9 @@
  * The release age settings a pnpm project's `pnpm-workspace.yaml` holds, the same in every one of
  * the owner's projects (owner, 2026-12-11; templates' `dev-config/pnpm/pnpm-workspace.yaml`):
  * pnpm installs nothing younger than three days, Renovate's own npm cooldown, but the owner's
- * packages, `@types/node` and `typescript`. What else the file holds is kept, its comments and
- * the other packages it excludes included.
+ * packages, `@types/node` and `typescript`; and pnpm drops each exclusion of a version its
+ * lockfile no longer resolves (owner, 2026-12-18). What else the file holds is kept, its comments
+ * and the other packages it excludes included.
  */
 import { isScalar, isSeq, parseDocument } from 'yaml'
 
@@ -15,6 +16,14 @@ export const PNPM_DEFAULT_MINIMUM_RELEASE_AGE = 1440
 
 /** The packages pnpm installs the day they are published, the owner's among them. */
 export const EXCLUDED_PACKAGES = ['@thyi/*', '@types/node', 'typescript'] as const
+
+/**
+ * The setting that makes `pnpm add`, `update` and `remove` drop each `minimumReleaseAgeExclude`
+ * version the lockfile no longer resolves, such as one a security fix added, keeping name
+ * patterns (pnpm 12.0.0-rc.4 and later; measured 2026-12-18 on 12.11.2: `pnpm add` and
+ * `pnpm update --lockfile-only` dropped `left-pad@1.3.0` and kept `@thyi/*`, `pnpm install` did not).
+ */
+export const PRUNE_SETTING = 'minimumReleaseAgeExcludePrune'
 
 export type ReleaseAgeSettings = { changed: boolean; text: string }
 
@@ -64,13 +73,17 @@ export const addReleaseAgeSettings = (
 
   if (!isSeq(excluded)) {
     document.set('minimumReleaseAgeExclude', getAlignedExclusions(workspace))
-
-    return { changed: true, text: document.toString(PRINT_OPTIONS) }
+    changed = true
+  } else {
+    for (const name of EXCLUDED_PACKAGES) {
+      if (excluded.items.some((item) => isScalar(item) && item.value === name)) continue
+      excluded.add(name)
+      changed = true
+    }
   }
 
-  for (const name of EXCLUDED_PACKAGES) {
-    if (excluded.items.some((item) => isScalar(item) && item.value === name)) continue
-    excluded.add(name)
+  if (document.get(PRUNE_SETTING) !== true) {
+    document.set(PRUNE_SETTING, true)
     changed = true
   }
 
