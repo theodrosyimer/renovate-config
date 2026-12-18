@@ -31,7 +31,7 @@ hand (README.md, "Set up a project"). Run it in a project, never in this reposit
 
 - **Its blueprint is `src/renovate/prd.json`**, in the prd skill's format. A behavior change starts
   there, then its scenario test; validate with
-  `sh ~/.claude/skills/dev__prd/scripts/validate.sh src/renovate/prd.json`. No `verify` round, no
+  `node ~/.claude/skills/dev__prd/bin/prd.ts validate src/renovate/prd.json`. No `verify` round, no
   TDD (owner, 2026-12-10), as `@thyi/contract` is built.
 - **Each scenario runs as a test**, named `describe('<slice id>') > describe('Scenario: <scenario>')`,
   its Given written as files in a scratch project (`scratch-project.fixture.ts`), its When run
