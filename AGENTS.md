@@ -115,7 +115,8 @@ The owner's rulings, each dated:
   without its extension: `default.decisions.json`), with what was refused, current decisions only;
   a decision spanning the repository is an ADR in `docs/adr/`. History is `git log`.
 - **The repository is public**, named `renovate-config` (2026-12-10).
-- **Node is the latest LTS** (26.15.0, 2026-12-10); the published command accepts `>=26.0.0`,
+- **Node is the latest LTS** (26.15.1 in `.nvmrc`, which the preset's Node.js updates keep
+  current); the published command accepts `>=26.0.0`,
   the first Node with Temporal on by default, which its dates use (owner, 2026-12-11;
   `package.decisions.json`).
 - **Release matters use `release-it-config`'s setup**, the source of truth of every project's
