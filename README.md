@@ -60,6 +60,9 @@ setting the setup adds.
   releases whose major has reached LTS, and its patch and minor
   updates arrive at any time, not weekly, and merge by themselves:
   the Mac installs each new LTS the night it ships.
+- `typescript` — a dependency named so, and the override `archunit>typescript`, stay below
+  6.1.0: it is declared only where the compiler API is loaded, which TypeScript 7 does not
+  export. The compiler itself, the `ts7` alias, stays on its latest.
 - Majors — routed through Dependency Dashboard approval: a deliberate
   planning step, not a stream of PRs.[^2] Except Vitest's: vitest and
   `@vitest/*` (`monorepo:vitest`) stay on their latest version, a major

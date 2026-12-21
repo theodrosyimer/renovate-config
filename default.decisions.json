@@ -63,6 +63,15 @@
         "Waiting three days for each security fix: the exposure the owner refuses (\"i want my projects to be safe and be up to date the earlier the better\", 2026-12-18)",
         "Lowering `minimumReleaseAge` or excluding whole packages: it drops the supply-chain wait for every version, not one fix's"
       ]
+    },
+    {
+      "decision": "A dependency named typescript, or the override archunit>typescript, stays below 6.1.0 (`matchDepNames`, `allowedVersions: \"<6.1.0\"`); the ts7 alias stays free.",
+      "by": "the owner, 2026-12-21, after fitness's Renovate branches moving typescript and archunit>typescript to 7 failed CI",
+      "why": "The owner's code-architecture rule declares typescript only where a package loads the compiler API, which TypeScript 7 does not export, and runs tsc as the ts7 alias (`ts7: npm:typescript@7.x`). Renovate gives an npm alias its key as the dependency name and the aliased package as the package name (renovatebot/renovate, npm `extractDependency`, `npmPackageAlias`), so matching the dependency name holds the library back and never the alias. The bound is typescript-eslint's and @thyi/eslint-config's peer range, `<6.1.0`.",
+      "refused": [
+        "`matchPackageNames: [\"typescript\"]`: it matches the ts7 alias too, whose package is typescript, and would hold the compiler back",
+        "A rule in each project: every project that declares typescript declares it for the same reason"
+      ]
     }
   ]
 }
