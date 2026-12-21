@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.13.0](https://github.com/theodrosyimer/renovate-config/compare/v1.12.0...v1.13.0) (2026-12-21)
+
+### ✨ Features
+
+* hold the typescript library below 6.1 ([af701fb](https://github.com/theodrosyimer/renovate-config/commit/af701fb8c827c870f385091dcda4f498d582cc09))
+
+### 📚 Documentation
+
+* validate with prd spec validate ([e9337de](https://github.com/theodrosyimer/renovate-config/commit/e9337def4502b390cd3aa728509090c80b3d96d4))
+
 ## [1.12.0](https://github.com/theodrosyimer/renovate-config/compare/v1.11.0...v1.12.0) (2026-12-18)
 
 ### ✨ Features
