@@ -37,6 +37,14 @@
       "automerge": true
     },
     {
+      "description": "Node.js in package.json's engines, where a project pins it exactly: its patch and minor updates arrive and merge like .nvmrc's. Renovate's Node.js group puts .nvmrc, engines.node and @types/node in one pull request, which merges by itself only when every update in it does (renovate 45.16.3, generate.js: config.automerge = upgrades.every(automerge)), so without this rule a pinned engines.node holds the .nvmrc update back",
+      "matchDepTypes": ["engines"],
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "schedule": ["at any time"],
+      "automerge": true
+    },
+    {
       "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

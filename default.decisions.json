@@ -50,6 +50,15 @@
       ]
     },
     {
+      "decision": "Node.js in `package.json`'s `engines`, where a project pins it exactly, takes the `.nvmrc` rule's terms: its patch and minor updates arrive at any time and merge by themselves once every check of the branch passed.",
+      "by": "me, 2026-12-21",
+      "why": "Renovate's `group:nodeJs` (from `config:best-practices`) puts `.nvmrc`, `engines.node` and `@types/node` in one pull request, and a branch merges by itself only when every update in it does (renovate 45.16.3, `dist/workers/repository/updates/generate.js:275`, `config.automerge = config.upgrades.every((upgrade) => upgrade.automerge)`). ty #10 grouped Node v26.15.1 in `.nvmrc` with its exact `engines.node` 26.15.0 and said \"Automerge: Disabled by config\", so the `.nvmrc` rule alone never merged the Node release. Renovate extracts `engines.node` with the `engines` dependency type and the `node-version` datasource (`dist/modules/manager/npm/extract/common/dependency.js`). A range such as `>=26.0.0` still satisfies the new release, so Renovate leaves it as it is.",
+      "refused": [
+        "Taking `.nvmrc` out of the Node.js group: the pinned `engines.node` would then wait for the weekly window and a merge by hand, a second Node version behind the first",
+        "Automerging `engines.node` majors: a new LTS major waits for the Dependency Dashboard, as every major does"
+      ]
+    },
+    {
       "decision": "Third-party updates are weekly, Monday before 8 AM Europe/Paris (`schedule: [\"* 0-7 * * 1\"]`), not `schedule:weekly`.",
       "by": "weekly: in the preset since its first release; the window widened 2026-12-17, with the daily lock file maintenance I asked for",
       "why": "`schedule:weekly` is `* 0-3 * * 1` (renovate 45.16.3, `lib/config/presets/internal/schedule.preset.ts`), a four-hour window, as long as the four hours between two jobs of an active repository on Mend's free plan (docs.renovatebot.com/mend-hosted/overview): a job can miss it, and the week's updates wait another week. Renovate's docs ask for \"at least 3-4 hours\" when the app runs hourly; eight hours gives two jobs.",

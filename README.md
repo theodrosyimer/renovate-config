@@ -59,7 +59,10 @@ setting the setup adds.
 - Node.js in `.nvmrc` — kept on the latest LTS: Renovate proposes only
   releases whose major has reached LTS, and its patch and minor
   updates arrive at any time, not weekly, and merge by themselves:
-  the Mac installs each new LTS the night it ships.
+  the Mac installs each new LTS the night it ships. An exact Node.js
+  in `package.json`'s `engines` follows the same terms, since Renovate
+  groups it with `.nvmrc` and merges a group only when every update in
+  it may merge.
 - `typescript` — a dependency named so, and the override `archunit>typescript`, stay below
   6.1.0: it is declared only where the compiler API is loaded, which TypeScript 7 does not
   export. The compiler itself, the `ts7` alias, stays on its latest.
