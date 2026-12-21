@@ -4,10 +4,10 @@
   "decisions": [
     {
       "decision": "`onboarding: false`, with `requireConfig` left at its default, `required`: a repository with no configuration file is skipped, and no \"Configure Renovate\" pull request is opened.",
-      "by": "the owner, 2026-12-17",
+      "by": "me, 2026-12-17",
       "why": "The free plan runs one job at a time for the whole account (docs.renovatebot.com/mend-hosted/overview, \"Concurrent jobs per Org | 1\"), and the app is installed on every repository: on 2026-12-17 no job had run on the set-up `onboarded` repositories for five days, so none merged its green pull requests, while 93 onboarding pull requests sat in repositories outside the preset (`gh api graphql`, search `is:pr is:open author:app/renovate in:title \"Configure Renovate\"`, `issueCount`). renovate 45.16.3 throws `REPOSITORY_NO_CONFIG` for a repository with no configuration file when `onboarding` is false and `requireConfig` is `required` (`lib/workers/repository/onboarding/branch/check.ts`), and keeps both options from an inherited configuration (`inheritConfigSupport`, `lib/config/options/index.ts`).",
       "refused": [
-        "\"Only select repositories\" in GitHub's settings for the app: each new project would need a hand step, the `gh` token cannot change an app's repositories (`gh api user/installations` answers 403), and the setup leaves the owner nothing to do by hand",
+        "\"Only select repositories\" in GitHub's settings for the app: each new project would need a hand step, the `gh` token cannot change an app's repositories (`gh api user/installations` answers 403), and the setup leaves me nothing to do by hand",
         "`requireConfig: \"optional\"`: Renovate would run, with its defaults, in every repository with no configuration file"
       ]
     },

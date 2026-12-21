@@ -49,7 +49,7 @@ earlier release is the bisection tool.
 
 ## 2. The Mend Renovate App — nothing to do
 
-The app is installed on every repository of the owner's account, and
+The app is installed on every repository of my account, and
 runs only in a repository with a Renovate configuration file:
 `org-inherited-config.json` in this repository sets
 `onboarding: false` for the whole account, so a repository with none
@@ -79,7 +79,7 @@ review instead of merging.
 ## 4. pnpm layer — REQUIRED, not optional
 
 The setup writes the same release age settings in every pnpm project,
-the ones the owner uses everywhere (owner, 2026-12-11; the templates
+the ones I use everywhere (2026-12-11; the templates
 repository's `dev-config/pnpm/pnpm-workspace.yaml`), replacing another
 `minimumReleaseAge` and adding to the packages a project already
 excludes:
@@ -101,13 +101,13 @@ installs. pnpm's own default is one day.[^2][^4] On pnpm 12.3 and
 later, writing `minimumReleaseAge` out also turns
 `minimumReleaseAgeStrict` on.[^4]
 
-**b) The owner's packages at once.** The preset removes Renovate's
-cooldown for the owner's own packages, and pnpm would then refuse the
+**b) My packages at once.** The preset removes Renovate's
+cooldown for my own packages, and pnpm would then refuse the
 minutes-old version: `@thyi/*` is excluded. So is the setup command
 itself: in a project whose `pnpm-workspace.yaml` held a release age
 without that exception, `pnpm dlx @thyi/renovate-config` refused a
 release younger than it (`ERR_PNPM_NO_MATURE_MATCHING_VERSION`).
-`@types/node` and `typescript` are excluded as in the owner's template.
+`@types/node` and `typescript` are excluded as in my template.
 
 **c) Cover transitives.** Renovate's cooldown checks direct
 dependencies; lockfile resolution can introduce transitive versions

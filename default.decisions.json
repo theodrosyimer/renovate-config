@@ -4,8 +4,8 @@
   "decisions": [
     {
       "decision": "The preset sets `osvVulnerabilityAlerts: true`, `platformAutomerge: false` and `automergeStrategy: squash`, the three settings deploy-platform's own Renovate configuration proved first.",
-      "by": "the owner, 2026-12-07 and 2026-12-08 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`); taken into the preset 2026-12-09",
-      "why": "Every project extends this preset (owner, 2026-12-09), so a practice one project proved belongs here. osv.dev adds vulnerability data GitHub's alerts may lack. Renovate merging by itself needs no per-repository setting for GitHub's auto-merge, which a one-time setup cannot switch on, and it merges only a branch whose every check passed. A squash merge gives a linear history of commits GitHub signs; GitHub cannot sign the commits of a rebase merge (GitHub's \"About commit signature verification\").",
+      "by": "me, 2026-12-07 and 2026-12-08 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`); taken into the preset 2026-12-09",
+      "why": "Every project extends this preset (2026-12-09), so a practice one project proved belongs here. osv.dev adds vulnerability data GitHub's alerts may lack. Renovate merging by itself needs no per-repository setting for GitHub's auto-merge, which a one-time setup cannot switch on, and it merges only a branch whose every check passed. A squash merge gives a linear history of commits GitHub signs; GitHub cannot sign the commits of a rebase merge (GitHub's \"About commit signature verification\").",
       "refused": [
         "deploy-platform's top-level `minimumReleaseAge: \"3 days\"`: it applies to every datasource, while Renovate ships its cooldown presets only for datasources whose releases carry a timestamp (`security:minimumReleaseAge{Crate,Npm,Pypi}`, renovate 44.39.2, `lib/config/presets/internal/security.preset.ts`), whose comment says a cooldown on update types without one \"results in updates that will never come\"",
         "GitHub's own auto-merge (`platformAutomerge: true`): it needs a setting on each repository"
@@ -13,7 +13,7 @@
     },
     {
       "decision": "Lock file maintenance runs daily, before 8 AM Europe/Paris (`lockFileMaintenance.schedule: [\"* 0-7 * * *\"]`), and merges by itself (`lockFileMaintenance.automerge: true`).",
-      "by": "the owner: automerge 2026-12-07 in deploy-platform, for every project 2026-12-09; daily 2026-12-17",
+      "by": "me: automerge 2026-12-07 in deploy-platform, for every project 2026-12-09; daily 2026-12-17",
       "why": "A transitive dependency whose fixed version is inside its parent's range is fixed only when the lock file is rebuilt, so the rebuild runs every day rather than weekly, as `config:best-practices` does (`:maintainLockFilesWeekly`). It changes only the lock file, and every check of its branch gates its merge. pnpm's own `minimumReleaseAge` in each project keeps a rebuilt lock file from taking a version younger than the release age. An eight-hour window, because Mend's free plan runs an active repository every 4 hours and Renovate's docs ask for a window of \"at least 3-4 hours\" (docs.renovatebot.com/configuration-options, `schedule`).",
       "refused": [
         "Leaving it to deploy-platform's own configuration: nothing about it is specific to that project",
@@ -23,51 +23,51 @@
     },
     {
       "decision": "The automerge rule for patch and minor updates matches every pnpm catalog entry (`pnpm.catalog.*`) as well as `devDependencies`, and `rebaseWhen: behind-base-branch` keeps Renovate's branches up to date.",
-      "by": "the owner, 2026-12-09",
-      "why": "Most of the owner's projects are monorepos, where almost every dependency is a catalog entry. Renovate gives a catalog entry its own dependency type, `pnpm.catalog.default` for the default catalog (renovate 44.39.2, `lib/modules/manager/npm/extract/common/catalogs.ts`), and `matchDepTypes` takes a pattern, so a rule matching `devDependencies` alone matches nothing a project declares through `catalog:`. A catalog does not say whether an entry is a development dependency: runtime packages automerge too, gated by every check of the branch, the three-day npm cooldown, and majors still waiting for the owner. With `behind-base-branch` Renovate rebases a branch that is behind its base instead of reusing it (renovate 45.16.3, `lib/workers/repository/update/branch/reuse.ts`), so its checks run again against the current `main` before any merge. Each push to `main` costs one more CI run per open Renovate pull request.",
+      "by": "me, 2026-12-09",
+      "why": "Most of my projects are monorepos, where almost every dependency is a catalog entry. Renovate gives a catalog entry its own dependency type, `pnpm.catalog.default` for the default catalog (renovate 44.39.2, `lib/modules/manager/npm/extract/common/catalogs.ts`), and `matchDepTypes` takes a pattern, so a rule matching `devDependencies` alone matches nothing a project declares through `catalog:`. A catalog does not say whether an entry is a development dependency: runtime packages automerge too, gated by every check of the branch, the three-day npm cooldown, and majors still waiting for me. With `behind-base-branch` Renovate rebases a branch that is behind its base instead of reusing it (renovate 45.16.3, `lib/workers/repository/update/branch/reuse.ts`), so its checks run again against the current `main` before any merge. Each push to `main` costs one more CI run per open Renovate pull request.",
       "refused": [
         "`rebaseWhen: auto`: it turns into `behind-base-branch` only for an automerged update, a keep-updated label, or a platform that reports up-to-date branches as required (`reuse.ts`); on deploy-platform it rebased the waiting pull requests only on a conflict",
         "Automerging development dependencies only: in a monorepo it automerges almost nothing"
       ]
     },
     {
-      "decision": "The first package rule, the owner's own packages, lists the preset itself, `theodrosyimer/renovate-config`, beside the npm packages: a new release of the preset reaches each project at once, grouped with them, and merges by itself once every check of its branch passed. A major still waits for approval on the Dependency Dashboard: the majors rule comes later in `packageRules`, and a later rule wins.",
-      "by": "the owner, 2026-12-10",
-      "why": "A project extends one exact release (`src/renovate/contracts/preset.decisions.json`), so each release is a pull request in every project. Renovate's `renovate-config` manager names the dependency after the preset's repository and gives it no dependency type (renovate 45.16.3, `lib/modules/manager/renovate-config/extract.ts`); `matchPackageNames` compares the package name, which defaults to that name (`lib/workers/repository/extract/manager-files.ts`). Without its name in this rule it matches no automerge rule, waits for the weekly schedule and for the owner's merge in each project.",
+      "decision": "The first package rule, my own packages, lists the preset itself, `theodrosyimer/renovate-config`, beside the npm packages: a new release of the preset reaches each project at once, grouped with them, and merges by itself once every check of its branch passed. A major still waits for approval on the Dependency Dashboard: the majors rule comes later in `packageRules`, and a later rule wins.",
+      "by": "me, 2026-12-10",
+      "why": "A project extends one exact release (`src/renovate/contracts/preset.decisions.json`), so each release is a pull request in every project. Renovate's `renovate-config` manager names the dependency after the preset's repository and gives it no dependency type (renovate 45.16.3, `lib/modules/manager/renovate-config/extract.ts`); `matchPackageNames` compares the package name, which defaults to that name (`lib/workers/repository/extract/manager-files.ts`). Without its name in this rule it matches no automerge rule, waits for the weekly schedule and for my merge in each project.",
       "refused": [
-        "The whole `@thyi` scope: the list is explicit, any package joining it by name (owner, 2026-12-09)",
-        "The weekly schedule and a merge by the owner in each project"
+        "The whole `@thyi` scope: the list is explicit, any package joining it by name (2026-12-09)",
+        "The weekly schedule and a merge by me in each project"
       ]
     },
     {
       "decision": "Node.js in `.nvmrc` (Renovate's `nvm` manager): its patch and minor updates arrive at any time, not on the weekly schedule, and merge by themselves once every check of the branch passed; a new major waits for the Dependency Dashboard, as every major does.",
-      "by": "the owner, 2026-12-11",
-      "why": "Renovate already reads `.nvmrc` (the `nvm` manager, `managerFilePatterns` `(^|/)\\.nvmrc$`), and its `node` versioning counts a version stable only once its major has reached LTS (renovate 45.16.3, `lib/modules/versioning/node/index.ts`, `isStable`): it proposes the latest LTS, the owner's Node policy. The owner's Mac installs a new LTS the night it ships (dotfiles `zsh/custom/node.zsh`), and keeps the version it replaces while a project's `.nvmrc` still names it (dotfiles `3896f81`); the schedule is lifted so projects take each LTS within hours. Node releases carry no npm cooldown (the preset's three days are npm's), so nothing else holds the update back.",
+      "by": "me, 2026-12-11",
+      "why": "Renovate already reads `.nvmrc` (the `nvm` manager, `managerFilePatterns` `(^|/)\\.nvmrc$`), and its `node` versioning counts a version stable only once its major has reached LTS (renovate 45.16.3, `lib/modules/versioning/node/index.ts`, `isStable`): it proposes the latest LTS, my Node policy. My Mac installs a new LTS the night it ships (dotfiles `zsh/custom/node.zsh`), and keeps the version it replaces while a project's `.nvmrc` still names it (dotfiles `3896f81`); the schedule is lifted so projects take each LTS within hours. Node releases carry no npm cooldown (the preset's three days are npm's), so nothing else holds the update back.",
       "refused": [
-        "The owner's daily script writing each project's `.nvmrc`: it left an uncommitted change in every repository (owner, 2026-12-11)",
+        "My daily script writing each project's `.nvmrc`: it left an uncommitted change in every repository (2026-12-11)",
         "The weekly schedule: a project would stay up to a week on a version the Mac no longer uses",
-        "Leaving the update to the owner's merge: without the rule its pull request matches no automerge rule"
+        "Leaving the update to my merge: without the rule its pull request matches no automerge rule"
       ]
     },
     {
       "decision": "Third-party updates are weekly, Monday before 8 AM Europe/Paris (`schedule: [\"* 0-7 * * 1\"]`), not `schedule:weekly`.",
-      "by": "weekly: in the preset since its first release; the window widened 2026-12-17, with the daily lock file maintenance the owner asked for",
+      "by": "weekly: in the preset since its first release; the window widened 2026-12-17, with the daily lock file maintenance I asked for",
       "why": "`schedule:weekly` is `* 0-3 * * 1` (renovate 45.16.3, `lib/config/presets/internal/schedule.preset.ts`), a four-hour window, as long as the four hours between two jobs of an active repository on Mend's free plan (docs.renovatebot.com/mend-hosted/overview): a job can miss it, and the week's updates wait another week. Renovate's docs ask for \"at least 3-4 hours\" when the app runs hourly; eight hours gives two jobs.",
       "refused": ["`schedule:weekly`: the four-hour window above"]
     },
     {
       "decision": "A security fix installs at once: `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates: true` makes Renovate add the fixed `package@version` to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, in the same pull request as the fix.",
-      "by": "the owner, 2026-12-18: \"this must be part of my renovate setup so that i never have to think about this dance\"",
+      "by": "me, 2026-12-18: \"this must be part of my renovate setup so that i never have to think about this dance\"",
       "why": "Renovate opens a vulnerability fix with no wait of its own (`vulnerabilityAlerts` defaults to `minimumReleaseAge: null`, renovate 45.16.3, `config/options/index.ts`), but every set-up project's `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320`, so pnpm refuses a fix younger than three days and the pull request's CI fails. With this setting Renovate writes the exemption itself (`manager/npm/artifacts.ts`, `updatePnpmWorkspace`), only for an update it flags as a vulnerability fix and only when the workspace sets `minimumReleaseAge`. It defaults to `false`, and a repository's configuration may set it unless Renovate's global configuration sets it to `false`. The entry names one exact version, so the exemption ends with that version; the setup's `minimumReleaseAgeExcludePrune: true` removes it once the lockfile no longer resolves it (`release-age-settings.decisions.json`). A transitive dependency's fix gets no Renovate pull request, since OSV alerts cover direct dependencies: release-it-config's scheduled `pnpm audit --fix` adds its exemption (pnpm 12.11.2 adds one only for a patched version young enough to be refused).",
       "refused": [
-        "Waiting three days for each security fix: the exposure the owner refuses (\"i want my projects to be safe and be up to date the earlier the better\", 2026-12-18)",
+        "Waiting three days for each security fix: the exposure I refuse (\"i want my projects to be safe and be up to date the earlier the better\", 2026-12-18)",
         "Lowering `minimumReleaseAge` or excluding whole packages: it drops the supply-chain wait for every version, not one fix's"
       ]
     },
     {
       "decision": "A dependency named typescript, or the override archunit>typescript, stays below 6.1.0 (`matchDepNames`, `allowedVersions: \"<6.1.0\"`); the ts7 alias stays free.",
-      "by": "the owner, 2026-12-21, after fitness's Renovate branches moving typescript and archunit>typescript to 7 failed CI",
-      "why": "The owner's code-architecture rule declares typescript only where a package loads the compiler API, which TypeScript 7 does not export, and runs tsc as the ts7 alias (`ts7: npm:typescript@7.x`). Renovate gives an npm alias its key as the dependency name and the aliased package as the package name (renovatebot/renovate, npm `extractDependency`, `npmPackageAlias`), so matching the dependency name holds the library back and never the alias. The bound is typescript-eslint's and @thyi/eslint-config's peer range, `<6.1.0`.",
+      "by": "me, 2026-12-21, after fitness's Renovate branches moving typescript and archunit>typescript to 7 failed CI",
+      "why": "My code-architecture rule declares typescript only where a package loads the compiler API, which TypeScript 7 does not export, and runs tsc as the ts7 alias (`ts7: npm:typescript@7.x`). Renovate gives an npm alias its key as the dependency name and the aliased package as the package name (renovatebot/renovate, npm `extractDependency`, `npmPackageAlias`), so matching the dependency name holds the library back and never the alias. The bound is typescript-eslint's and @thyi/eslint-config's peer range, `<6.1.0`.",
       "refused": [
         "`matchPackageNames: [\"typescript\"]`: it matches the ts7 alias too, whose package is typescript, and would hold the compiler back",
         "A rule in each project: every project that declares typescript declares it for the same reason"

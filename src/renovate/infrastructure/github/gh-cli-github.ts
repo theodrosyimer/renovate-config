@@ -1,5 +1,5 @@
 /**
- * The project's GitHub repository through git and the GitHub CLI, `gh`, run with the owner's own
+ * The project's GitHub repository through git and the GitHub CLI, `gh`, run with my own
  * credentials. A `gh` call that fails throws: it is no answer of the setup, and the setup can be
  * run again, since every step it takes is one it can repeat.
  */

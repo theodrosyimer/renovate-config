@@ -5,7 +5,7 @@
     {
       "id": "renovate-config/renovate/configure-renovate-in-every-project",
       "name": "Configure Renovate the same way in every project",
-      "intent": "Every one of the owner's projects extends the shared Renovate preset at an exact release, set up once by one command, with Renovate alone opening its dependency pull requests.",
+      "intent": "Every one of my projects extends the shared Renovate preset at an exact release, set up once by one command, with Renovate alone opening its dependency pull requests.",
       "domain": "dependency-updates",
       "boundedContext": "renovate",
       "slices": [
@@ -16,7 +16,7 @@
           "complexity": "crud",
           "priority": "P0",
           "status": "done",
-          "actor": "owner",
+          "actor": "me",
           "endpoint": "n/a — a command of the CLI",
           "definitionOfDone": ["baseline"],
           "applicationComponents": ["application", "infrastructure"],
@@ -24,9 +24,9 @@
             "broken-rule": "A project with its own Renovate configuration, A Renovate configuration in package.json",
             "state-variant": "A project that already extends the preset (set up); a project with no Renovate configuration is the success scenarios'",
             "boundary": "An entry exactly three days old does not hold the release age back",
-            "zero-one-many": "A project with no GitHub repository, The project's GitHub repository has Dependabot pull requests (two), The owner sets up a pnpm workspace with no Renovate configuration (none)",
+            "zero-one-many": "A project with no GitHub repository, The project's GitHub repository has Dependabot pull requests (two), I set up a pnpm workspace with no Renovate configuration (none)",
             "before-at-after-deadline": "A lockfile entry younger than three days keeps the current release age (before), An entry exactly three days old does not hold the release age back (at), Every lockfile entry older than three days raises the release age (after)",
-            "actor-and-permission": "n/a — the owner runs it in their own project, with their own GitHub CLI credentials",
+            "actor-and-permission": "n/a — I run it in my own project, with my own GitHub CLI credentials",
             "duplicate-command": "A project that already extends the preset",
             "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
             "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back, A workspace oxfmt formats, A workspace drops the exclusions its lockfile no longer needs",
@@ -39,12 +39,12 @@
           },
           "acceptanceCriteria": [
             {
-              "scenario": "The owner sets up a pnpm workspace with no Renovate configuration",
+              "scenario": "I set up a pnpm workspace with no Renovate configuration",
               "given": [
                 "A project whose pnpm-workspace.yaml declares packages apps/* under a comment, with no Renovate configuration and no GitHub repository",
                 "The setup command is release 1.0.1"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; pnpm-workspace.yaml keeps its packages and its comment, and gains minimumReleaseAge 4320, minimumReleaseAgeExclude @thyi/*, @types/node and typescript, and minimumReleaseAgeExcludePrune true"
               }
@@ -52,15 +52,15 @@
             {
               "scenario": "A pnpm project with no pnpm-workspace.yaml",
               "given": ["A project that holds pnpm-lock.yaml and no pnpm-workspace.yaml"],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml written, holding minimumReleaseAge 4320, minimumReleaseAgeExclude @thyi/*, @types/node and typescript, and minimumReleaseAgeExcludePrune true"
               }
             },
             {
-              "scenario": "The owner sets up a project that is not a pnpm project",
+              "scenario": "I set up a project that is not a pnpm project",
               "given": ["A project that holds package-lock.json and no pnpm file"],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": { "entity": "renovate.jsonc written; no pnpm-workspace.yaml written" }
             },
             {
@@ -68,7 +68,7 @@
               "given": [
                 "A pnpm workspace with minimumReleaseAge 60 and minimumReleaseAgeExclude foo"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320, and its minimumReleaseAgeExclude lists foo, then @thyi/*, @types/node and typescript"
               }
@@ -78,7 +78,7 @@
               "given": [
                 "A pnpm project whose pnpm-workspace.yaml excludes '@thyi/*' in single quotes, as oxfmt prints YAML"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "@types/node and typescript added in single quotes too, so pnpm-workspace.yaml passes oxfmt's format check"
               }
@@ -88,7 +88,7 @@
               "given": [
                 "A pnpm workspace with minimumReleaseAge 4320 and minimumReleaseAgeExclude @thyi/*, @types/node and typescript, with no minimumReleaseAgeExcludePrune"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml gains minimumReleaseAgeExcludePrune true, after minimumReleaseAgeExclude: pnpm add, update and remove then drop each exclusion of a version the lockfile no longer resolves, such as one a security fix added, and keep the name patterns"
               }
@@ -98,7 +98,7 @@
               "given": [
                 "A pnpm workspace whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.0 and whose pnpm-workspace.yaml holds the release age settings already"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "nothing written: renovate.jsonc still extends v1.0.0, which Renovate updates"
               }
@@ -108,7 +108,7 @@
               "given": [
                 "A project whose renovate.json does not extend the preset, holding .github/dependabot.yml, with a GitHub repository"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": { "error": "ExistingRenovateConfigurationError" }
             },
             {
@@ -116,7 +116,7 @@
               "given": [
                 "A project whose package.json holds a renovate key that does not extend the preset"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": { "error": "ExistingRenovateConfigurationError" }
             },
             {
@@ -124,7 +124,7 @@
               "given": [
                 "A project whose origin is the GitHub repository acme/tool, where Dependabot opened pull requests 3 and 4"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "Dependabot's security updates turned off on acme/tool; pull requests 3 and 4 closed, each with the comment that Renovate opens them now, their branches deleted"
               }
@@ -132,7 +132,7 @@
             {
               "scenario": "A Dependabot version-update file",
               "given": ["A project with a GitHub repository that holds .github/dependabot.yml"],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": ".github/dependabot.yml removed: Renovate makes the updates Dependabot made"
               }
@@ -140,7 +140,7 @@
             {
               "scenario": "A project with no GitHub repository",
               "given": ["A project whose git has no origin on GitHub"],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "the files written, and the answer says no GitHub repository was found, so nothing on GitHub changed"
               }
@@ -151,7 +151,7 @@
                 "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds yargs@18.2.1, published 2026-12-08T03:08:43Z, and zod@4.6.7, published 2026-11-20T10:00:00Z",
                 "It is 2026-12-11T02:00:00Z"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml keeps minimumReleaseAge 1440 and gains minimumReleaseAgeExclude @thyi/*, @types/node and typescript; the answer names yargs@18.2.1, and 2026-12-11T03:08:43Z, the time every entry is old enough and a run of the setup raises the release age"
               }
@@ -162,7 +162,7 @@
                 "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds pnpm@12.11.2 in its first document, pnpm's own, then zod@4.6.7, published 2026-11-20T10:00:00Z, and local-tool from a tarball, which has no publication time",
                 "It is 2026-12-11T02:00:00Z"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320; the registry is asked for pnpm@12.11.2 and zod@4.6.7, never for local-tool"
               }
@@ -173,7 +173,7 @@
                 "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds yargs@18.2.1, published 2026-12-08T02:00:00Z",
                 "It is 2026-12-11T02:00:00Z"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320: pnpm refuses only an entry published after its cutoff"
               }
@@ -184,7 +184,7 @@
                 "A pnpm workspace with minimumReleaseAge 1440, whose pnpm-lock.yaml holds @thyi/contract@0.1.0 and typescript@7.0.2, both published 2026-12-10T00:00:00Z",
                 "It is 2026-12-11T02:00:00Z"
               ],
-              "when": "The owner runs renovate-config setup at the project's root",
+              "when": "I run renovate-config setup at the project's root",
               "then": {
                 "entity": "pnpm-workspace.yaml sets minimumReleaseAge 4320: pnpm installs @thyi/* and typescript whatever their age"
               }

@@ -1,9 +1,9 @@
 /**
  * The release age settings a pnpm project's `pnpm-workspace.yaml` holds, the same in every one of
- * the owner's projects (owner, 2026-12-11; templates' `dev-config/pnpm/pnpm-workspace.yaml`):
- * pnpm installs nothing younger than three days, Renovate's own npm cooldown, but the owner's
+ * my projects (2026-12-11; templates' `dev-config/pnpm/pnpm-workspace.yaml`):
+ * pnpm installs nothing younger than three days, Renovate's own npm cooldown, but my
  * packages, `@types/node` and `typescript`; and pnpm drops each exclusion of a version its
- * lockfile no longer resolves (owner, 2026-12-18). What else the file holds is kept, its comments
+ * lockfile no longer resolves (2026-12-18). What else the file holds is kept, its comments
  * and the other packages it excludes included.
  */
 import { isScalar, isSeq, parseDocument } from 'yaml'
@@ -14,7 +14,7 @@ export const MINIMUM_RELEASE_AGE = 4320
 /** pnpm's own `minimumReleaseAge` when the workspace sets none: one day, since pnpm 11. */
 export const PNPM_DEFAULT_MINIMUM_RELEASE_AGE = 1440
 
-/** The packages pnpm installs the day they are published, the owner's among them. */
+/** The packages pnpm installs the day they are published, mine among them. */
 export const EXCLUDED_PACKAGES = ['@thyi/*', '@types/node', 'typescript'] as const
 
 /**
@@ -37,7 +37,7 @@ export const getMinimumReleaseAge = (workspace: string | undefined): number => {
   return typeof age === 'number' ? age : PNPM_DEFAULT_MINIMUM_RELEASE_AGE
 }
 
-/** The packages the workspace excludes once aligned: its own, then the owner's. */
+/** The packages the workspace excludes once aligned: its own, then mine. */
 export const getAlignedExclusions = (workspace: string | undefined): Array<string> => {
   const excluded = parseDocument(workspace ?? '').get('minimumReleaseAgeExclude', true)
   // A single package written as a scalar stays excluded, first in the list

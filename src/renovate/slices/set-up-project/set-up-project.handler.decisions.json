@@ -4,8 +4,8 @@
   "decisions": [
     {
       "decision": "A Renovate configuration that does not extend the preset is refused, before anything is written or removed.",
-      "by": "the owner, 2026-12-09",
-      "why": "Nothing of a project's Renovate configuration is removed before it is assessed against the preset, and a project's own rules stay after the preset in its configuration (AGENTS.md, \"Always true\"). Only the owner can make that assessment, so the setup changes nothing and says which file holds the configuration.",
+      "by": "me, 2026-12-09",
+      "why": "Nothing of a project's Renovate configuration is removed before it is assessed against the preset, and a project's own rules stay after the preset in its configuration (AGENTS.md, \"Always true\"). Only I can make that assessment, so the setup changes nothing and says which file holds the configuration.",
       "refused": [
         "Adding the preset to the configuration's `extends`: its own rules would then run beside the preset's, unassessed",
         "Replacing the configuration with the preset"
@@ -13,8 +13,8 @@
     },
     {
       "decision": "The setup removes Dependabot's version-update file (`.github/dependabot.yml` or `.yaml`), and on the project's GitHub repository turns off Dependabot's security updates and closes the pull requests Dependabot opened, each with a comment, deleting its branch. Renovate alone opens dependency pull requests.",
-      "by": "the owner, 2026-12-10",
-      "why": "The setup leaves the owner nothing to do by hand. Two bots updating one dependency open two pull requests for it. A transitive dependency's vulnerability waits for Renovate, which fixes it by updating the direct dependency that brings it: a lock file refreshed alone fixed none of the 90 findings `pnpm audit` reported in this repository, their parents pinning their dependencies exactly (AGENTS.md, \"Always true\").",
+      "by": "me, 2026-12-10",
+      "why": "The setup leaves me nothing to do by hand. Two bots updating one dependency open two pull requests for it. A transitive dependency's vulnerability waits for Renovate, which fixes it by updating the direct dependency that brings it: a lock file refreshed alone fixed none of the 90 findings `pnpm audit` reported in this repository, their parents pinning their dependencies exactly (AGENTS.md, \"Always true\").",
       "refused": [
         "Printing these as steps to do by hand",
         "Keeping Dependabot's security updates for transitive vulnerabilities: they refresh the lock file, which fixed none"

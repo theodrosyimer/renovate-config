@@ -86,7 +86,7 @@ afterEach(() => {
 })
 
 describe('renovate-config/renovate/set-up-project', () => {
-  describe('Scenario: The owner sets up a pnpm workspace with no Renovate configuration', () => {
+  describe('Scenario: I set up a pnpm workspace with no Renovate configuration', () => {
     it('writes renovate.jsonc extending the preset at its own release, and aligns pnpm-workspace.yaml on the release age settings, keeping the rest', async () => {
       const { answer, renovateConfiguration, workspace } = await setUp({
         'package.json': createPackageJsonFixture(),
@@ -118,7 +118,7 @@ describe('renovate-config/renovate/set-up-project', () => {
     })
   })
 
-  describe('Scenario: The owner sets up a project that is not a pnpm project', () => {
+  describe('Scenario: I set up a project that is not a pnpm project', () => {
     it('writes renovate.jsonc alone', async () => {
       const { answer, workspace } = await setUp({
         'package.json': createPackageJsonFixture(),

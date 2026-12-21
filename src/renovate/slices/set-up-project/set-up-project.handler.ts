@@ -6,7 +6,7 @@
  * version-update file, whose updates Renovate makes; on the project's GitHub repository, turns off
  * Dependabot's security updates and closes the pull requests Dependabot opened. A Renovate
  * configuration that does not extend the preset is refused before anything is written or removed:
- * nothing of it is removed before the owner assesses it.
+ * nothing of it is removed before I assess it.
  */
 import { z } from 'zod'
 

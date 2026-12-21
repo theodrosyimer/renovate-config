@@ -1,7 +1,7 @@
 /**
  * The command line's words: its command, its output and its exit codes. The CLI (`src/cli.ts`)
  * reads them from here, and the contract records them, so the contract reference and the program
- * cannot say different things. It leaves the owner nothing to do by hand.
+ * cannot say different things. It leaves me nothing to do by hand.
  */
 export const COMMAND_LINE = {
   program: 'renovate-config',
