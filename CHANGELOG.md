@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.14.0](https://github.com/theodrosyimer/renovate-config/compare/v1.13.0...v1.14.0) (2026-12-21)
+
+### ✨ Features
+
+* an exact engines.node merges with .nvmrc ([8330cee](https://github.com/theodrosyimer/renovate-config/commit/8330ceecc83f273342e3e883fec70530186b7161))
+
+### 📚 Documentation
+
+* name the node version renovate keeps current ([bc51f5c](https://github.com/theodrosyimer/renovate-config/commit/bc51f5c2939c00e95e93e8528014eae9cb5ed748)), references [#11](https://github.com/theodrosyimer/renovate-config/issues/11)
+* write as the author, never as "the owner" ([f8cb4df](https://github.com/theodrosyimer/renovate-config/commit/f8cb4df4449428f8ec82e72d9edd5aaaa889a5cf))
+
 ## [1.13.0](https://github.com/theodrosyimer/renovate-config/compare/v1.12.0...v1.13.0) (2026-12-21)
 
 ### ✨ Features
