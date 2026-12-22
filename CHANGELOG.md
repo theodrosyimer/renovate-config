@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.2](https://github.com/theodrosyimer/renovate-config/compare/v2.1.1...v2.1.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **preset:** never pin the version an action takes ([afb0922](https://github.com/theodrosyimer/renovate-config/commit/afb092287bbe5ed759ff0318aa8ac391ca7eff3a))
+
 ## [2.1.1](https://github.com/theodrosyimer/renovate-config/compare/v2.1.0...v2.1.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
