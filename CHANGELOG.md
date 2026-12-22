@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.14.1](https://github.com/theodrosyimer/renovate-config/compare/v1.14.0...v1.14.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* publish a manifest naming shipped files ([e96c90b](https://github.com/theodrosyimer/renovate-config/commit/e96c90b01ab3ef72abc040952347d5bf53722114))
+
 ## [1.14.0](https://github.com/theodrosyimer/renovate-config/compare/v1.13.0...v1.14.0) (2026-12-21)
 
 ### ✨ Features
