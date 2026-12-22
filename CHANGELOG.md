@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.14.2](https://github.com/theodrosyimer/renovate-config/compare/v1.14.1...v1.14.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **preset:** node majors of types never hold node ([d085da7](https://github.com/theodrosyimer/renovate-config/commit/d085da7f4a29a0c27b131d8e61fbe3362e174885))
+
 ## [1.14.1](https://github.com/theodrosyimer/renovate-config/compare/v1.14.0...v1.14.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
