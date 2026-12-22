@@ -180,8 +180,8 @@ importers:
         specifier: 12.0.2
         version: 12.0.2(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.6)(release-it@21.1.3(@types/node@26.6.12)(supports-color@7.2.0))
       '@thyi/oxc-config':
-        specifier: 4.11.0
-        version: 4.11.0(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(supports-color@7.2.0)(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)
+        specifier: 4.11.1
+        version: 4.11.1(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(supports-color@7.2.0)(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)
       '@thyi/release-it-config':
         specifier: 4.1.0
         version: 4.1.0
@@ -1642,8 +1642,8 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/oxc-config@4.11.0':
-    resolution: {integrity: sha512-SxFmA9XK4fmLfCTxq0gk36hMMAs2jT0YIrHsHTnGUNHeidiYNvICzLk6BlEDqaopSBWjpn7RQ+/suR2OSgDl5Q==}
+  '@thyi/oxc-config@4.11.1':
+    resolution: {integrity: sha512-S6M4xcfeVmvod3bJG/Z+PNwwh4mDpy7DMROScDz1eJVGgHWWo7VyXEhzH/pfE90fThQTMvII60h23H/e7Bmjpg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
     peerDependencies:
@@ -6399,7 +6399,7 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
 
-  '@thyi/oxc-config@4.11.0(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(supports-color@7.2.0)(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)':
+  '@thyi/oxc-config@4.11.1(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(supports-color@7.2.0)(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@oxlint/plugins': 1.98.0
