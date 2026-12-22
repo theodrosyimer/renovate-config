@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.1](https://github.com/theodrosyimer/renovate-config/compare/v2.1.0...v2.1.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **preset:** action majors never hold a minor ([f9c8e06](https://github.com/theodrosyimer/renovate-config/commit/f9c8e06a3662cb3e38c73842e713eb4187ce0bee))
+
+### 📚 Documentation
+
+* **preset:** record the action majors' own branch ([a0c115a](https://github.com/theodrosyimer/renovate-config/commit/a0c115a257fd31a55a06d2c09e7f41bc419c38ca))
+
 ## [2.1.0](https://github.com/theodrosyimer/renovate-config/compare/v2.0.1...v2.1.0) (2026-12-22)
 
 ### ✨ Features
