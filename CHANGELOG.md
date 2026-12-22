@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.1](https://github.com/theodrosyimer/renovate-config/compare/v2.0.0...v2.0.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **preset:** never pin requires-python ([e3edb7e](https://github.com/theodrosyimer/renovate-config/commit/e3edb7e1b71ed1862db9b3553fa4412ae0111465))
+
 ## [2.0.0](https://github.com/theodrosyimer/renovate-config/compare/v1.15.0...v2.0.0) (2026-12-22)
 
 ### ⚠ BREAKING CHANGES
