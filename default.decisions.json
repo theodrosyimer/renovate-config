@@ -56,6 +56,14 @@
       ]
     },
     {
+      "decision": "Pinning an npm dependency (Renovate's `pin` update type, `npm` manager) merges by itself once every check of the branch passed, a runtime dependency included.",
+      "by": "me, 2026-12-07 in deploy-platform, whose rule merges `minor`, `patch`, `pin` and `digest` updates of its npm packages; taken into the preset 2026-12-22",
+      "why": "`:pinAllExceptPeerDependencies` already decides that everything but a peer dependency is pinned, so the pull request asks nothing new: it writes down an exact version in place of a range. The rule for development dependencies and catalog entries matches `patch` and `minor` only, so no pin merged by itself.",
+      "refused": [
+        "Every manager: a Python `requires-python` range states what a project supports, and pinning it breaks the project (deploy-platform #8)"
+      ]
+    },
+    {
       "decision": "Node.js in `.nvmrc` (Renovate's `nvm` manager): its patch and minor updates arrive at any time, not on the weekly schedule, and merge by themselves once every check of the branch passed; a new major waits for the Dependency Dashboard, as every major does.",
       "by": "me, 2026-12-11",
       "why": "Renovate already reads `.nvmrc` (the `nvm` manager, `managerFilePatterns` `(^|/)\\.nvmrc$`), and its `node` versioning counts a version stable only once its major has reached LTS (renovate 45.16.3, `lib/modules/versioning/node/index.ts`, `isStable`): it proposes the latest LTS, my Node policy. My Mac installs a new LTS the night it ships (dotfiles `zsh/custom/node.zsh`), and keeps the version it replaces while a project's `.nvmrc` still names it (dotfiles `3896f81`); the schedule is lifted so projects take each LTS within hours. Node releases carry no npm cooldown (the preset's three days are npm's), so nothing else holds the update back.",

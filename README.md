@@ -65,7 +65,8 @@ setting the setup adds.
   it may merge. A major of `@types/node` has a branch of its own, so
   its approval never holds a Node.js release back.
 - GitHub Actions — minor, patch, pin and digest updates automerged,
-  and so are pnpm's own minor and patch updates (`packageManager`).
+  and so are pnpm's own minor and patch updates (`packageManager`)
+  and the pinning of any npm dependency to an exact version.
 - `typescript` — a dependency named so, and the override `archunit>typescript`, stay below
   6.1.0: it is declared only where the compiler API is loaded, which TypeScript 7 does not
   export. The compiler itself, the `ts7` alias, stays on its latest.
