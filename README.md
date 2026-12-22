@@ -42,7 +42,8 @@ setting the setup adds.
 - `:pinAllExceptPeerDependencies` — pins everything to exact versions
   (supply-chain policy) while keeping `peerDependencies` as ranges,
   which published libraries require. Safe across monorepos, libraries
-  and apps.
+  and apps. Python's `requires-python` stays a range too, as `engines`
+  does: both say what a project supports.
 - Own packages, **listed by name** in `default.json`'s first package
   rule (`@thyi/eslint-config`, `@thyi/oxc-config`, and this preset's
   own releases, `theodrosyimer/renovate-config`) — grouped into one

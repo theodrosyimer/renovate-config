@@ -56,6 +56,14 @@
       ]
     },
     {
+      "decision": "`requires-python` in a `pyproject.toml` is never pinned (`rangeStrategy: \"auto\"` for the `pep621` manager's `requires-python` dependency type).",
+      "by": "me, 2026-12-22",
+      "why": "It states which Python versions a project supports, as `engines` does for Node.js. `:pinAllExceptPeerDependencies` pins every range but `engines`, `devEngines` and `peerDependencies` (renovate 45.16.3, `dist/config/presets/internal/default.preset.js`), so Renovate proposed `==3.15.3` in place of `>=3.13`, and uv refused the Python 3.15.1 the project's `.python-version` names (deploy-platform #8).",
+      "refused": [
+        "A rule in the project where it failed: every Python project extending the preset would fail the same way"
+      ]
+    },
+    {
       "decision": "Pinning an npm dependency (Renovate's `pin` update type, `npm` manager) merges by itself once every check of the branch passed, a runtime dependency included.",
       "by": "me, 2026-12-07 in deploy-platform, whose rule merges `minor`, `patch`, `pin` and `digest` updates of its npm packages; taken into the preset 2026-12-22",
       "why": "`:pinAllExceptPeerDependencies` already decides that everything but a peer dependency is pinned, so the pull request asks nothing new: it writes down an exact version in place of a range. The rule for development dependencies and catalog entries matches `patch` and `minor` only, so no pin merged by itself.",

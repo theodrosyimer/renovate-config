@@ -43,6 +43,12 @@
       "automerge": true
     },
     {
+      "description": "requires-python in a pyproject.toml is a range of supported versions, as engines is in a package.json: never pinned. :pinAllExceptPeerDependencies leaves engines alone but not this one, and a pinned one refuses the Python that .python-version names",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["requires-python"],
+      "rangeStrategy": "auto"
+    },
+    {
       "description": "Pinning an npm dependency, a range replaced by the exact version the range resolves to: merges by itself once every check of the branch passed, whatever the dependency's type",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["pin"],
