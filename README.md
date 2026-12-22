@@ -51,8 +51,9 @@ setting the setup adds.
   every check of the branch passed. This is the "publish a config → consumers are
   updated within one Renovate run" path. A package joins by adding its
   name to the list; a name acts only where a project declares the
-  package and a registry serves it. A major still waits for approval
-  on the Dependency Dashboard.
+  package and a registry serves it. A major of the npm packages waits
+  for approval on the Dependency Dashboard; a major of the preset
+  arrives and merges by itself, in a pull request of its own.
 - Third-party `devDependencies` patch/minor — automerged; CI is the
   gate. So is every pnpm catalog entry (`pnpm.catalog.*`), runtime
   packages included, since a catalog does not tell development

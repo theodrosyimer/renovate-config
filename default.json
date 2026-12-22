@@ -88,6 +88,14 @@
       "automerge": true
     },
     {
+      "description": "This preset's own majors arrive with no Dependency Dashboard approval and merge by themselves once every check of the branch passed: a project is set up once and stays on the latest preset. A group of its own, so a major of another of my packages, which waits for approval, never holds it back",
+      "matchPackageNames": ["theodrosyimer/renovate-config"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Renovate preset",
+      "dependencyDashboardApproval": false,
+      "automerge": true
+    },
+    {
       "description": "typescript declared as such is the library, TypeScript 6: TypeScript 7 exports no compiler API (7.0.2's package holds version and versionMajorMinor alone), which fitness functions, architecture tests and typescript-eslint load. The compiler, TypeScript 7, is the ts7 alias (ts7: npm:typescript@7.x), whose dependency name this rule does not match, so it stays on its latest. archunit>typescript is the override that gives archunit the same TypeScript 6",
       "matchDepNames": ["typescript", "archunit>typescript"],
       "allowedVersions": "<6.1.0"

@@ -31,10 +31,11 @@
       ]
     },
     {
-      "decision": "The first package rule, my own packages, lists the preset itself, `theodrosyimer/renovate-config`, beside the npm packages: a new release of the preset reaches each project at once, grouped with them, and merges by itself once every check of its branch passed. A major still waits for approval on the Dependency Dashboard: the majors rule comes later in `packageRules`, and a later rule wins.",
-      "by": "me, 2026-12-10",
-      "why": "A project extends one exact release (`src/renovate/contracts/preset.decisions.json`), so each release is a pull request in every project. Renovate's `renovate-config` manager names the dependency after the preset's repository and gives it no dependency type (renovate 45.16.3, `lib/modules/manager/renovate-config/extract.ts`); `matchPackageNames` compares the package name, which defaults to that name (`lib/workers/repository/extract/manager-files.ts`). Without its name in this rule it matches no automerge rule, waits for the weekly schedule and for my merge in each project.",
+      "decision": "The first package rule, my own packages, lists the preset itself, `theodrosyimer/renovate-config`, beside the npm packages: a new release of the preset reaches each project at once, grouped with them, and merges by itself once every check of its branch passed. The preset's own majors do too, in a group of their own (`Renovate preset`), by a rule after the majors rule, since a later rule wins; a major of my npm packages still waits for approval on the Dependency Dashboard.",
+      "by": "me, 2026-12-10; the preset's majors, 2026-12-22",
+      "why": "A project extends one exact release (`src/renovate/contracts/preset.decisions.json`), so each release is a pull request in every project. Renovate's `renovate-config` manager names the dependency after the preset's repository and gives it no dependency type (renovate 45.16.3, `lib/modules/manager/renovate-config/extract.ts`); `matchPackageNames` compares the package name, which defaults to that name (`lib/workers/repository/extract/manager-files.ts`). Without its name in this rule it matches no automerge rule, waits for the weekly schedule and for my merge in each project. Running the setup command is all I do in a project: a major waiting for approval would be a step by hand in every one of them. In one group with my npm packages, a major of one of them would send the whole branch, the preset's major included, to the approval.",
       "refused": [
+        "The preset's majors waiting for approval in each project",
         "The whole `@thyi` scope: the list is explicit, any package joining it by name (2026-12-09)",
         "The weekly schedule and a merge by me in each project"
       ]
