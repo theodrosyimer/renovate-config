@@ -45,6 +45,12 @@
       "automerge": true
     },
     {
+      "description": "A major of @types/node gets a branch of its own, renovate/types-node-<major>.x. Renovate drops @types/ from the name a branch is made of, so without this rule the major shares renovate/node-<major>.x with Node.js itself, and its Dependency Dashboard approval holds back the .nvmrc patch, a security release included",
+      "matchDepNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "additionalBranchPrefix": "types-"
+    },
+    {
       "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

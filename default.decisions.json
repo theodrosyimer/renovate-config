@@ -59,6 +59,15 @@
       ]
     },
     {
+      "decision": "A major of `@types/node` gets a branch of its own, `renovate/types-node-<major>.x` (`additionalBranchPrefix: \"types-\"`), so it never holds back a Node.js release.",
+      "by": "me, 2026-12-22",
+      "why": "Renovate drops `@types/` from the name it builds a branch from (renovate 45.16.3, `dist/workers/repository/updates/flatten.js`, `sanitizeDepName`), so the `@types/node` 25 to 26 major and the Node.js v26.15.1 patch both landed on `renovate/node-26.x`, and one major sends the whole branch to the Dependency Dashboard's approval: on 2026-12-22 the v26.15.1 security release waited there in webcapt and eslint-config. Shown by `renovate --platform=local --dry-run=full` over a project with `.nvmrc` v26.15.0 and `@types/node` 25.6.0: one shared branch before the rule, two branches with it. The major still waits for approval, and a patch or minor of `@types/node` still joins Node.js's branch when both are on one major.",
+      "refused": [
+        "`groupName: null` on `@types/node`: the two updates share a branch by its name, not by a group",
+        "Automerging `@types/node` majors: a major waits for approval, as every major does"
+      ]
+    },
+    {
       "decision": "Third-party updates are weekly, Monday before 8 AM Europe/Paris (`schedule: [\"* 0-7 * * 1\"]`), not `schedule:weekly`.",
       "by": "weekly: in the preset since its first release; the window widened 2026-12-17, with the daily lock file maintenance I asked for",
       "why": "`schedule:weekly` is `* 0-3 * * 1` (renovate 45.16.3, `lib/config/presets/internal/schedule.preset.ts`), a four-hour window, as long as the four hours between two jobs of an active repository on Mend's free plan (docs.renovatebot.com/mend-hosted/overview): a job can miss it, and the week's updates wait another week. Renovate's docs ask for \"at least 3-4 hours\" when the app runs hourly; eight hours gives two jobs.",
