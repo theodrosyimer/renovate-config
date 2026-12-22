@@ -73,15 +73,15 @@ remove once no longer needed (release-it-config's `plan.md`, step 8).
 
 ## Commands
 
-From the repository's root: `pnpm install`, `pnpm check` (types, then tests), `pnpm build` (to
+From the repository's root: `pnpm install`, `pnpm check` (types, unit tests, integration tests), `pnpm build` (to
 `dist/`, the published form), `pnpm format:check` and `pnpm lint:check` (`pnpm format` and
 `pnpm lint` fix), configured from `@thyi/oxc-config`'s presets by its `oxc-config setup`. A deliberate change of the contract is recorded with
 `pnpm contract:record`, in the same commit, and its page written again with
 `pnpm exec contract reference generate` (`pnpm exec contract reference check` compares them). The command sets up the folder it runs in, so run it
 from source in the project, never here:
 `node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts project setup`. The
-pre-commit hook runs the format check, the lint check, the three validator runs and `pnpm check`, as
-`validate.yml` does; the commit-msg hook runs commitlint with `@thyi/oxc-config`'s preset.
+pre-commit hook runs the format check, the lint check, the three validator runs (`pnpm check:own`), the integration tests and
+test-config's `pnpm verify:pre-commit`, as the CI does; the commit-msg hook runs commitlint with `@thyi/oxc-config`'s preset.
 
 ## Always true
 

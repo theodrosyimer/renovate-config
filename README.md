@@ -180,7 +180,7 @@ CI-specific gotchas:
 - The `concurrency` group serializes release runs, so two runs never
   compute and tag the same version.
 - `GITHUB_TOKEN`-created pushes and tags do **not** trigger other
-  workflows: `validate.yml` will not run on the release commit. That
+  workflows: the CI will not run on the release commit. That
   is fine — the same validator already gated the release in
   `before:init`.
 - If branch protection on `main` ever requires PRs, the release
@@ -192,29 +192,30 @@ CI-specific gotchas:
 ## Validation layers
 
 1. **Formatting and lint** — `pnpm format:check` and `pnpm lint:check`
-   (the first steps in `validate.yml`; `pnpm format` and `pnpm lint`
+   (the first steps of the CI; `pnpm format` and `pnpm lint`
    fix), configured from `@thyi/oxc-config`'s presets by its
    `oxc-config setup` (`oxfmt.config.ts`, `oxlint.config.ts`). oxfmt
    covers this repo's entire meaningful file set — JSON, JSONC, YAML,
    Markdown, TypeScript — verified including that its JSONC output
    (trailing commas) parses clean through the strict validator.
    `CHANGELOG.md` is ignored (`oxfmt.config.ts`): release-it writes it
-   in CI, in a format oxfmt changes, so checking it failed `validate`
+   in CI, in a format oxfmt changes, so checking it failed the CI
    after every release.
 
 2. **Release gate** — `before:init` hook (above).
 3. **Pre-commit hook** — `.githooks/pre-commit` runs the formatting
-   check, the three validator runs, and the setup command's type check and
-   tests (`pnpm check`) before a commit, so `validate` does
+   check, the three validator runs (`pnpm check:own`), and the setup command's
+   type check, tests and mutation tests before a commit, so the CI does
    not fail on `main` and skip the release. A fresh `pnpm install`
    enables it (`prepare` sets `core.hooksPath`); in an existing clone,
    run `pnpm run prepare` once.
-4. **CI** — `.github/workflows/validate.yml` runs the validator with
+4. **CI** — `.github/workflows/main.yml`, which release-it-config's setup
+   writes, runs `pnpm check:own`: the validator with
    `--strict` on every push and PR, covering direct pushes to main and
    Renovate's own PRs. `--strict` fails on migrated/deprecated option
    names instead of warning — catching config-drift before it degrades
    silently in consumers. It then type-checks and tests the setup
-   command (`pnpm check`) and builds it (`pnpm build`).
+   command and builds it (`pnpm build`).
 5. The filename is passed **explicitly** in every place: the validator
    auto-detects standard config filenames only, and a preset's
    `default.json` is not one of them — without the argument it
