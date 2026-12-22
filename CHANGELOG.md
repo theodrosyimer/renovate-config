@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0](https://github.com/theodrosyimer/renovate-config/compare/v1.14.2...v1.15.0) (2026-12-22)
+
+### ✨ Features
+
+* **preset:** actions and pnpm merge themselves ([e658392](https://github.com/theodrosyimer/renovate-config/commit/e658392f552321f9bf8bb2d538096364537342c6))
+* **preset:** pinning a dependency merges itself ([44c4780](https://github.com/theodrosyimer/renovate-config/commit/44c47809766a590fc99c23a09039ffbf9802899d))
+
 ## [1.14.2](https://github.com/theodrosyimer/renovate-config/compare/v1.14.1...v1.14.2) (2026-12-22)
 
 ### 🐛 Bug Fixes
