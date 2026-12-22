@@ -40,6 +40,22 @@
       ]
     },
     {
+      "decision": "GitHub Actions (Renovate's `github-actions` manager) merge by themselves for a minor, patch, pin or digest update, once every check of the branch passed; a major waits for the Dependency Dashboard, as every major does.",
+      "by": "me, 2026-12-07 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`, \"The GitHub Actions\"); taken into the preset 2026-12-22",
+      "why": "Every project extends this preset (2026-12-09), so a practice one project proved belongs here. Without the rule an action's update matches no automerge rule, so on 2026-12-22 ten green ones waited for a merge by hand in six repositories. An action only the release workflow uses is not run by the branch's checks: a bad update of it shows at the next release.",
+      "refused": [
+        "Leaving it to each project's own configuration: nothing about it is specific to a project"
+      ]
+    },
+    {
+      "decision": "pnpm itself, `packageManager` in `package.json`, merges by itself for a minor or patch update, once every check of the branch passed; a major waits for the Dependency Dashboard, as every major does.",
+      "by": "me, 2026-12-07 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`, \"The gate's packages and pnpm\"); taken into the preset 2026-12-22",
+      "why": "Renovate gives it the `packageManager` dependency type, which the rule for `devDependencies` and catalog entries does not match, so a pnpm update, a security fix included, waited for a merge by hand. A project's CI installs with the pnpm its `package.json` names, so the branch's checks run the new one.",
+      "refused": [
+        "Adding `packageManager` to the third-party rule's dependency types: npm or yarn, which no project of mine uses, would merge too"
+      ]
+    },
+    {
       "decision": "Node.js in `.nvmrc` (Renovate's `nvm` manager): its patch and minor updates arrive at any time, not on the weekly schedule, and merge by themselves once every check of the branch passed; a new major waits for the Dependency Dashboard, as every major does.",
       "by": "me, 2026-12-11",
       "why": "Renovate already reads `.nvmrc` (the `nvm` manager, `managerFilePatterns` `(^|/)\\.nvmrc$`), and its `node` versioning counts a version stable only once its major has reached LTS (renovate 45.16.3, `lib/modules/versioning/node/index.ts`, `isStable`): it proposes the latest LTS, my Node policy. My Mac installs a new LTS the night it ships (dotfiles `zsh/custom/node.zsh`), and keeps the version it replaces while a project's `.nvmrc` still names it (dotfiles `3896f81`); the schedule is lifted so projects take each LTS within hours. Node releases carry no npm cooldown (the preset's three days are npm's), so nothing else holds the update back.",

@@ -30,6 +30,19 @@
       "automerge": true
     },
     {
+      "description": "GitHub Actions in the workflows: minor, patch, pin and digest updates merge by themselves once every check of the branch passed; a major waits like every major",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "pnpm itself, in package.json's packageManager: minor and patch updates merge by themselves once every check of the branch passed, whose install runs the new pnpm; a major waits like every major",
+      "matchDepTypes": ["packageManager"],
+      "matchDepNames": ["pnpm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
       "description": "Node.js in .nvmrc (the nvm manager): Renovate's node versioning proposes only releases whose major has reached LTS; patch and minor updates arrive at any time, not on the weekly schedule, since my Mac installs a new LTS the night it ships, and merge by themselves once every check of the branch passed; a new LTS major waits like every major",
       "matchManagers": ["nvm"],
       "matchUpdateTypes": ["patch", "minor"],
