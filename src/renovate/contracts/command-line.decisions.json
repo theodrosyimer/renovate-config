@@ -1,6 +1,6 @@
 {
   "file": "src/renovate/contracts/command-line.ts",
-  "summary": "The command line's words: its one command, `setup`, its output and its exit codes.",
+  "summary": "The command line's words: its one command, `project setup`, its options and the faults it answers.",
   "decisions": [
     {
       "decision": "The setup leaves me nothing to do by hand, and asks for no branch protection: it neither prints nor sets \"mark the CI jobs as required status checks\" or \"require branches to be up to date\". A project's own branch protection stays as it is.",

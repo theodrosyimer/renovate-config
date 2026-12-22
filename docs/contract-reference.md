@@ -7,16 +7,38 @@ What `@thyi/renovate-config`'s contract makes possible, and nothing else: this p
 ## Command line
 
 - **program**: renovate-config
-- **run**: pnpm dlx @thyi/renovate-config setup
+- **options**:
+  - **text**:
+    - **description**: Prints the answer for a person, in place of the JSON.
+  - **allow-destructive**:
+    - **value**: path
+    - **repeated**: true
+    - **description**: Once per path a `destructive-action` error named: lets the setup remove it, on my word.
 - **commands**:
-  - **setup**:
-    - **arguments**: (none)
-    - **description**: Sets the project up, once, from its root. Writes `renovate.jsonc` extending the preset at this command's own release, unless the project already extends the preset; in a pnpm project, aligns `pnpm-workspace.yaml` on the release age settings, but keeps its current `minimumReleaseAge` while a `pnpm-lock.yaml` entry is younger than the new one, which pnpm would refuse on every install, naming those entries and the time from which a run raises it. Removes Dependabot's version-update file, whose updates Renovate makes. On the project's GitHub repository (its `origin`), turns off Dependabot's security updates and closes the pull requests Dependabot opened, each with a comment, deleting its branch. Refused, writing and removing nothing, when the project has a Renovate configuration that does not extend the preset. Prints what it did; nothing is left to do by hand.
-- **output**: What the command did, one line each, on standard output, a release age it kept followed by each young lockfile entry and its publication time; a refusal on standard error.
+  - **project setup**:
+    - **options**: `allow-destructive`, `text`
+    - **writes**: project-files
+    - **description**: Sets the project up, once, from its root. Writes `renovate.jsonc` extending the preset at this command's own release, unless the project already extends the preset; in a pnpm project, aligns `pnpm-workspace.yaml` on the release age settings, but keeps its current `minimumReleaseAge` while a `pnpm-lock.yaml` entry is younger than the new one, which pnpm would refuse on every install, naming those entries and the time from which a run raises it. Removes Dependabot's version-update file, whose updates Renovate makes, once `--allow-destructive` names it. On the project's GitHub repository (its `origin`), turns off Dependabot's security updates and closes the pull requests Dependabot opened, each with a comment, deleting its branch. A refusal changes nothing, in the project or on GitHub. Answers `{ written, removed, releaseAge, gitHub }`; nothing is left to do by hand.
+    - **usage**: renovate-config project setup [--allow-destructive &lt;path&gt;]... [--text]
+- **faults**:
+  - **configuration-not-extending**:
+    - **problem**: The project has a Renovate configuration that does not extend the preset.
+    - **fix**: assess it against the preset, add the preset to its extends by hand, then run the setup again
+  - **destructive-action**:
+    - **problem**: The setup would remove Dependabot's version-update file, which it did not write: it changes nothing.
+    - **fix**: the same command with --allow-destructive &lt;path&gt;, once per path the error names, on my yes
+  - **usage**:
+    - **problem**: No command, an unknown one, an option or a word the command does not take, or one it needs and was not given.
+    - **fix**: the usage the error names, that of the command, or of every command when none was read
+  - **unexpected**:
+    - **problem**: The command stopped on an error it does not handle: a bug, or a machine at fault.
+    - **see**: standard error, which holds where it stopped
+- **output**: The answer, one line of JSON on standard output: the value of the command, or `{ "error": { "code", "problem", "fix" } }`. With `--text`, the same for a person.
 - **exitCodes**:
-  - **0**: The project is set up, or already was.
-  - **1**: The setup was refused: the project has a Renovate configuration that does not extend the preset.
-  - **2**: A usage error: no command, an unknown one, or an option or argument the command does not take.
+  - **0**: The command did what it says.
+  - **1**: It refused, found what it looks for, or was stopped by one of its steps.
+  - **2**: The error `usage`: the words of the call could not be read.
+- **run**: pnpm dlx @thyi/renovate-config project setup
 
 ## Preset
 
@@ -42,4 +64,4 @@ What `@thyi/renovate-config`'s contract makes possible, and nothing else: this p
   - **description**: A project that holds it is a pnpm project. Before raising the release age, the setup reads the registry entries of each of its documents, and their publication times through `pnpm view`, from the registry the project installs from.
 - **dependabotConfiguration**:
   - **paths**: `.github/dependabot.yml`, `.github/dependabot.yaml`
-  - **description**: Dependabot's version updates, which duplicate Renovate's: the setup removes the file.
+  - **description**: Dependabot's version updates, which duplicate Renovate's: the setup removes the file, once I allow it with `--allow-destructive`.

@@ -46,7 +46,7 @@ export const PROJECT_LAYOUT = {
   dependabotConfiguration: {
     paths: ['.github/dependabot.yml', '.github/dependabot.yaml'],
     description:
-      "Dependabot's version updates, which duplicate Renovate's: the setup removes the file.",
+      "Dependabot's version updates, which duplicate Renovate's: the setup removes the file, once I allow it with `--allow-destructive`.",
   },
 } as const
 

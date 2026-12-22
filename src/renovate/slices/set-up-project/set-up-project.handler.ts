@@ -6,7 +6,7 @@
  * version-update file, whose updates Renovate makes; on the project's GitHub repository, turns off
  * Dependabot's security updates and closes the pull requests Dependabot opened. A Renovate
  * configuration that does not extend the preset is refused before anything is written or removed:
- * nothing of it is removed before I assess it.
+ * nothing of it is removed before I assess it; so is Dependabot's file, until I allow its path.
  */
 import { z } from 'zod'
 
@@ -37,13 +37,18 @@ import {
   getAlignedExclusions,
   getMinimumReleaseAge,
 } from '#/renovate/slices/set-up-project/release-age-settings'
-import { ExistingRenovateConfigurationError } from '#/renovate/slices/set-up-project/set-up-project.errors'
+import {
+  DestructiveSetupError,
+  ExistingRenovateConfigurationError,
+} from '#/renovate/slices/set-up-project/set-up-project.errors'
 
 export type SetUpProjectInput = {
   /** The preset's release the project extends: the setup command's own version. */
   presetRelease: string
   /** The time the setup runs: a lockfile entry's age is counted to it. */
   now: Temporal.Instant
+  /** The project's files I let the setup remove. */
+  allowed: ReadonlyArray<string>
 }
 
 export type GitHubOutcome =
@@ -71,7 +76,7 @@ export type SetUpProjectAnswer =
       releaseAge: ReleaseAgeOutcome
       gitHub: GitHubOutcome
     }
-  | { _tag: 'Refused'; error: ExistingRenovateConfigurationError }
+  | { _tag: 'Refused'; error: ExistingRenovateConfigurationError | DestructiveSetupError }
 
 /** The comment each Dependabot pull request is closed with. */
 export const DEPENDABOT_CLOSING_COMMENT =
@@ -136,13 +141,21 @@ export class SetUpProjectHandler implements Executable<
     this.publicationTimes = publicationTimes
   }
 
-  async execute({ presetRelease, now }: SetUpProjectInput): Promise<SetUpProjectAnswer> {
+  async execute({ presetRelease, now, allowed }: SetUpProjectInput): Promise<SetUpProjectAnswer> {
     const packageJson = readPackageJson(this.project)
     const configuration = findRenovateConfiguration(this.project, packageJson)
 
     if (configuration !== undefined && !configuration.extendsPreset) {
       return { _tag: 'Refused', error: new ExistingRenovateConfigurationError(configuration.path) }
     }
+
+    const removed = DEPENDABOT_CONFIGURATION_PATHS.filter(
+      (path) => this.project.readText(path) !== undefined,
+    )
+    const refused = removed.filter((path) => !allowed.includes(path))
+
+    if (refused.length > 0)
+      return { _tag: 'Refused', error: new DestructiveSetupError(refused, removed) }
 
     const written: Array<string> = []
 
@@ -157,10 +170,6 @@ export class SetUpProjectHandler implements Executable<
     const releaseAge: ReleaseAgeOutcome = isPnpmProject(this.project, packageJson)
       ? await this.alignReleaseAge(now, written)
       : { _tag: 'NoPnpmProject' }
-
-    const removed = DEPENDABOT_CONFIGURATION_PATHS.filter(
-      (path) => this.project.readText(path) !== undefined,
-    )
 
     for (const path of removed) this.project.removeFile(path)
 

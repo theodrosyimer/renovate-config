@@ -9,7 +9,7 @@ every consumer receives each release as a Renovate pull request.
 In the project's root, once:
 
 ```bash
-pnpm dlx @thyi/renovate-config setup
+pnpm dlx @thyi/renovate-config project setup
 ```
 
 Nothing is left to do by hand. What the command does, what it prints,

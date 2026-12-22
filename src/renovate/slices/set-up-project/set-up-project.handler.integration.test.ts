@@ -15,7 +15,10 @@ import {
 } from '#/renovate/infrastructure/project/scratch-project.fixture'
 import { PublicationTimesFake } from '#/renovate/infrastructure/registry/publication-times.fake'
 import type { PublishedPackage } from '#/renovate/slices/set-up-project/publication-times.port'
-import { ExistingRenovateConfigurationError } from '#/renovate/slices/set-up-project/set-up-project.errors'
+import {
+  DestructiveSetupError,
+  ExistingRenovateConfigurationError,
+} from '#/renovate/slices/set-up-project/set-up-project.errors'
 import {
   DEPENDABOT_CLOSING_COMMENT,
   SetUpProjectHandler,
@@ -38,13 +41,19 @@ const setUp = async (
   {
     gitHub = new GitHubFake(),
     publicationTimes = new PublicationTimesFake(),
-  }: { gitHub?: GitHubFake; publicationTimes?: PublicationTimesFake } = {},
+    allowed = [],
+  }: {
+    gitHub?: GitHubFake
+    publicationTimes?: PublicationTimesFake
+    allowed?: ReadonlyArray<string>
+  } = {},
 ) => {
   const scratch = createScratchProjectFixture(files)
   scratches.push(scratch)
   const answer = await new SetUpProjectHandler(scratch.project, gitHub, publicationTimes).execute({
     presetRelease: RELEASE,
     now: NOW,
+    allowed,
   })
 
   return {
@@ -278,14 +287,44 @@ describe('renovate-config/renovate/set-up-project', () => {
     })
   })
 
+  describe('Scenario: A Dependabot version-update file is refused until I allow it', () => {
+    it('refuses with DestructiveSetupError, naming the file, and changes nothing, on the disk or on GitHub', async () => {
+      const gitHub = createGitHubFixture('acme/tool', [3])
+      const { answer, renovateConfiguration } = await setUp(
+        {
+          'package.json': createPackageJsonFixture(),
+          '.github/dependabot.yml': DEPENDABOT_CONFIGURATION,
+        },
+        { gitHub },
+      )
+
+      expect({
+        answer,
+        renovateConfiguration,
+        dependabotConfiguration: scratches.at(-1)?.project.readText('.github/dependabot.yml'),
+        turnedOff: gitHub.securityUpdatesTurnedOff,
+        closed: gitHub.closedPullRequests,
+      }).toStrictEqual({
+        answer: {
+          _tag: 'Refused',
+          error: new DestructiveSetupError(['.github/dependabot.yml'], ['.github/dependabot.yml']),
+        },
+        renovateConfiguration: undefined,
+        dependabotConfiguration: DEPENDABOT_CONFIGURATION,
+        turnedOff: [],
+        closed: [],
+      })
+    })
+  })
+
   describe('Scenario: A Dependabot version-update file', () => {
-    it('removes .github/dependabot.yml, whose updates Renovate makes', async () => {
+    it('removes .github/dependabot.yml, whose updates Renovate makes, once I allow it', async () => {
       const { answer } = await setUp(
         {
           'package.json': createPackageJsonFixture(),
           '.github/dependabot.yml': DEPENDABOT_CONFIGURATION,
         },
-        { gitHub: createGitHubFixture('acme/tool') },
+        { gitHub: createGitHubFixture('acme/tool'), allowed: ['.github/dependabot.yml'] },
       )
 
       expect({

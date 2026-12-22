@@ -1,7 +1,7 @@
 {
   "name": "@thyi/renovate-config",
   "version": "1.15.0",
-  "description": "My shared Renovate preset, read from github>theodrosyimer/renovate-config#vX.Y.Z, and the one-time setup that makes a project extend it: pnpm dlx @thyi/renovate-config setup.",
+  "description": "My shared Renovate preset, read from github>theodrosyimer/renovate-config#vX.Y.Z, and the one-time setup that makes a project extend it: pnpm dlx @thyi/renovate-config project setup.",
   "homepage": "https://github.com/theodrosyimer/renovate-config#readme",
   "bugs": {
     "url": "https://github.com/theodrosyimer/renovate-config/issues"
@@ -60,6 +60,7 @@
     "lint:check": "oxlint --type-aware --type-check --max-warnings=0"
   },
   "dependencies": {
+    "@thyi/contract": "2.1.0",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },

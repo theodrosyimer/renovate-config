@@ -11,7 +11,7 @@ and 3 need nothing. Everything it does, prints and refuses:
 [contract-reference.md](contract-reference.md).
 
 ```bash
-pnpm dlx @thyi/renovate-config setup
+pnpm dlx @thyi/renovate-config project setup
 ```
 
 ## 1. Renovate config (the only required file)

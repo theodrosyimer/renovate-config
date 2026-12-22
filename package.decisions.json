@@ -1,6 +1,6 @@
 {
   "file": "package.json",
-  "summary": "The package @thyi/renovate-config: its one entry, `.` (src/index.ts), the public contract, and its command line, `renovate-config` (dist/cli.js), run by `pnpm dlx @thyi/renovate-config setup`.",
+  "summary": "The package @thyi/renovate-config: its one entry, `.` (src/index.ts), the public contract, and its command line, `renovate-config` (dist/cli.js), run by `pnpm dlx @thyi/renovate-config project setup`.",
   "decisions": [
     {
       "decision": "The command runs on Node 26 and later: `engines.node` is `>=26.0.0`.",

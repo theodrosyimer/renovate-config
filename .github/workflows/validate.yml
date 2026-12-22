@@ -38,6 +38,8 @@ jobs:
         run: pnpm exec renovate-config-validator --strict renovate.jsonc
       - name: Validate the account's inherited config
         run: pnpm exec renovate-config-validator --strict org-inherited-config.json
+      - name: Check the contract reference
+        run: pnpm exec contract reference check
       - name: Type check and test the setup command
         run: pnpm check
       - name: Build the setup command
