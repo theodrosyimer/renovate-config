@@ -95,7 +95,7 @@ My rulings, each dated:
   is assessed against the preset (2026-12-09).
 - **Notes, glossary, .dotfiles and vps-ansible do not use the preset** (2026-12-10);
   vps-ansible keeps its own `renovate.json` until it is archived.
-- **Every answer goes through `@thyi/contract`** (2026-12-22): one line of JSON, an error's `code`,
+- **Every answer goes through `@thyi/command-line`** (2026-12-22): one line of JSON, an error's `code`,
   `problem` and `fix`, `--text` for a person. The setup removes nothing a project wrote until
   `--allow-destructive <path>` names it, and a refusal changes nothing on GitHub either.
 - **One command is the only entry** a project uses, `pnpm dlx @thyi/renovate-config project setup`, a

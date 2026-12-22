@@ -1,10 +1,10 @@
 /**
  * The command line's words: its command, the options it takes and the faults it answers, made by
- * `@thyi/contract`'s `defineCommandLine`. The CLI (`src/cli.ts`) reads them from here, and the
+ * `@thyi/command-line`'s `defineCommandLine`. The CLI (`src/cli.ts`) reads them from here, and the
  * contract records them, so the contract reference and the program cannot say different things. It
  * leaves me nothing to do by hand.
  */
-import { defineCommandLine } from '@thyi/contract'
+import { defineCommandLine } from '@thyi/command-line'
 
 export const COMMAND_LINE = {
   ...defineCommandLine({

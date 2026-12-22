@@ -2,13 +2,13 @@
 /**
  * The command line, run at the project's root: the folder it runs in is the project. Its command,
  * its options and the faults it answers are `COMMAND_LINE` (`renovate/contracts/command-line.ts`),
- * which the contract records: written once, there. `@thyi/contract`'s `answerCommandLine` reads its
+ * which the contract records: written once, there. `@thyi/command-line`'s `answerCommandLine` reads its
  * words from that definition and prints what the command answers. The preset release it writes is
  * its own version.
  */
 import { readFileSync } from 'node:fs'
 
-import { answerCommandLine } from '@thyi/contract'
+import { answerCommandLine } from '@thyi/command-line'
 import { z } from 'zod'
 
 import { COMMAND_LINE } from '#/renovate/contracts/command-line'
