@@ -82,6 +82,12 @@
       "additionalBranchPrefix": "major-"
     },
     {
+      "description": "A tool's version given as an input of an action (with: version: 1.33.1, zizmor's) is never pinned to an image digest: Renovate reads it from the docker registry, but an input has no place for a digest, so the pin fails and stops the whole pin pull request",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["uses-with"],
+      "pinDigests": false
+    },
+    {
       "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

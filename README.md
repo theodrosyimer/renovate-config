@@ -74,6 +74,8 @@ setting the setup adds.
   and the pinning of any npm dependency to an exact version. A major of
   an action has a branch of its own, so its approval never holds a
   minor of the same action back.
+  A tool version given as the input of an action is updated but never
+  pinned to an image digest, which an input cannot hold.
 - `typescript` — a dependency named so, and the override `archunit>typescript`, stay below
   6.1.0: it is declared only where the compiler API is loaded, which TypeScript 7 does not
   export. The compiler itself, the `ts7` alias, stays on its latest.

@@ -49,6 +49,14 @@
       ]
     },
     {
+      "decision": "A tool's version given as an input of a GitHub Action (Renovate's `uses-with` dependency type) is never pinned to an image digest (`pinDigests: false`).",
+      "by": "me, 2026-12-22",
+      "why": "release-it-config's CI workflow gives `zizmorcore/zizmor-action` a `version`, which Renovate looks up as the image `ghcr.io/zizmorcore/zizmor` (renovate 45.16.3, `dist/modules/manager/github-actions/known-actions/docker.js`), and `config:best-practices` pins every image's digest. Renovate cannot write a digest in that input: its own `doAutoReplace` throws `update-failure` for the digest pin of this workflow, and changes the file for a version update. One failed update stops its whole branch, so \"pin dependencies\" stayed errored and unmerged in oxc-config and webcapt. The version itself is still updated.",
+      "refused": [
+        "Naming zizmor's image alone: any other tool Renovate reads from the docker registry through an action's input fails the same way"
+      ]
+    },
+    {
       "decision": "pnpm itself, `packageManager` in `package.json`, merges by itself for a minor or patch update, once every check of the branch passed; a major waits for the Dependency Dashboard, as every major does.",
       "by": "me, 2026-12-07 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`, \"The gate's packages and pnpm\"); taken into the preset 2026-12-22",
       "why": "Renovate gives it the `packageManager` dependency type, which the rule for `devDependencies` and catalog entries does not match, so a pnpm update, a security fix included, waited for a merge by hand. A project's CI installs with the pnpm its `package.json` names, so the branch's checks run the new one.",
