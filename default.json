@@ -76,6 +76,12 @@
       "additionalBranchPrefix": "types-"
     },
     {
+      "description": "A major of a GitHub Action gets a branch of its own, renovate/major-<action>-<major>.x. Workflows that name one action at two majors send both updates to renovate/<action>-<major>.x, where the major, which waits for approval, holds back the other's minor",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major"],
+      "additionalBranchPrefix": "major-"
+    },
+    {
       "description": "Majors are a deliberate decision: route through Dependency Dashboard approval instead of auto-PR",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true

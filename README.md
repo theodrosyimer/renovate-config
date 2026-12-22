@@ -71,7 +71,9 @@ setting the setup adds.
   its approval never holds a Node.js release back.
 - GitHub Actions — minor, patch, pin and digest updates automerged,
   and so are pnpm's own minor and patch updates (`packageManager`)
-  and the pinning of any npm dependency to an exact version.
+  and the pinning of any npm dependency to an exact version. A major of
+  an action has a branch of its own, so its approval never holds a
+  minor of the same action back.
 - `typescript` — a dependency named so, and the override `archunit>typescript`, stay below
   6.1.0: it is declared only where the compiler API is loaded, which TypeScript 7 does not
   export. The compiler itself, the `ts7` alias, stays on its latest.
