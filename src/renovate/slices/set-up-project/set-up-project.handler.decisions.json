@@ -1,6 +1,6 @@
 {
   "file": "src/renovate/slices/set-up-project/set-up-project.handler.ts",
-  "summary": "Sets a project up, once: its Renovate configuration, its release age settings, Dependabot's removal, and Dependabot's security updates and pull requests on its GitHub repository.",
+  "summary": "Sets a project up, whatever state it is in: its Renovate configuration, its release age settings, Dependabot's removal, and Dependabot's security updates and pull requests on its GitHub repository.",
   "decisions": [
     {
       "decision": "A Renovate configuration that does not extend the preset is refused, before anything is written or removed.",
@@ -9,6 +9,15 @@
       "refused": [
         "Adding the preset to the configuration's `extends`: its own rules would then run beside the preset's, unassessed",
         "Replacing the configuration with the preset"
+      ]
+    },
+    {
+      "decision": "A run of the setup brings any project to the command's own release: a project that extends the preset at an older release, or at no exact release, is raised to it in the file it uses, everything else in that file unchanged. A later release is never lowered.",
+      "by": "me, 2026-12-22",
+      "why": "Running the setup command is all I do, for every type of project. A project left at its old release waits for Renovate to propose the new one, under the old release's rules: one that extends a release from before a rule was added never gets that rule's effect by running the setup, and a major waits for an approval there.",
+      "refused": [
+        "Leaving the release for Renovate to update",
+        "Writing the file again whole: a project's own rules and comments would be lost"
       ]
     },
     {

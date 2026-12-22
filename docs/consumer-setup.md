@@ -28,7 +28,9 @@ pnpm dlx @thyi/renovate-config project setup
 (github.com/theodrosyimer/renovate-config/releases). A project always
 extends one exact release, never a floating major tag: Renovate's `renovate-config` manager
 proposes each later release as a pull request that changes the tag,
-and it updates a `github>` preset only when its tag is set.[^5]
+and it updates a `github>` preset only when its tag is set.[^5] In a
+project already set up, the setup command raises the tag to its own
+release and leaves the rest of the file as it is.
 
 Use `renovate.jsonc`, not `.json`: config-migration PRs preserve
 comments in jsonc files (json5 comments get stripped).[^1]

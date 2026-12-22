@@ -6,7 +6,8 @@ every consumer receives each release as a Renovate pull request.
 
 ## Set up a project
 
-In the project's root, once:
+In the project's root, for every type of project, set up before or
+not:
 
 ```bash
 pnpm dlx @thyi/renovate-config project setup
@@ -15,14 +16,16 @@ pnpm dlx @thyi/renovate-config project setup
 Nothing is left to do by hand. What the command does, what it prints,
 when it refuses and its exit codes:
 [docs/contract-reference.md](docs/contract-reference.md), generated
-from the recorded contract. Run again, it writes nothing it already
-wrote. The file it writes: docs/consumer-setup.md, part 1.
+from the recorded contract. In a project already set up, it raises the
+release the project extends to its own and keeps the project's own
+rules; run again, it writes nothing. The file it writes:
+docs/consumer-setup.md, part 1.
 
 A change not released yet runs from this repository's clone, in the
 project's root:
 
 ```bash
-node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts setup
+node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts project setup
 ```
 
 The same form serves a project whose `pnpm-workspace.yaml` sets a

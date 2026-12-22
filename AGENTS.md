@@ -12,8 +12,10 @@ open is `plan.md`; what the last session left is `handoff.md`.
 
 ## Set up a project
 
-In the project's root, once: `pnpm dlx @thyi/renovate-config project setup`. It leaves nothing to do by
-hand (README.md, "Set up a project"). Run it in a project, never in this repository.
+In the project's root: `pnpm dlx @thyi/renovate-config project setup`. That one command is all I do,
+for every type of project, set up before or not (README.md, "Set up a project"): what every project
+needs goes in the preset or in the setup, never in one project's own configuration, and never as a
+step by hand. Run it in a project, never in this repository.
 
 ## What a set-up project gets
 

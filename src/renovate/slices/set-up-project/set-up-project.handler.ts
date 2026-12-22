@@ -1,6 +1,6 @@
 /**
- * Sets a project up, once, from its root: writes `renovate.jsonc` extending the preset at the
- * given release, unless the project already extends the preset; in a pnpm project, aligns
+ * Sets a project up, from its root: writes `renovate.jsonc` extending the preset at the given
+ * release, or raises to it the older release a project already extends; in a pnpm project, aligns
  * `pnpm-workspace.yaml` on the release age settings, raising the age only when no lockfile entry
  * is younger than it, since pnpm would then refuse every install; removes Dependabot's
  * version-update file, whose updates Renovate makes; on the project's GitHub repository, turns off
@@ -11,7 +11,11 @@
 import { z } from 'zod'
 
 import type { Executable } from '#/core/executable'
-import { getPresetReference, isExtendingPreset } from '#/renovate/contracts/preset'
+import {
+  getPresetReference,
+  isExtendingPreset,
+  raisePresetRelease,
+} from '#/renovate/contracts/preset'
 import {
   DEPENDABOT_CONFIGURATION_PATHS,
   LOCKFILE_PATH,
@@ -159,13 +163,7 @@ export class SetUpProjectHandler implements Executable<
 
     const written: Array<string> = []
 
-    if (configuration === undefined) {
-      this.project.writeText(
-        RENOVATE_CONFIGURATION_PATH,
-        createRenovateConfiguration(presetRelease),
-      )
-      written.push(RENOVATE_CONFIGURATION_PATH)
-    }
+    this.extendPreset(configuration?.path ?? RENOVATE_CONFIGURATION_PATH, presetRelease, written)
 
     const releaseAge: ReleaseAgeOutcome = isPnpmProject(this.project, packageJson)
       ? await this.alignReleaseAge(now, written)
@@ -174,6 +172,20 @@ export class SetUpProjectHandler implements Executable<
     for (const path of removed) this.project.removeFile(path)
 
     return { _tag: 'SetUp', written, removed, releaseAge, gitHub: this.configureGitHub() }
+  }
+
+  /** Writes the Renovate configuration, or raises the release the project's own already extends. */
+  extendPreset(path: string, presetRelease: string, written: Array<string>): void {
+    const text = this.project.readText(path)
+    const extending =
+      text === undefined
+        ? createRenovateConfiguration(presetRelease)
+        : raisePresetRelease(text, presetRelease)
+
+    if (extending === text) return
+
+    this.project.writeText(path, extending)
+    written.push(path)
   }
 
   /** Aligns the workspace, raising its age unless a lockfile entry is younger than the new one. */

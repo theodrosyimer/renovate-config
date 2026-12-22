@@ -16,3 +16,34 @@ export const getPresetReference = (release: string): string =>
 /** Whether a Renovate configuration's text already extends the preset, at any release. */
 export const isExtendingPreset = (text: string): boolean =>
   text.includes(`github>${PRESET.repository}`)
+
+const EXACT_RELEASE = /^v(?<release>\d+\.\d+\.\d+)$/u
+
+/** The preset's `extends` entry in a Renovate configuration's text, its quotes and its tag. */
+const PRESET_ENTRY = new RegExp(
+  `(?<quote>["'])github>${PRESET.repository}(?:#(?<tag>[^"']*))?\\k<quote>`,
+  'gu',
+)
+
+/** A release written so that text order is release order: each number at one width. */
+const toOrderedText = (release: string): string =>
+  release
+    .split('.')
+    .map((number) => number.padStart(9, '0'))
+    .join('.')
+
+const isBehind = (tag: string | undefined, release: string): boolean => {
+  const extended = tag === undefined ? undefined : EXACT_RELEASE.exec(tag)?.groups?.['release']
+
+  return extended === undefined || toOrderedText(extended) < toOrderedText(release)
+}
+
+/**
+ * A Renovate configuration's text with the preset it extends raised to the release given: an
+ * older release, or a tag that is no exact release, is replaced; a later one stays; nothing else in
+ * the text changes.
+ */
+export const raisePresetRelease = (text: string, release: string): string =>
+  text.replace(PRESET_ENTRY, (entry: string, quote: string, tag: string | undefined) =>
+    isBehind(tag, release) ? `${quote}${getPresetReference(release)}${quote}` : entry,
+  )

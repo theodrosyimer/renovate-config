@@ -81,7 +81,7 @@ describe('the command line', () => {
   it('exits with 0 in a project already set up, saying it wrote nothing', () => {
     const files = {
       'package.json': createPackageJsonFixture(),
-      'renovate.jsonc': createRenovateConfigurationFixture('1.0.0'),
+      'renovate.jsonc': createRenovateConfigurationFixture(OWN_RELEASE),
     }
 
     expect(run(files, ['project', 'setup'])).toMatchObject({

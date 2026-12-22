@@ -26,7 +26,7 @@ export const PROJECT_LAYOUT = {
       '.renovaterc.json5',
     ],
     description:
-      "Every file Renovate reads its configuration from, besides package.json's `renovate` key (renovate 45.16.3, `lib/config/app-strings.ts`): one that does not extend the preset makes the setup refuse.",
+      "Every file Renovate reads its configuration from, besides package.json's `renovate` key (renovate 45.16.3, `lib/config/app-strings.ts`): one that does not extend the preset makes the setup refuse; in one that extends an older release, the setup raises that release and changes nothing else.",
   },
   packageJson: {
     path: 'package.json',

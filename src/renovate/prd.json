@@ -22,14 +22,14 @@
           "applicationComponents": ["application", "infrastructure"],
           "edgeCases": {
             "broken-rule": "A project with its own Renovate configuration, A Renovate configuration in package.json",
-            "state-variant": "A project that already extends the preset (set up); a project with no Renovate configuration is the success scenarios'",
-            "boundary": "An entry exactly three days old does not hold the release age back",
+            "state-variant": "A project that already extends the preset (an older release), A project that extends the preset at the setup's own release, A project that extends a later release of the preset, A project that extends the preset at no exact release; a project with no Renovate configuration is the success scenarios'",
+            "boundary": "An entry exactly three days old does not hold the release age back, A release number with two digits is later than one with a single digit",
             "zero-one-many": "A project with no GitHub repository, The project's GitHub repository has Dependabot pull requests (two), I set up a pnpm workspace with no Renovate configuration (none)",
             "before-at-after-deadline": "A lockfile entry younger than three days keeps the current release age (before), An entry exactly three days old does not hold the release age back (at), Every lockfile entry older than three days raises the release age (after)",
             "actor-and-permission": "n/a — I run it in my own project, with my own GitHub CLI credentials",
-            "duplicate-command": "A project that already extends the preset",
-            "concurrent-commands": "n/a — the setup runs once, by one person, in one folder",
-            "rule-combination": "A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back, A workspace oxfmt formats, A workspace drops the exclusions its lockfile no longer needs",
+            "duplicate-command": "A project that extends the preset at the setup's own release",
+            "concurrent-commands": "n/a — the setup is run by one person, in one folder",
+            "rule-combination": "A project with its own rules beside the preset, A package.json whose renovate key extends the preset, A workspace with other release age settings is aligned, A Dependabot version-update file, A young entry of an excluded package does not hold the release age back, A workspace oxfmt formats, A workspace drops the exclusions its lockfile no longer needs",
             "invalid-input": "n/a — the command takes no argument; an unknown one is a usage error of the command line",
             "format-at-the-boundary": "n/a in Gherkin — a package.json its Zod schema refuses is refused at the boundary"
           },
@@ -96,11 +96,74 @@
             {
               "scenario": "A project that already extends the preset",
               "given": [
-                "A pnpm workspace whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.0 and whose pnpm-workspace.yaml holds the release age settings already"
+                "A pnpm workspace whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.0 and whose pnpm-workspace.yaml holds the release age settings already",
+                "The setup command is release 1.0.1"
               ],
               "when": "I run renovate-config project setup at the project's root",
               "then": {
-                "entity": "nothing written: renovate.jsonc still extends v1.0.0, which Renovate updates"
+                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1; nothing else written"
+              }
+            },
+            {
+              "scenario": "A project that extends the preset at the setup's own release",
+              "given": [
+                "A project whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1",
+                "The setup command is release 1.0.1"
+              ],
+              "when": "I run renovate-config project setup at the project's root",
+              "then": { "entity": "nothing written" }
+            },
+            {
+              "scenario": "A project that extends a later release of the preset",
+              "given": [
+                "A project whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.1.0",
+                "The setup command is release 1.0.1"
+              ],
+              "when": "I run renovate-config project setup at the project's root",
+              "then": { "entity": "nothing written: the setup never lowers a release" }
+            },
+            {
+              "scenario": "A release number with two digits is later than one with a single digit",
+              "given": [
+                "A project whose renovate.jsonc extends github>theodrosyimer/renovate-config#v1.9.0",
+                "The setup command is release 1.10.0"
+              ],
+              "when": "I run renovate-config project setup at the project's root",
+              "then": {
+                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.10.0"
+              }
+            },
+            {
+              "scenario": "A project that extends the preset at no exact release",
+              "given": [
+                "A project whose renovate.jsonc extends github>theodrosyimer/renovate-config, with no tag",
+                "The setup command is release 1.0.1"
+              ],
+              "when": "I run renovate-config project setup at the project's root",
+              "then": {
+                "entity": "renovate.jsonc extends github>theodrosyimer/renovate-config#v1.0.1"
+              }
+            },
+            {
+              "scenario": "A project with its own rules beside the preset",
+              "given": [
+                "A project whose .github/renovate.json5 extends github>theodrosyimer/renovate-config#v1.0.0 in single quotes, then group:allNonMajor, and holds a comment and a package rule of its own",
+                "The setup command is release 1.0.1"
+              ],
+              "when": "I run renovate-config project setup at the project's root",
+              "then": {
+                "entity": ".github/renovate.json5 extends github>theodrosyimer/renovate-config#v1.0.1, everything else in it unchanged"
+              }
+            },
+            {
+              "scenario": "A package.json whose renovate key extends the preset",
+              "given": [
+                "A project whose package.json holds a renovate key that extends github>theodrosyimer/renovate-config#v1.0.0",
+                "The setup command is release 1.0.1"
+              ],
+              "when": "I run renovate-config project setup at the project's root",
+              "then": {
+                "entity": "package.json's renovate key extends github>theodrosyimer/renovate-config#v1.0.1, everything else in it unchanged"
               }
             },
             {

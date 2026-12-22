@@ -83,7 +83,7 @@ await answerCommandLine(COMMAND_LINE, process.argv.slice(2), {
       text: [
         ...(written.length > 0
           ? written.map((path) => `wrote ${path}`)
-          : ['wrote nothing: the project already extends the preset']),
+          : ['wrote nothing: the project is already set up']),
         ...describeReleaseAge(releaseAge),
         ...removed.map((path) => `removed ${path}: Renovate makes the updates Dependabot made`),
         ...describeGitHub(gitHub),

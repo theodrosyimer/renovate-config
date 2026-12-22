@@ -21,6 +21,7 @@ import {
 } from '#/renovate/slices/set-up-project/set-up-project.errors'
 import {
   DEPENDABOT_CLOSING_COMMENT,
+  type SetUpProjectAnswer,
   SetUpProjectHandler,
 } from '#/renovate/slices/set-up-project/set-up-project.handler'
 
@@ -42,16 +43,18 @@ const setUp = async (
     gitHub = new GitHubFake(),
     publicationTimes = new PublicationTimesFake(),
     allowed = [],
+    presetRelease = RELEASE,
   }: {
     gitHub?: GitHubFake
     publicationTimes?: PublicationTimesFake
     allowed?: ReadonlyArray<string>
+    presetRelease?: string
   } = {},
 ) => {
   const scratch = createScratchProjectFixture(files)
   scratches.push(scratch)
   const answer = await new SetUpProjectHandler(scratch.project, gitHub, publicationTimes).execute({
-    presetRelease: RELEASE,
+    presetRelease,
     now: NOW,
     allowed,
   })
@@ -62,6 +65,10 @@ const setUp = async (
     workspace: scratch.project.readText('pnpm-workspace.yaml'),
   }
 }
+
+/** The files the setup wrote, or its whole answer when it refused. */
+const getWritten = (answer: SetUpProjectAnswer) =>
+  answer._tag === 'SetUp' ? answer.written : answer
 
 const createGitHubFixture = (
   repository: string,
@@ -176,7 +183,7 @@ describe('renovate-config/renovate/set-up-project', () => {
     it('adds minimumReleaseAgeExcludePrune true after minimumReleaseAgeExclude, and writes pnpm-workspace.yaml', async () => {
       const { answer, workspace } = await setUp({
         'package.json': createPackageJsonFixture({ packageManager: 'pnpm@12.11.2' }),
-        'renovate.jsonc': createRenovateConfigurationFixture('1.0.0'),
+        'renovate.jsonc': createRenovateConfigurationFixture(RELEASE),
         'pnpm-workspace.yaml':
           "minimumReleaseAge: 4320\nminimumReleaseAgeExclude:\n  - '@thyi/*'\n  - '@types/node'\n  - typescript\n",
       })
@@ -195,7 +202,7 @@ describe('renovate-config/renovate/set-up-project', () => {
   })
 
   describe('Scenario: A project that already extends the preset', () => {
-    it('writes nothing, leaving the release it extends for Renovate to update', async () => {
+    it("raises the release it extends to the setup's own, and writes nothing else", async () => {
       const workspace = `minimumReleaseAge: 4320\n${ALIGNED_EXCLUSIONS}`
       const result = await setUp({
         'package.json': createPackageJsonFixture(),
@@ -206,13 +213,110 @@ describe('renovate-config/renovate/set-up-project', () => {
       expect(result).toEqual({
         answer: {
           _tag: 'SetUp',
-          written: [],
+          written: ['renovate.jsonc'],
           removed: [],
           releaseAge: { _tag: 'ReleaseAgeAligned' },
           gitHub: { _tag: 'NoGitHubRepository' },
         },
-        renovateConfiguration: createRenovateConfigurationFixture('1.0.0'),
+        renovateConfiguration: createRenovateConfigurationFixture(RELEASE),
         workspace,
+      })
+    })
+  })
+
+  describe("Scenario: A project that extends the preset at the setup's own release", () => {
+    it('writes nothing', async () => {
+      const { answer, renovateConfiguration } = await setUp({
+        'package.json': createPackageJsonFixture(),
+        'renovate.jsonc': createRenovateConfigurationFixture(RELEASE),
+      })
+
+      expect({ written: getWritten(answer), renovateConfiguration }).toEqual({
+        written: [],
+        renovateConfiguration: createRenovateConfigurationFixture(RELEASE),
+      })
+    })
+  })
+
+  describe('Scenario: A project that extends a later release of the preset', () => {
+    it('writes nothing, never lowering the release', async () => {
+      const { answer, renovateConfiguration } = await setUp({
+        'package.json': createPackageJsonFixture(),
+        'renovate.jsonc': createRenovateConfigurationFixture('1.1.0'),
+      })
+
+      expect({ written: getWritten(answer), renovateConfiguration }).toEqual({
+        written: [],
+        renovateConfiguration: createRenovateConfigurationFixture('1.1.0'),
+      })
+    })
+  })
+
+  describe('Scenario: A release number with two digits is later than one with a single digit', () => {
+    it('raises v1.9.0 to v1.10.0', async () => {
+      const { answer, renovateConfiguration } = await setUp(
+        {
+          'package.json': createPackageJsonFixture(),
+          'renovate.jsonc': createRenovateConfigurationFixture('1.9.0'),
+        },
+        { presetRelease: '1.10.0' },
+      )
+
+      expect({ written: getWritten(answer), renovateConfiguration }).toEqual({
+        written: ['renovate.jsonc'],
+        renovateConfiguration: createRenovateConfigurationFixture('1.10.0'),
+      })
+    })
+  })
+
+  describe('Scenario: A project that extends the preset at no exact release', () => {
+    it("names the setup's own release", async () => {
+      const { answer, renovateConfiguration } = await setUp({
+        'package.json': createPackageJsonFixture(),
+        'renovate.jsonc': '{ "extends": ["github>theodrosyimer/renovate-config"] }\n',
+      })
+
+      expect({ written: getWritten(answer), renovateConfiguration }).toEqual({
+        written: ['renovate.jsonc'],
+        renovateConfiguration: '{ "extends": ["github>theodrosyimer/renovate-config#v1.0.1"] }\n',
+      })
+    })
+  })
+
+  describe('Scenario: A project with its own rules beside the preset', () => {
+    it('raises the release in .github/renovate.json5, and keeps everything else in it', async () => {
+      const createOwnRulesFixture = (release: string) =>
+        `{\n  // mine\n  extends: ['github>theodrosyimer/renovate-config#v${release}', 'group:allNonMajor'],\n  packageRules: [{ matchPackageNames: ['foo'], enabled: false }],\n}\n`
+      const { answer } = await setUp({
+        'package.json': createPackageJsonFixture(),
+        '.github/renovate.json5': createOwnRulesFixture('1.0.0'),
+      })
+
+      expect({
+        written: getWritten(answer),
+        configuration: scratches.at(-1)?.project.readText('.github/renovate.json5'),
+      }).toEqual({
+        written: ['.github/renovate.json5'],
+        configuration: createOwnRulesFixture(RELEASE),
+      })
+    })
+  })
+
+  describe('Scenario: A package.json whose renovate key extends the preset', () => {
+    it('raises the release in package.json, and keeps everything else in it', async () => {
+      const createExtendingPackageJsonFixture = (release: string) =>
+        createPackageJsonFixture({
+          renovate: { extends: [`github>theodrosyimer/renovate-config#v${release}`] },
+          scripts: { test: 'vitest run' },
+        })
+      const { answer } = await setUp({ 'package.json': createExtendingPackageJsonFixture('1.0.0') })
+
+      expect({
+        written: getWritten(answer),
+        packageJson: scratches.at(-1)?.project.readText('package.json'),
+      }).toEqual({
+        written: ['package.json'],
+        packageJson: createExtendingPackageJsonFixture(RELEASE),
       })
     })
   })
