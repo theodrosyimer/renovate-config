@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/theodrosyimer/renovate-config/compare/v1.15.0...v2.0.0) (2026-12-22)
+
+### ⚠ BREAKING CHANGES
+
+* run renovate-config project setup in place of setup,
+  and read its answer as JSON. The preset itself is unchanged.
+
+### ✨ Features
+
+* answer in json, as contract 2 does ([9adb369](https://github.com/theodrosyimer/renovate-config/commit/9adb369e8ea60e5fbd2f949acb2cc544340a2ef8))
+
 ## [1.15.0](https://github.com/theodrosyimer/renovate-config/compare/v1.14.2...v1.15.0) (2026-12-22)
 
 ### ✨ Features
