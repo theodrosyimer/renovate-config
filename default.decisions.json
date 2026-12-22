@@ -41,7 +41,7 @@
       ]
     },
     {
-      "decision": "GitHub Actions (Renovate's `github-actions` manager) merge by themselves for a minor, patch, pin or digest update, once every check of the branch passed; a major waits for the Dependency Dashboard, as every major does.",
+      "decision": "GitHub Actions (Renovate's `github-actions` manager) merge by themselves for a minor, patch, pin or digest update, once every check of the branch passed; a major waits for the Dependency Dashboard, as every major does, on a branch of its own (`additionalBranchPrefix: \"major-\"`).",
       "by": "me, 2026-12-07 in deploy-platform (its `infra/ansible/docs/agents/renovate-automerge.md`, \"The GitHub Actions\"); taken into the preset 2026-12-22",
       "why": "Every project extends this preset (2026-12-09), so a practice one project proved belongs here. Without the rule an action's update matches no automerge rule, so on 2026-12-22 ten green ones waited for a merge by hand in six repositories. An action only the release workflow uses is not run by the branch's checks: a bad update of it shows at the next release. The branch of its own: release-it-config writes workflows that name one action at two majors (`actions/setup-node` v6.3.0 in `main.yml`, v7.0.0 in `release.yml`), whose updates to v7.2.0 shared one pull request, and a pull request merges by itself only when every update in it does.",
       "refused": [
