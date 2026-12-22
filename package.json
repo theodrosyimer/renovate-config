@@ -6,6 +6,7 @@
   "bugs": {
     "url": "https://github.com/theodrosyimer/renovate-config/issues"
   },
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/theodrosyimer/renovate-config.git"
