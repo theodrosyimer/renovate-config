@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/theodrosyimer/renovate-config/compare/v2.0.1...v2.1.0) (2026-12-22)
+
+### ✨ Features
+
+* **preset:** its own majors merge themselves ([4f71b8d](https://github.com/theodrosyimer/renovate-config/commit/4f71b8dce85ad30e147f3eecda3b9441508f0d7c))
+* **setup:** raise a project to the latest preset ([8a9b7f7](https://github.com/theodrosyimer/renovate-config/commit/8a9b7f760bdf87a16630b730174031076281d8a3))
+
 ## [2.0.1](https://github.com/theodrosyimer/renovate-config/compare/v2.0.0...v2.0.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
