@@ -71,7 +71,8 @@ setting the setup adds.
   its approval never holds a Node.js release back.
 - GitHub Actions — minor, patch, pin and digest updates automerged,
   and so are pnpm's own minor and patch updates (`packageManager`)
-  and the pinning of any npm dependency to an exact version. A major of
+  and the pinning of any npm dependency to an exact version, but a
+  pnpm override written as a range, which stays a range. A major of
   an action has a branch of its own, so its approval never holds a
   minor of the same action back.
   A tool version given as the input of an action is updated but never
