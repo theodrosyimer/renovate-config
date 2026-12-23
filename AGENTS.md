@@ -93,8 +93,7 @@ My rulings, each dated:
   the configuration lasts a short time only (2026-12-09). A project's own rules stay after the
   preset in its configuration; nothing of a project's Renovate configuration is removed before it
   is assessed against the preset (2026-12-09).
-- **Notes, glossary, .dotfiles and vps-ansible do not use the preset** (2026-12-10);
-  vps-ansible keeps its own `renovate.json` until it is archived.
+- **Notes and .dotfiles do not use the preset** (2026-12-10).
 - **Every answer goes through `@thyi/command-line`** (2026-12-22): one line of JSON, an error's `code`,
   `problem` and `fix`, `--text` for a person. The setup removes nothing a project wrote until
   `--allow-destructive <path>` names it, and a refusal changes nothing on GitHub either.
