@@ -48,8 +48,8 @@ setting the setup adds.
   and apps. Python's `requires-python` stays a range too, as `engines`
   does: both say what a project supports.
 - Own packages, **listed by name** in `default.json`'s first package
-  rule (`@thyi/eslint-config`, `@thyi/oxc-config`, and this preset's
-  own releases, `theodrosyimer/renovate-config`) — grouped into one
+  rule (each `@thyi/…` package npm serves that my projects install, and this
+  preset's own releases, `theodrosyimer/renovate-config`) — grouped into one
   PR, **no cooldown** (we published them), no schedule, automerged once
   every check of the branch passed. This is the "publish a config → consumers are
   updated within one Renovate run" path. A package joins by adding its

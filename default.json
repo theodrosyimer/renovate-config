@@ -14,8 +14,14 @@
     {
       "description": "Own packages, listed one by one (a new one joins by adding its name here), this preset's own releases among them (theodrosyimer/renovate-config, in a project's extends): instant propagation — grouped, no cooldown (I published them), automerged once every check of the branch passed. A name only acts where a project declares the package and a registry serves it",
       "matchPackageNames": [
+        "@thyi/affected-files",
+        "@thyi/command-line",
+        "@thyi/contract",
         "@thyi/eslint-config",
+        "@thyi/note-copies",
         "@thyi/oxc-config",
+        "@thyi/release-it-config",
+        "@thyi/test-config",
         "theodrosyimer/renovate-config"
       ],
       "groupName": "thyi packages",

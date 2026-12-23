@@ -110,7 +110,9 @@ My rulings, each dated:
   `renovate.jsonc` alone extends it with no tag. The preset's own releases arrive at once and
   merge by themselves (2026-12-10).
 - **The preset's own packages are an explicit list**, not the whole `@thyi` scope; any package
-  may join it (2026-12-09). My tools (`@thyi/glossary`, `@thyi/note-copies`,
+  may join it (2026-12-09). The commit that first publishes a package of mine to npm is followed by
+  the one that adds its name here: `src/architecture/own-packages.test.ts` fails on a package this
+  repository installs that the list leaves out, and sees no other. My tools (`@thyi/glossary`, `@thyi/note-copies`,
   `@thyi/contract`) are development dependencies of each project, never installed globally, each
   joining the list once published to npm and to my Verdaccio, the server's being the one
   Renovate and GitHub's runners reach (2026-12-09, 2026-12-10).
