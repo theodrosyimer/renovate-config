@@ -50,7 +50,9 @@ setting the setup adds.
 - Own packages, **listed by name** in `default.json`'s first package
   rule (each `@thyi/…` package npm serves that my projects install, and this
   preset's own releases, `theodrosyimer/renovate-config`) — grouped into one
-  PR, **no cooldown** (we published them), no schedule, automerged once
+  PR, **no cooldown** (we published them), no schedule, no limit on open
+  pull requests (Node.js and the daily lock file maintenance have none
+  either), automerged once
   every check of the branch passed. This is the "publish a config → consumers are
   updated within one Renovate run" path. A package joins by adding its
   name to the list; a name acts only where a project declares the

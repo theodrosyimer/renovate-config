@@ -140,6 +140,14 @@
         "`matchPackageNames: [\"typescript\"]`: it matches the ts7 alias too, whose package is typescript, and would hold the compiler back",
         "A rule in each project: every project that declares typescript declares it for the same reason"
       ]
+    },
+    {
+      "decision": "What arrives at any time or daily has no pull request limit (`prHourlyLimit: 0`, `prConcurrentLimit: 0`): my own packages with the preset, Node.js in `.nvmrc`, and the lock file maintenance. Every other update keeps Renovate's limits, two new pull requests an hour and ten open.",
+      "by": "me, 2026-12-23",
+      "why": "Renovate counts every pull request but a security one against its limits (renovate 45.16.3, `dist/workers/global/limits.js`, `handleConcurrentLimits`), so a project with many weekly updates left mine waiting: on 2026-12-23 \"update thyi packages\", the preset's release in it, was listed under \"Rate-Limited\" in skill-test-project behind 39 others. A limit of 0 on one update of a branch lifts it for the branch (`calcLimit`), so the Node.js group needs it on `.nvmrc` alone.",
+      "refused": [
+        "No limit on any update: each open pull request is rebased, and its CI run again, at every merge"
+      ]
     }
   ]
 }
