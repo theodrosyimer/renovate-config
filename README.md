@@ -59,16 +59,14 @@ setting the setup adds.
   package and a registry serves it. A major of the npm packages waits
   for approval on the Dependency Dashboard; a major of the preset
   arrives and merges by itself, in a pull request of its own.
-- The week's minor and patch updates come in two pull requests at most,
-  so one CI run and one merge each: `renovate/dependencies`, those that
-  merge by themselves, and `renovate/runtime-dependencies`, the others,
-  which wait for my merge. A failing update holds its whole group until it
-  is fixed or left out. Security fixes, majors, Node.js and my own
-  packages keep pull requests of their own.
-- Third-party `devDependencies` patch/minor — automerged; CI is the
-  gate. So is every pnpm catalog entry (`pnpm.catalog.*`), runtime
-  packages included, since a catalog does not tell development
-  dependencies apart.
+- Every minor and patch update of an npm package, of pnpm and of a
+  GitHub Action merges by itself once every check of the branch passed,
+  runtime dependencies included; a published package then releases a
+  patch by itself. Another manager's (Ansible, a Docker image, Python)
+  waits for my merge: the checks may never run it. The week's come in one pull request,
+  `renovate/dependencies`: one CI run, one merge. A failing update holds
+  the whole group until it is fixed or left out. Security fixes, majors,
+  Node.js and my own packages keep pull requests of their own.
 - Node.js in `.nvmrc` — kept on the latest LTS: Renovate proposes only
   releases whose major has reached LTS, and its patch and minor
   updates arrive at any time, not weekly, and merge by themselves:
@@ -77,10 +75,9 @@ setting the setup adds.
   groups it with `.nvmrc` and merges a group only when every update in
   it may merge. A major of `@types/node` has a branch of its own, so
   its approval never holds a Node.js release back.
-- GitHub Actions — minor, patch, pin and digest updates automerged,
-  and so are pnpm's own minor and patch updates (`packageManager`)
-  and the pinning of any npm dependency to an exact version, but a
-  pnpm override written as a range, which stays a range. A major of
+- GitHub Actions — pin and digest updates automerged, and so is the
+  pinning of any npm dependency to an exact version, but a pnpm override
+  written as a range, which stays a range. A major of
   an action has a branch of its own, so its approval never holds a
   minor of the same action back.
   A tool version given as the input of an action is updated but never

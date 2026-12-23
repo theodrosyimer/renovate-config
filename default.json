@@ -17,15 +17,15 @@
   "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
-      "description": "The week's minor and patch updates come in one pull request, one CI run and one merge, renovate/runtime-dependencies for those no rule merges by itself: they wait for my merge. Node.js and @types/node keep the pull request they share, which arrives at any time. First of the rules, so a later one gives an update another group",
+      "description": "Every minor and patch update of an npm package, a runtime dependency included, of pnpm and of a GitHub Action merges by itself once every check of the branch passed: CI runs them, and npm's wait three days. Another manager's (Ansible, a Docker image, Python) waits for my merge, since the checks may never run it; a project whose checks do says so in its own rules",
+      "matchManagers": ["npm", "github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
-      "matchDepNames": ["!node", "!@types/node"],
-      "groupName": "runtime dependencies"
+      "automerge": true
     },
     {
-      "description": "The week's minor and patch updates that merge by themselves (the three rules below: development dependencies and catalog entries, GitHub Actions, pnpm) come in one pull request of their own, renovate/dependencies: a group merges only when every update in it does (renovate 45.16.3, generate.js)",
+      "description": "Those of the week come in one pull request, one CI run and one merge: the same managers as the rule above, since a group merges only when every update in it does. Node.js and @types/node keep the pull request they share, which arrives at any time. Before the other rules, so a later one gives an update another group",
+      "matchManagers": ["npm", "github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
-      "matchDepTypes": ["devDependencies", "pnpm.catalog.*", "action", "packageManager"],
       "matchDepNames": ["!node", "!@types/node"],
       "groupName": "dependencies"
     },
@@ -50,22 +50,9 @@
       "automerge": true
     },
     {
-      "description": "Third-party dev tooling, and every pnpm catalog entry (a catalog does not tell development dependencies apart): automerge patch/minor — CI (lint + test) is the gate",
-      "matchDepTypes": ["devDependencies", "pnpm.catalog.*"],
-      "matchUpdateTypes": ["patch", "minor"],
-      "automerge": true
-    },
-    {
-      "description": "GitHub Actions in the workflows: minor, patch, pin and digest updates merge by themselves once every check of the branch passed; a major waits like every major",
+      "description": "GitHub Actions in the workflows: pin and digest updates merge by themselves once every check of the branch passed",
       "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "automerge": true
-    },
-    {
-      "description": "pnpm itself, in package.json's packageManager: minor and patch updates merge by themselves once every check of the branch passed, whose install runs the new pnpm; a major waits like every major",
-      "matchDepTypes": ["packageManager"],
-      "matchDepNames": ["pnpm"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchUpdateTypes": ["pin", "digest"],
       "automerge": true
     },
     {
