@@ -59,6 +59,12 @@ setting the setup adds.
   package and a registry serves it. A major of the npm packages waits
   for approval on the Dependency Dashboard; a major of the preset
   arrives and merges by itself, in a pull request of its own.
+- The week's minor and patch updates come in two pull requests at most,
+  so one CI run and one merge each: `renovate/dependencies`, those that
+  merge by themselves, and `renovate/runtime-dependencies`, the others,
+  which wait for my merge. A failing update holds its whole group until it
+  is fixed or left out. Security fixes, majors, Node.js and my own
+  packages keep pull requests of their own.
 - Third-party `devDependencies` patch/minor — automerged; CI is the
   gate. So is every pnpm catalog entry (`pnpm.catalog.*`), runtime
   packages included, since a catalog does not tell development

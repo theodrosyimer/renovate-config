@@ -17,6 +17,19 @@
   "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
+      "description": "The week's minor and patch updates come in one pull request, one CI run and one merge, renovate/runtime-dependencies for those no rule merges by itself: they wait for my merge. Node.js and @types/node keep the pull request they share, which arrives at any time. First of the rules, so a later one gives an update another group",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchDepNames": ["!node", "!@types/node"],
+      "groupName": "runtime dependencies"
+    },
+    {
+      "description": "The week's minor and patch updates that merge by themselves (the three rules below: development dependencies and catalog entries, GitHub Actions, pnpm) come in one pull request of their own, renovate/dependencies: a group merges only when every update in it does (renovate 45.16.3, generate.js)",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.*", "action", "packageManager"],
+      "matchDepNames": ["!node", "!@types/node"],
+      "groupName": "dependencies"
+    },
+    {
       "description": "Own packages, listed one by one (a new one joins by adding its name here), this preset's own releases among them (theodrosyimer/renovate-config, in a project's extends): instant propagation — grouped, no cooldown (I published them), no limit on open pull requests, automerged once every check of the branch passed. A name only acts where a project declares the package and a registry serves it",
       "matchPackageNames": [
         "@thyi/affected-files",

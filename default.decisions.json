@@ -148,6 +148,16 @@
       "refused": [
         "No limit on any update: each open pull request is rebased, and its CI run again, at every merge"
       ]
+    },
+    {
+      "decision": "The week's minor and patch updates come in two groups at most: `dependencies`, every update a rule merges by itself (development dependencies, catalog entries, GitHub Actions, pnpm), and `runtime dependencies`, every other. Node.js with `@types/node`, my own packages, security fixes and majors stay out of both.",
+      "by": "me, 2026-12-23",
+      "why": "Renovate opens two pull requests an hour, and its free plan ran twice in a Monday window, so a project took about four weekly updates while skill-test-project had 40 waiting and edec 15; each merge also rebased every open pull request, a new CI run each. Two groups and not one, because a group merges by itself only when every update in it does (renovate 45.16.3, `generate.js`). Shown by `renovate --platform=local --dry-run=full` over a scratch project: eleven branches for its minor and patch updates before, five with it, a vulnerable `qs` still on its own branch.",
+      "refused": [
+        "One pull request per update",
+        "One group for all: a runtime dependency in it would leave every update waiting for my merge",
+        "Merging runtime dependencies by themselves to have one group"
+      ]
     }
   ]
 }
