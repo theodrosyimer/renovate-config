@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.3](https://github.com/theodrosyimer/renovate-config/compare/v2.1.2...v2.1.3) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* declare the mit licence ([4a77736](https://github.com/theodrosyimer/renovate-config/commit/4a77736478a45b5175231e4e24747e0fb8faf8ec))
+* **deps:** update @thyi/command-line to 0.2.0 ([ac2d984](https://github.com/theodrosyimer/renovate-config/commit/ac2d9848a8d52f6b7e33efbf8d2bbfa8455b4674))
+* **preset:** leave the range of an override alone ([6c8b9a1](https://github.com/theodrosyimer/renovate-config/commit/6c8b9a1fbcbc8a1e2655c8fd4d15ce729ca345d1))
+
+### ⚡ Performance Improvements
+
+* read the command line without contract ([ee6fa1c](https://github.com/theodrosyimer/renovate-config/commit/ee6fa1c96a177d3ef18fbb3129ca4b5dbfcd3a1b))
+
 ## [2.1.2](https://github.com/theodrosyimer/renovate-config/compare/v2.1.1...v2.1.2) (2026-12-22)
 
 ### 🐛 Bug Fixes
