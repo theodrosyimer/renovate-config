@@ -16,6 +16,7 @@ minimumReleaseAgeExclude:
 patchedDependencies:
   '@stryker-mutator/core@10.1.1': patches/@stryker-mutator__core@10.1.1.patch
 overrides:
+  'domutils@>=1.0.0 <=4.0.2': ^4.1.0
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   glob@>=13.0.5 <=14.0.5: ^14.0.6
   glob@>=9.0.0 <13.0.7: ^14.0.0
