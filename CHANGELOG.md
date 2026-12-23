@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.4](https://github.com/theodrosyimer/renovate-config/compare/v2.1.3...v2.1.4) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **preset:** hold back no update due at once ([58490d4](https://github.com/theodrosyimer/renovate-config/commit/58490d46f643e2704acb7cc3b2c9172fd2530f18))
+* **preset:** take every package of mine at once ([e0ab503](https://github.com/theodrosyimer/renovate-config/commit/e0ab503bb98a35c02ebddd764d93d63180166ed7))
+
+### 📚 Documentation
+
+* **agents:** the override workflow exists ([87354fa](https://github.com/theodrosyimer/renovate-config/commit/87354fa5c5d675afb1b5359f63f9f302c6c206c8))
+
 ## [2.1.3](https://github.com/theodrosyimer/renovate-config/compare/v2.1.2...v2.1.3) (2026-12-23)
 
 ### 🐛 Bug Fixes
