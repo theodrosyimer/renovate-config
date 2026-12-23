@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.2.0](https://github.com/theodrosyimer/renovate-config/compare/v2.1.4...v2.2.0) (2026-12-23)
+
+### ✨ Features
+
+* **preset:** group the weekly updates ([1b0ee5f](https://github.com/theodrosyimer/renovate-config/commit/1b0ee5ff478c6626c857689af7b42baa47a78e13))
+
 ## [2.1.4](https://github.com/theodrosyimer/renovate-config/compare/v2.1.3...v2.1.4) (2026-12-23)
 
 ### 🐛 Bug Fixes
