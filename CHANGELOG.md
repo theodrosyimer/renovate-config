@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.3.0](https://github.com/theodrosyimer/renovate-config/compare/v2.2.0...v2.3.0) (2026-12-23)
+
+### ✨ Features
+
+* **preset:** merge runtime updates by themselves ([4b88632](https://github.com/theodrosyimer/renovate-config/commit/4b88632b481ebcd7016fdcc3c3b2aefc9939f4c6))
+
 ## [2.2.0](https://github.com/theodrosyimer/renovate-config/compare/v2.1.4...v2.2.0) (2026-12-23)
 
 ### ✨ Features
