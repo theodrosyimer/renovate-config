@@ -6,8 +6,9 @@ ranges via `:pinAllExceptPeerDependencies`; pnpm `workspace:` packages
 are ignored by Renovate automatically; known-monorepo third-party
 packages are grouped by `config:recommended`).
 
-The setup command does parts 1 and 4 and removes Dependabot; parts 2
-and 3 need nothing. Everything it does, prints and refuses:
+The setup command does parts 1 and 4 and removes Dependabot; part 2
+needs nothing, and part 3 needs a CI workflow, which another setup
+writes. Everything this one does, prints and refuses:
 [contract-reference.md](contract-reference.md).
 
 ```bash
@@ -60,7 +61,23 @@ in README.md). A new repository gets the app without a step, and
 Renovate runs in it from the first job after the setup command's
 configuration reaches its default branch.
 
-## 3. Merging — nothing to do
+## 3. Merging — the project's CI workflow gates it
+
+Renovate merges an update once the CI of its pull request passed, so
+the project needs a CI workflow. release-it-config's setup writes mine
+when the project has none; it runs the scripts the first two setups add:
+
+```bash
+pnpm dlx @thyi/oxc-config project setup
+pnpm dlx @thyi/test-config project setup
+pnpm dlx @thyi/release-it-config project setup
+```
+
+| The checks of a project's pull requests | What Renovate does with an update it may merge |
+| --------------------------------------- | ---------------------------------------------- |
+| a CI workflow                           | merges it once the CI passed                   |
+| none                                    | opens it and never merges it                   |
+| another app's checks alone, as Socket's | merges it untested                             |
 
 Renovate merges its own pull requests (`platformAutomerge: false`),
 and only a branch whose every check run succeeded, was skipped or was

@@ -38,21 +38,21 @@ me. Each row's details and reasons live in the record it names, never here.
 | Every Renovate branch is kept up to date with its base, so it is tested against the current `main`                                                                        | `default.decisions.json`                                                 |
 | Renovate alone opens dependency pull requests: the setup removes Dependabot's version-update file, turns off its security updates and closes its pull requests            | [docs/contract-reference.md](docs/contract-reference.md)                 |
 
-Not yet: a transitive dependency's fix outside its parent's range needs an override, which
-release-it-config's scheduled `pnpm audit --fix` workflow is to write, with its exclusion, and
-remove once no longer needed (release-it-config's `plan.md`, step 8).
+Beside them, a transitive dependency's fix outside its parent's range needs an override:
+release-it-config's setup writes a workflow that adds it each day, tested by the project's CI, and
+removes it once no longer needed (release-it-config's README, "Vulnerable dependencies").
 
 ## Where to read
 
-| What                                                           | Where                                                                                                                          |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| What the preset does, how it is released and validated         | [README.md](README.md)                                                                                                         |
-| What a project does to use it, and why nothing is left by hand | [docs/consumer-setup.md](docs/consumer-setup.md)                                                                               |
-| The setup command's blueprint: its scenarios                   | [src/renovate/prd.json](src/renovate/prd.json)                                                                                 |
-| The setup command's words: its command, output, exit codes     | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts)                                               |
-| What the setup command does, prints and refuses, as recorded   | [docs/contract-reference.md](docs/contract-reference.md), generated                                                            |
-| Why a file is as it is, and what was refused                   | `<file>.decisions.json` beside it (`default.decisions.json` for the preset)                                                    |
-| Why Renovate and not a tool of our own                         | [docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md](docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md) |
+| What                                                         | Where                                                                                                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| What the preset does, how it is released and validated       | [README.md](README.md)                                                                                                         |
+| What a project does to use it, and what gates a merge        | [docs/consumer-setup.md](docs/consumer-setup.md)                                                                               |
+| The setup command's blueprint: its scenarios                 | [src/renovate/prd.json](src/renovate/prd.json)                                                                                 |
+| The setup command's words: its command, output, exit codes   | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts)                                               |
+| What the setup command does, prints and refuses, as recorded | [docs/contract-reference.md](docs/contract-reference.md), generated                                                            |
+| Why a file is as it is, and what was refused                 | `<file>.decisions.json` beside it (`default.decisions.json` for the preset)                                                    |
+| Why Renovate and not a tool of our own                       | [docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md](docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md) |
 
 ## How the setup command is built
 
