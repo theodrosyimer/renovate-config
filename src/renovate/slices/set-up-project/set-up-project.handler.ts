@@ -86,7 +86,7 @@ export type SetUpProjectAnswer =
 export const DEPENDABOT_CLOSING_COMMENT =
   "Closed by renovate-config's setup: Dependabot's security updates are off on this repository, and Renovate opens the dependency pull requests, vulnerability fixes included."
 
-const packageJsonSchema = z.looseObject({
+const packageJsonSchema = z.object({
   renovate: z.unknown().optional(),
   packageManager: z.string().optional(),
 })

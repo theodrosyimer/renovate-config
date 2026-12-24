@@ -18,12 +18,12 @@ import type {
  * the project's. An entry resolved from a registry holds an integrity alone; a tarball, a git
  * repository or a folder has a `tarball` or a `type`, and no registry publication time.
  */
-const lockfileDocumentSchema = z.looseObject({
+const lockfileDocumentSchema = z.object({
   packages: z
     .record(
       z.string(),
-      z.looseObject({
-        resolution: z.looseObject({ tarball: z.string().optional(), type: z.string().optional() }),
+      z.object({
+        resolution: z.object({ tarball: z.string().optional(), type: z.string().optional() }),
       }),
     )
     .optional(),
