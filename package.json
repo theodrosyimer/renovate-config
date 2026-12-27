@@ -1,7 +1,8 @@
 {
   "name": "@thyi/renovate-config",
   "version": "2.3.0",
-  "description": "My shared Renovate preset, read from github>theodrosyimer/renovate-config#vX.Y.Z, and the one-time setup that makes a project extend it: pnpm dlx @thyi/renovate-config project setup.",
+  "private": true,
+  "description": "My shared Renovate preset, read from github>theodrosyimer/renovate-config#vX.Y.Z.",
   "homepage": "https://github.com/theodrosyimer/renovate-config#readme",
   "bugs": {
     "url": "https://github.com/theodrosyimer/renovate-config/issues"
@@ -11,41 +12,8 @@
     "type": "git",
     "url": "git+https://github.com/theodrosyimer/renovate-config.git"
   },
-  "bin": {
-    "renovate-config": "./dist/cli.js"
-  },
-  "files": [
-    "dist"
-  ],
   "type": "module",
-  "imports": {
-    "#/*": {
-      "@repo/source": "./src/*.ts",
-      "default": "./dist/*.js"
-    }
-  },
-  "exports": {
-    ".": {
-      "@repo/source": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
-  "publishConfig": {
-    "imports": {
-      "#/*": "./dist/*.js"
-    },
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      }
-    },
-    "access": "public",
-    "tag": "latest"
-  },
   "scripts": {
-    "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
     "check": "pnpm ts:check && pnpm test:unit && pnpm test:integration",
     "check:own": "pnpm validate",
     "prepare": "git config core.hooksPath .githooks",
@@ -53,8 +21,6 @@
     "release:dry": "release-it --dry-run",
     "ts:check": "node node_modules/ts7/bin/tsc --noEmit",
     "validate": "renovate-config-validator --strict default.json && renovate-config-validator --strict renovate.jsonc && renovate-config-validator --strict org-inherited-config.json",
-    "release:first-publish": "release-it-config package publish --text",
-    "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint --fix",
@@ -71,11 +37,6 @@
     "verify:pre-commit": "test-config gate time pre-commit",
     "verify:pre-commit:run": "pnpm run --sequential --no-bail \"/^(ts:check|lint:check|test:unit)$/\" && pnpm test:mutation:incremental"
   },
-  "dependencies": {
-    "@thyi/command-line": "0.2.0",
-    "yaml": "2.9.1",
-    "zod": "4.6.7"
-  },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@fast-check/poisoning": "0.3.1",
@@ -84,7 +45,6 @@
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/typescript-checker": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
-    "@thyi/contract": "2.1.0",
     "@thyi/oxc-config": "4.11.1",
     "@thyi/release-it-config": "6.2.0",
     "@thyi/test-config": "1.1.0",
@@ -99,7 +59,8 @@
     "renovate": "45.16.3",
     "ts7": "npm:typescript@7.0.2",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   },
   "engines": {
     "node": ">=26.0.0"

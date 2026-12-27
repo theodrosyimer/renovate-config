@@ -4,39 +4,39 @@ This file MUST contain what is always true in this repository — every ruling t
 work follow, and how to do what every session does — and it MUST NOT contain the work not done
 yet (`plan.md`'s), what a session leaves for the next (`handoff.md`'s), or history.
 
-`@thyi/renovate-config`: my shared Renovate preset (`default.json`), read by every
-project from `github>theodrosyimer/renovate-config#vX.Y.Z`, and the one command that sets a project
-up to extend it, `renovate-config project setup`. The clone on the Mac is
-`~/dev/projects/personal/renovate-setup`, the repository's name before 2026-12-10. The work still
-open is `plan.md`; what the last session left is `handoff.md`.
+My shared Renovate preset (`default.json`), read by every project from
+`github>theodrosyimer/renovate-config#vX.Y.Z`, and `org-inherited-config.json`, which Renovate reads
+from this repository alone. The setup command that makes a project extend the preset is
+`packages/renovate-config` of my private monorepo,
+`~/dev/projects/personal/software-development-tools`, with its spec, its tests and its own
+`AGENTS.md`. The clone on the Mac is `~/dev/projects/personal/renovate-setup`, the repository's name
+before 2026-12-10. The work still open is `plan.md`; what the last session left is `handoff.md`.
 
 ## Set up a project
 
-In the project's root: `pnpm dlx @thyi/renovate-config project setup`. That one command is all I do,
-for every type of project, set up before or not (README.md, "Set up a project"): what every project
+In the project's root, never in this repository:
+`node --conditions=@repo/source ~/dev/projects/personal/software-development-tools/packages/renovate-config/src/cli.ts project setup`.
+That one command is all I do, for every type of project, set up before or not: what every project
 needs goes in the preset or in the setup, never in one project's own configuration, and never as a
-step by hand. Run it in a project, never in this repository.
+step by hand.
 
 ## What a set-up project gets
 
-What the preset and the setup do for every project that extends the preset, with no step by
-me. Each row's details and reasons live in the record it names, never here.
+What the preset does for every project that extends it, with no step by me; what the setup writes
+beside it is in the monorepo's `packages/renovate-config/AGENTS.md`, under the same heading. Each row's details and reasons live in the record it names, never here.
 
-| Capability                                                                                                                                                                                                                                                                    | Record                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Renovate runs only in the projects set up to extend the preset                                                                                                                                                                                                                | `org-inherited-config.decisions.json`                                    |
-| Third-party updates arrive weekly, Monday before 8 AM Europe/Paris; npm packages', runtime ones included, pnpm's and GitHub Actions' patch and minor updates come in one pull request that merges once CI passes; other managers' (Ansible, Docker, Python) wait for my merge | `default.decisions.json`                                                 |
-| My packages and the preset's own releases arrive at once and merge once CI passes, the preset's majors included                                                                                                                                                               | `default.decisions.json`                                                 |
-| Node.js in `.nvmrc`, and an exact `engines.node`, stay on the latest LTS: their patch and minor releases arrive at any time and merge once CI passes                                                                                                                          | `default.decisions.json`                                                 |
-| A major of `@types/node`, or of a GitHub Action, waits for approval on a branch of its own, so it never holds back a Node.js release or the action's minor                                                                                                                    | `default.decisions.json`                                                 |
-| GitHub Actions' pin and digest updates, and the pinning of any npm dependency but a pnpm override, merge once CI passes                                                                                                                                                       | `default.decisions.json`                                                 |
-| Vitest's majors arrive and merge once CI passes; every other major but the preset's waits for the Dependency Dashboard's approval                                                                                                                                             | `default.decisions.json`                                                 |
-| Nothing younger than three days installs (Renovate's cooldown and pnpm's `minimumReleaseAge: 4320`), my packages, `@types/node` and `typescript` excepted                                                                                                                     | `src/renovate/slices/set-up-project/release-age-settings.decisions.json` |
-| A security fix of a direct dependency arrives at once, and Renovate excludes its exact version from the three days, so it installs                                                                                                                                            | `default.decisions.json`                                                 |
-| A transitive dependency's fix within its parent's range lands with the daily lock file maintenance, which merges once CI passes                                                                                                                                               | `default.decisions.json`                                                 |
-| An exclusion of a version the lockfile no longer resolves is dropped by the next `pnpm add`, `update` or `remove` (`minimumReleaseAgeExcludePrune`)                                                                                                                           | `src/renovate/slices/set-up-project/release-age-settings.decisions.json` |
-| Every Renovate branch is kept up to date with its base, so it is tested against the current `main`                                                                                                                                                                            | `default.decisions.json`                                                 |
-| Renovate alone opens dependency pull requests: the setup removes Dependabot's version-update file, turns off its security updates and closes its pull requests                                                                                                                | [docs/contract-reference.md](docs/contract-reference.md)                 |
+| Capability                                                                                                                                                                                                                                                                    | Record                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Renovate runs only in the projects set up to extend the preset                                                                                                                                                                                                                | `org-inherited-config.decisions.json` |
+| Third-party updates arrive weekly, Monday before 8 AM Europe/Paris; npm packages', runtime ones included, pnpm's and GitHub Actions' patch and minor updates come in one pull request that merges once CI passes; other managers' (Ansible, Docker, Python) wait for my merge | `default.decisions.json`              |
+| My packages and the preset's own releases arrive at once and merge once CI passes, the preset's majors included                                                                                                                                                               | `default.decisions.json`              |
+| Node.js in `.nvmrc`, and an exact `engines.node`, stay on the latest LTS: their patch and minor releases arrive at any time and merge once CI passes                                                                                                                          | `default.decisions.json`              |
+| A major of `@types/node`, or of a GitHub Action, waits for approval on a branch of its own, so it never holds back a Node.js release or the action's minor                                                                                                                    | `default.decisions.json`              |
+| GitHub Actions' pin and digest updates, and the pinning of any npm dependency but a pnpm override, merge once CI passes                                                                                                                                                       | `default.decisions.json`              |
+| Vitest's majors arrive and merge once CI passes; every other major but the preset's waits for the Dependency Dashboard's approval                                                                                                                                             | `default.decisions.json`              |
+| A security fix of a direct dependency arrives at once, and Renovate excludes its exact version from the three days, so it installs                                                                                                                                            | `default.decisions.json`              |
+| A transitive dependency's fix within its parent's range lands with the daily lock file maintenance, which merges once CI passes                                                                                                                                               | `default.decisions.json`              |
+| Every Renovate branch is kept up to date with its base, so it is tested against the current `main`                                                                                                                                                                            | `default.decisions.json`              |
 
 Beside them, a transitive dependency's fix outside its parent's range needs an override:
 release-it-config's setup writes a workflow that adds it each day, tested by the project's CI, and
@@ -44,67 +44,34 @@ removes it once no longer needed (release-it-config's README, "Vulnerable depend
 
 ## Where to read
 
-| What                                                         | Where                                                                                                                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| What the preset does, how it is released and validated       | [README.md](README.md)                                                                                                         |
-| What a project does to use it, and what gates a merge        | [docs/consumer-setup.md](docs/consumer-setup.md)                                                                               |
-| The setup command's blueprint: its scenarios                 | [src/renovate/prd.json](src/renovate/prd.json)                                                                                 |
-| The setup command's words: its command, output, exit codes   | [src/renovate/contracts/command-line.ts](src/renovate/contracts/command-line.ts)                                               |
-| What the setup command does, prints and refuses, as recorded | [docs/contract-reference.md](docs/contract-reference.md), generated                                                            |
-| Why a file is as it is, and what was refused                 | `<file>.decisions.json` beside it (`default.decisions.json` for the preset)                                                    |
-| Why Renovate and not a tool of our own                       | [docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md](docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md) |
-
-## How the setup command is built
-
-- **Its blueprint is `src/renovate/prd.json`**, in the prd skill's format. A behavior change starts
-  there, then its scenario test; validate with
-  `node ~/.claude/skills/dev__prd/bin/prd.ts spec validate src/renovate/prd.json`. No `verify` round, no
-  TDD (2026-12-10), as `@thyi/contract` is built.
-- **Each scenario runs as a test**, named `describe('<slice id>') > describe('Scenario: <scenario>')`,
-  its Given written as files in a scratch project (`scratch-project.fixture.ts`), its When run
-  through the handler with the real disk and `GitHubFake`.
-- **The code is laid out as claude-code's `rules/code-architecture.md` says**, the module being
-  `src/renovate/`: `contracts/` (the public contract: the command line's words, the preset, the
-  project layout), `infrastructure/` (the disk, and git with the GitHub CLI), `slices/set-up-project/`;
-  `src/cli.ts` is the command line, `src/index.ts` the public contract only.
-- **The `gh` calls are never run by a test**: they change a real repository.
-- **`pnpm view` is run by one test**, `pnpm-view-publication-times.integration.test.ts`: it reads
-  versions published years ago from npm, so it needs the network, as `pnpm install` does.
+| What                                                   | Where                                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| What the preset does, how it is released and validated | [README.md](README.md)                                                                                                         |
+| What a project does to use it, and what gates a merge  | [docs/consumer-setup.md](docs/consumer-setup.md)                                                                               |
+| Why a file is as it is, and what was refused           | `<file>.decisions.json` beside it (`default.decisions.json` for the preset)                                                    |
+| Why Renovate and not a tool of our own                 | [docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md](docs/adr/0001-use-renovate-instead-of-a-custom-update-tool.md) |
 
 ## Commands
 
-From the repository's root: `pnpm install`, `pnpm check` (types, unit tests, integration tests), `pnpm build` (to
-`dist/`, the published form), `pnpm format:check` and `pnpm lint:check` (`pnpm format` and
-`pnpm lint` fix), configured from `@thyi/oxc-config`'s presets by its `oxc-config setup`. A deliberate change of the contract is recorded with
-`pnpm contract:record`, in the same commit, and its page written again with
-`pnpm exec contract reference generate` (`pnpm exec contract reference check` compares them). The command sets up the folder it runs in, so run it
-from source in the project, never here:
-`node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts project setup`. The
-pre-commit hook runs the format check, the lint check, the three validator runs (`pnpm check:own`), the integration tests and
-test-config's `pnpm verify:pre-commit`, as the CI does; the commit-msg hook runs commitlint with `@thyi/oxc-config`'s preset.
+From the repository's root: `pnpm install`, `pnpm check:own` (Renovate's validator on the three
+configurations), `pnpm check` (types, tests), `pnpm format:check` and `pnpm lint:check` (`pnpm format`
+and `pnpm lint` fix), configured from `@thyi/oxc-config`'s presets by its `oxc-config setup`. The
+pre-commit hook runs the format check, the lint check, `pnpm check:own`, the integration tests and
+test-config's `pnpm verify:pre-commit`, as the CI does; the commit-msg hook runs commitlint with
+`@thyi/oxc-config`'s preset.
 
 ## Always true
 
 My rulings, each dated:
 
-- **Two repositories**: the preset and its setup here, the npm registry in `verdaccio-setup`
-  (2026-12-09).
+- **The preset is alone here** (2026-12-25): its setup command is in the monorepo
+  `software-development-tools`, the npm registry in `verdaccio-setup`. This repository releases GitHub
+  releases only, and publishes nothing to npm.
 - **Every project extends the preset**, edec and deploy-platform included; a project's own copy of
   the configuration lasts a short time only (2026-12-09). A project's own rules stay after the
   preset in its configuration; nothing of a project's Renovate configuration is removed before it
   is assessed against the preset (2026-12-09).
 - **Notes and .dotfiles do not use the preset** (2026-12-10).
-- **Every answer goes through `@thyi/command-line`** (2026-12-22): one line of JSON, an error's `code`,
-  `problem` and `fix`, `--text` for a person. The setup removes nothing a project wrote until
-  `--allow-destructive <path>` names it, and a refusal changes nothing on GitHub either.
-- **One command is the only entry** a project uses, `pnpm dlx @thyi/renovate-config project setup`, a
-  published npm package's command (2026-12-10); what a project can do with it, never how it
-  works, is its contract (2026-12-09), recorded in
-  `src/architecture/public-contract.schema.json`, its page generated by `@thyi/contract`
-  (2026-12-10).
-- **The setup leaves me nothing to do by hand** (2026-12-10): it removes Dependabot's
-  version-update file, turns off Dependabot's security updates and closes its pull requests,
-  Renovate alone opening dependency pull requests. It asks for no branch protection.
 - **A project extends one exact release**, `#vX.Y.Z`, always; this repository's own
   `renovate.jsonc` alone extends it with no tag. The preset's own releases arrive at once and
   merge by themselves (2026-12-10).
@@ -124,19 +91,15 @@ My rulings, each dated:
   a decision spanning the repository is an ADR in `docs/adr/`. History is `git log`.
 - **The repository is public**, named `renovate-config` (2026-12-10).
 - **Node is the latest LTS** (26.15.1 in `.nvmrc`, which the preset's Node.js updates keep
-  current); the published command accepts `>=26.0.0`,
-  the first Node with Temporal on by default, which its dates use (2026-12-11;
-  `package.decisions.json`).
+  current).
 - **Release matters use `release-it-config`'s setup**, the source of truth of every project's
   release configuration and release workflow; the workflow is never written anew. This repository
-  is set up by it, `pnpm dlx @thyi/release-it-config@1.0.1 setup --target npm` (2026-12-10).
+  is set up by it, `pnpm exec release-it-config project setup --target github-release --private`.
 - **The Mend Renovate app is installed on every repository** of the account: a project needs no
   step for it (2026-12-10). **Renovate runs only in the projects set up to extend the preset**
   (2026-12-17: "only the ones we have setup run"): `org-inherited-config.json` sets
   `onboarding: false`, so a repository with no configuration file is skipped, because the free
   plan runs one job at a time for the whole account (`org-inherited-config.decisions.json`).
-- **The setup command is built as `@thyi/contract` is**: a `prd.json` blueprint, one test per
-  scenario, no `verify` round, no TDD (2026-12-10).
 - **The preset will list in `gitIgnoredAuthors`** the App whose commits regenerate contract
   references on Renovate's branches (2026-12-10; `plan.md`, step 7).
 - **A transitive dependency's vulnerability waits for Renovate** (2026-12-10): Dependabot's

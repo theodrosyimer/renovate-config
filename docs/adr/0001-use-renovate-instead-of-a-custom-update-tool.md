@@ -31,8 +31,8 @@ app) and one shared preset, `default.json`, which every project extends.**
 
 - The preset holds every setting projects share; a project's own rules come after it in its
   configuration.
-- A project is set up once by `pnpm dlx @thyi/renovate-config setup`, which writes the
-  configuration and removes Dependabot.
+- A project is set up once by the setup command ([README.md](../../README.md), "Set up a
+  project"), which writes the configuration and removes Dependabot.
 - Why each setting of the preset is what it is: `default.decisions.json`.
 
 ```

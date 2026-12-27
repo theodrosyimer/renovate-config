@@ -180,16 +180,6 @@ patchedDependencies:
 importers:
 
   .:
-    dependencies:
-      '@thyi/command-line':
-        specifier: 0.2.0
-        version: 0.2.0
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
       '@commitlint/cli':
         specifier: 21.3.0
@@ -212,9 +202,6 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: 10.1.1
         version: 10.1.1(@stryker-mutator/core@10.1.1(patch_hash=e0047e26d9f6a9656fc7e48e7895cf4858f3b7b06d03ce7fc5e50a76276b8318)(@types/node@26.6.12))(vitest@5.1.2)
-      '@thyi/contract':
-        specifier: 2.1.0
-        version: 2.1.0
       '@thyi/oxc-config':
         specifier: 4.11.1
         version: 4.11.1(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(supports-color@7.2.0)(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)
@@ -260,6 +247,9 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 
@@ -1930,11 +1920,6 @@ packages:
   '@thyi/command-line@0.2.0':
     resolution: {integrity: sha512-3P+duNO+pHEkqJaEpKnhQzIIMIrI6PzkXwgDSOZWf56FJ971ZsB3QH0xgD570SjIEdsSrVWJMFlmSQPkRooN5A==}
     engines: {node: '>=24.14.1'}
-
-  '@thyi/contract@2.1.0':
-    resolution: {integrity: sha512-5fufPnRlP0E2cKVqDkvqcGLzywC4M1hBXLRsjWJclbiV8VllMsxJA5sTXt5Vutz3ThT/yu0Ixt0R67k/tJJfag==}
-    engines: {node: '>=24.14.1'}
-    hasBin: true
 
   '@thyi/oxc-config@4.11.1':
     resolution: {integrity: sha512-S6M4xcfeVmvod3bJG/Z+PNwwh4mDpy7DMROScDz1eJVGgHWWo7VyXEhzH/pfE90fThQTMvII60h23H/e7Bmjpg==}
@@ -7113,11 +7098,6 @@ snapshots:
   '@thyi/command-line@0.1.0': {}
 
   '@thyi/command-line@0.2.0': {}
-
-  '@thyi/contract@2.1.0':
-    dependencies:
-      yaml: 2.9.1
-      zod: 4.6.7
 
   '@thyi/oxc-config@4.11.1(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(supports-color@7.2.0)(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)':
     dependencies:

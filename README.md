@@ -10,29 +10,14 @@ In the project's root, for every type of project, set up before or
 not:
 
 ```bash
-pnpm dlx @thyi/renovate-config project setup
+node --conditions=@repo/source ~/dev/projects/personal/software-development-tools/packages/renovate-config/src/cli.ts project setup
 ```
 
-Nothing is left to do by hand. What the command does, what it prints,
-when it refuses and its exit codes:
-[docs/contract-reference.md](docs/contract-reference.md), generated
-from the recorded contract. In a project already set up, it raises the
-release the project extends to its own and keeps the project's own
-rules; run again, it writes nothing. The file it writes:
-docs/consumer-setup.md, part 1.
-
-A change not released yet runs from this repository's clone, in the
-project's root:
-
-```bash
-node --conditions=@repo/source ~/dev/projects/personal/renovate-setup/src/cli.ts project setup
-```
-
-The same form serves a project whose `pnpm-workspace.yaml` sets a
-`minimumReleaseAge` that does not yet except `@thyi/*`: there
-`pnpm dlx` refuses a release younger than that age
-(`ERR_PNPM_NO_MATURE_MATCHING_VERSION`, seen on 2026-12-11), the very
-setting the setup adds.
+The setup command lives in my private monorepo,
+`software-development-tools`, in `packages/renovate-config`, with what
+it does, prints and refuses; this repository holds the preset alone.
+The file it writes, and what a project needs beside it:
+docs/consumer-setup.md.
 
 ## What the preset does
 
@@ -179,11 +164,8 @@ What a CI release does:
    the workflow because a shallow clone silently breaks the bump
    computation) `package.json`'s version, writes `CHANGELOG.md`,
    commits, tags `v${version}`, pushes, creates the GitHub release via
-   `GITHUB_TOKEN`.
-3. The workflow builds the setup command and publishes it to npm with
-   `pnpm publish --access public`, through OIDC trusted publishing.
-   The first version is published by hand from its tag: npm cannot
-   trust a workflow for a package that does not exist yet.
+   `GITHUB_TOKEN`. Nothing is published to npm: a project reads the
+   preset from its tag.
 
 CI-specific gotchas:
 
@@ -214,9 +196,9 @@ CI-specific gotchas:
 
 2. **Release gate** — `before:init` hook (above).
 3. **Pre-commit hook** — `.githooks/pre-commit` runs the formatting
-   check, the three validator runs (`pnpm check:own`), and the setup command's
-   type check, tests and mutation tests before a commit, so the CI does
-   not fail on `main` and skip the release. A fresh `pnpm install`
+   check, the lint check, the three validator runs (`pnpm check:own`), the
+   type check and the tests before a commit, so the CI does not fail on
+   `main` and skip the release. A fresh `pnpm install`
    enables it (`prepare` sets `core.hooksPath`); in an existing clone,
    run `pnpm run prepare` once.
 4. **CI** — `.github/workflows/main.yml`, which release-it-config's setup
@@ -224,8 +206,9 @@ CI-specific gotchas:
    `--strict` on every push and PR, covering direct pushes to main and
    Renovate's own PRs. `--strict` fails on migrated/deprecated option
    names instead of warning — catching config-drift before it degrades
-   silently in consumers. It then type-checks and tests the setup
-   command and builds it (`pnpm build`).
+   silently in consumers. It then type-checks and runs the one test,
+   `src/architecture/own-packages.test.ts`: the preset names each package
+   of mine this repository installs.
 5. The filename is passed **explicitly** in every place: the validator
    auto-detects standard config filenames only, and a preset's
    `default.json` is not one of them — without the argument it
