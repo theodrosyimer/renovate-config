@@ -128,7 +128,7 @@ My rulings, each dated:
   (2026-12-18: "this must be part of my renovate setup so that i never have to think about
   this dance", and "i want my projects to be safe and be up to date the earlier the better"): the
   preset makes Renovate exclude a direct dependency's fixed version
-  (`toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`), release-it-config's audit
+  (`toolSettings.minimumReleaseAgeExcludeSecurityUpdates`), release-it-config's audit
   workflow excludes a transitive one's, and the setup's `minimumReleaseAgeExcludePrune: true`
   makes pnpm drop each entry once the lockfile no longer resolves it. A Node.js release is no npm
   package: no three days hold it in the preset, and a project's own configuration must not add

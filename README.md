@@ -83,7 +83,7 @@ docs/consumer-setup.md.
 - `osvVulnerabilityAlerts` — vulnerability alerts from `osv.dev` as
   well as GitHub's (an option Renovate marks experimental).
 - Security fixes install at once:
-  `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates` makes
+  `toolSettings.minimumReleaseAgeExcludeSecurityUpdates` makes
   Renovate add the fixed `package@version` to the project's
   `minimumReleaseAgeExclude`, in the fix's own pull request, so pnpm's
   three-day release age does not refuse it; the setup's
