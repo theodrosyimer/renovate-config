@@ -147,6 +147,16 @@
       "by": "me, 2026-12-23",
       "why": "Renovate opens two pull requests an hour, and a Monday window may hold two of its jobs, so a project took about four weekly updates while skill-test-project had 40 waiting and edec 15; each merge also rebased every open pull request, a new CI run each. A group takes the highest commit type of its updates, `fix` over `chore` (renovate 45.16.3, `generate.js`, `semanticCommitTypeByPriority`), so a published package still releases when a runtime dependency is in it. A failing update holds the whole group until it is fixed or left out.",
       "refused": ["One pull request per update", "A second group for runtime dependencies"]
+    },
+    {
+      "decision": "The minor and patch updates of `@stryker-mutator/*` stay out of the `dependencies` group: they have a group of their own, `Stryker`, which waits for approval on the Dependency Dashboard. test-config's setup is what moves Stryker, its version and its patch together.",
+      "by": "The group's own terms, 2026-12-23: a failing update is fixed or left out. Leaving out Stryker, and the approval, are proposed 2026-12-29 and wait for my yes",
+      "why": "Each project that runs mutation tests patches `@stryker-mutator/core` under its exact version (`patchedDependencies`, `'@stryker-mutator/core@10.1.1'`), which test-config's setup writes and `@thyi/fitness`'s `stryker-signal-cleanup` requires. Renovate moves the version and not the patch, so pnpm refuses the install (`ERR_PNPM_UNUSED_PATCH`), Renovate commits no lock file and every check that installs fails. On the group's first Monday, 2026-12-28, Stryker 10.2.0 held the whole group this way in renovate-config #24, webcapt #29, release-it-config #19, oxc-config #27 and note-copies #19. Shown by `renovate --platform=local --dry-run=full` (45.16.3): the three packages on `renovate/dependencies` before the rule, on `renovate/stryker` with it, the other updates unmoved. #24 without Stryker installs.",
+      "refused": [
+        "Keying the patch by the name alone or by a range, so it follows the version: the exact key ties the patch to the version it was written for (the Stryker note, \"The sandbox\"), and `stryker-signal-cleanup` refuses any other",
+        "Stryker's group merging by itself: its pull request fails in every project until the setup has moved the patch",
+        "`enabled: false`: a new Stryker would show nowhere"
+      ]
     }
   ]
 }

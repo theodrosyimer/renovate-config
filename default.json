@@ -30,6 +30,13 @@
       "groupName": "dependencies"
     },
     {
+      "description": "Stryker's minor and patch updates stay out of that group and wait for approval on the Dependency Dashboard: each project that runs mutation tests patches @stryker-mutator/core at one exact version, so moving the version alone makes pnpm refuse the install (ERR_PNPM_UNUSED_PATCH), and the lock file and every other update of the group fail with it. test-config's setup moves the version and its patch together",
+      "matchPackageNames": ["@stryker-mutator/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Stryker",
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Own packages, listed one by one (a new one joins by adding its name here), this preset's own releases among them (theodrosyimer/renovate-config, in a project's extends): instant propagation — grouped, no cooldown (I published them), no limit on open pull requests, automerged once every check of the branch passed. A name only acts where a project declares the package and a registry serves it",
       "matchPackageNames": [
         "@thyi/affected-files",
