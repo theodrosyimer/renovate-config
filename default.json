@@ -15,6 +15,16 @@
     "prConcurrentLimit": 0
   },
   "rebaseWhen": "behind-base-branch",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The version the signal-cleanup patch of @stryker-mutator/core is keyed to in pnpm-workspace.yaml's patchedDependencies: updated in the same pull request as Stryker itself, so pnpm applies the patch to the new version. Without it the key keeps the old version and pnpm refuses the install (ERR_PNPM_UNUSED_PATCH). A patch that no longer applies fails the install, so the pull request waits for a new patch",
+      "managerFilePatterns": ["/(^|/)pnpm-workspace\\.yaml$/"],
+      "matchStrings": ["['\"]@stryker-mutator/core@(?<currentValue>\\d+\\.\\d+\\.\\d+)['\"]:"],
+      "depNameTemplate": "@stryker-mutator/core",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Every minor and patch update of an npm package, a runtime dependency included, of pnpm and of a GitHub Action merges by itself once every check of the branch passed: CI runs them, and npm's wait three days. Another manager's (Ansible, a Docker image, Python) waits for my merge, since the checks may never run it; a project whose checks do says so in its own rules",
@@ -30,11 +40,12 @@
       "groupName": "dependencies"
     },
     {
-      "description": "Stryker's minor and patch updates stay out of that group and wait for approval on the Dependency Dashboard: each project that runs mutation tests patches @stryker-mutator/core at one exact version, so moving the version alone makes pnpm refuse the install (ERR_PNPM_UNUSED_PATCH), and the lock file and every other update of the group fail with it. test-config's setup moves the version and its patch together",
-      "matchPackageNames": ["@stryker-mutator/**"],
+      "description": "The version Stryker's patch is keyed to (customManagers, above) takes the terms of Stryker itself: the same group, merging by itself. By its name, so a custom manager of a project's own keeps waiting for my merge",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["@stryker-mutator/core"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Stryker",
-      "dependencyDashboardApproval": true
+      "groupName": "dependencies",
+      "automerge": true
     },
     {
       "description": "Own packages, listed one by one (a new one joins by adding its name here), this preset's own releases among them (theodrosyimer/renovate-config, in a project's extends): instant propagation — grouped, no cooldown (I published them), no limit on open pull requests, automerged once every check of the branch passed. A name only acts where a project declares the package and a registry serves it",

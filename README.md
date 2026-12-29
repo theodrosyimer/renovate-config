@@ -52,10 +52,10 @@ docs/consumer-setup.md.
   `renovate/dependencies`: one CI run, one merge. A failing update holds
   the whole group until it is fixed or left out. Security fixes, majors,
   Node.js and my own packages keep pull requests of their own.
-- Stryker (`@stryker-mutator/*`) is left out of that group: its minor and
-  patch updates wait for approval on the Dependency Dashboard. A project
-  patches its core at one exact version, so the version alone cannot
-  move: test-config's setup, run again, moves it with its patch.
+- Stryker's patch moves with Stryker: the version its key names in
+  `pnpm-workspace.yaml`'s `patchedDependencies` is updated in the same
+  pull request, so pnpm applies the patch to the new version. A patch
+  that no longer applies fails the install, and nothing merges.
 - Node.js in `.nvmrc` — kept on the latest LTS: Renovate proposes only
   releases whose major has reached LTS, and its patch and minor
   updates arrive at any time, not weekly, and merge by themselves:

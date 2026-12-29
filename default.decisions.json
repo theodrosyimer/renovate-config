@@ -149,13 +149,12 @@
       "refused": ["One pull request per update", "A second group for runtime dependencies"]
     },
     {
-      "decision": "The minor and patch updates of `@stryker-mutator/*` stay out of the `dependencies` group: they have a group of their own, `Stryker`, which waits for approval on the Dependency Dashboard. test-config's setup is what moves Stryker, its version and its patch together.",
-      "by": "The group's own terms, 2026-12-23: a failing update is fixed or left out. Leaving out Stryker, and the approval, are proposed 2026-12-29 and wait for my yes",
-      "why": "Each project that runs mutation tests patches `@stryker-mutator/core` under its exact version (`patchedDependencies`, `'@stryker-mutator/core@10.1.1'`), which test-config's setup writes and `@thyi/fitness`'s `stryker-signal-cleanup` requires. Renovate moves the version and not the patch, so pnpm refuses the install (`ERR_PNPM_UNUSED_PATCH`), Renovate commits no lock file and every check that installs fails. On the group's first Monday, 2026-12-28, Stryker 10.2.0 held the whole group this way in renovate-config #24, webcapt #29, release-it-config #19, oxc-config #27 and note-copies #19. Shown by `renovate --platform=local --dry-run=full` (45.16.3): the three packages on `renovate/dependencies` before the rule, on `renovate/stryker` with it, the other updates unmoved. #24 without Stryker installs.",
+      "decision": "Stryker and its signal-cleanup patch move together: a custom manager reads the version `pnpm-workspace.yaml`'s `patchedDependencies` keys the patch to, and updates it in the same pull request as `@stryker-mutator/core`.",
+      "by": "me, 2026-12-29: \"so instead of updating the patch you prefer to let the old version?\"",
+      "why": "Each project that runs mutation tests patches `@stryker-mutator/core` under its exact version (`'@stryker-mutator/core@10.1.1'`), as the Stryker note asks (\"The sandbox\"). Renovate moved the version and not the key, so pnpm refused the install (`ERR_PNPM_UNUSED_PATCH`), and Stryker 10.2.0 held the whole weekly group of 2026-12-28 in renovate-config #24, webcapt #29, release-it-config #19, oxc-config #27 and note-copies #19. The key moves and the patch file keeps its name, the version it was written for: Renovate renames no file, and pnpm reads whatever path the key gives. A patch that no longer applies fails the install, which stops the merge. Only Stryker's key: a patched package a project does not declare itself must stay at the version its parent brings.",
       "refused": [
-        "Keying the patch by the name alone or by a range, so it follows the version: the exact key ties the patch to the version it was written for (the Stryker note, \"The sandbox\"), and `stryker-signal-cleanup` refuses any other",
-        "Stryker's group merging by itself: its pull request fails in every project until the setup has moved the patch",
-        "`enabled: false`: a new Stryker would show nowhere"
+        "Leaving Stryker out of the group, or waiting for approval: it keeps an old version to avoid moving one line",
+        "Keying the patch by the name alone or by a range: `@thyi/fitness`'s `stryker-signal-cleanup` refuses any key but the exact version"
       ]
     }
   ]
