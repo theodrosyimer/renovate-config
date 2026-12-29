@@ -14,7 +14,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@thyi/*'
 patchedDependencies:
-  '@stryker-mutator/core@10.1.1': patches/@stryker-mutator__core@10.1.1.patch
+  '@stryker-mutator/core@10.2.0': patches/@stryker-mutator__core@10.1.1.patch
 overrides:
   glob@>=13.0.5 <=14.0.5: ^14.0.6
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
