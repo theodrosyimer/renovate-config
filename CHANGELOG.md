@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.3.1](https://github.com/theodrosyimer/renovate-config/compare/v2.3.0...v2.3.1) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **preset:** leave stryker out of the weekly group ([8b67c8b](https://github.com/theodrosyimer/renovate-config/commit/8b67c8b54fd6352f249cd1e4e38bfba654bd8462))
+* **preset:** move stryker's patch with stryker ([03b5067](https://github.com/theodrosyimer/renovate-config/commit/03b50674b3c97b2fa4a12b87632c0e2fcaf3345e))
+
+### 📚 Documentation
+
+* **agents:** glossary uses the preset ([4cb495e](https://github.com/theodrosyimer/renovate-config/commit/4cb495e57ec7cd07b02d3085a9cdaa14e26c1bde))
+* **prd:** give each slice its category ([323711f](https://github.com/theodrosyimer/renovate-config/commit/323711f752e1c4828764fa52d5db62dc42876c4a))
+
+### ♻️ Code Refactoring
+
+* keep a zod object loose only when used ([ef06901](https://github.com/theodrosyimer/renovate-config/commit/ef069017a183016dda981774ec76cab22c887abd))
+
 ## [2.3.0](https://github.com/theodrosyimer/renovate-config/compare/v2.2.0...v2.3.0) (2026-12-23)
 
 ### ✨ Features
