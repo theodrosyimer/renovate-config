@@ -79,10 +79,10 @@ My rulings, each dated:
 - **The preset's own packages are an explicit list**, not the whole `@thyi` scope; any package
   may join it (2026-12-09). The commit that first publishes a package of mine to npm is followed by
   the one that adds its name here: `src/architecture/own-packages.test.ts` fails on a package this
-  repository installs that the list leaves out, and sees no other. My tools (`@thyi/glossary`, `@thyi/note-copies`,
-  `@thyi/contract`) are development dependencies of each project, never installed globally, each
-  joining the list once published to npm and to my Verdaccio, the server's being the one
-  Renovate and GitHub's runners reach (2026-12-09, 2026-12-10).
+  repository installs that the list leaves out, and sees no other. `@thyi/contract` is a
+  development dependency of each project that records a contract, never installed globally (2026-12-09).
+  My private tools, `glossary` and `note-copies` among them, are global commands on my Mac, linked to my
+  monorepo of tools (2026-12-30): no project installs them, so Renovate has nothing to update there.
 - **The preset automerges** every patch and minor update of an npm package, runtime
   dependencies included, of pnpm and of a GitHub Action (2026-12-23), never what a project's
   checks may not run, such as Ansible (2026-12-07), and keeps Renovate's branches up to date (2026-12-09).
